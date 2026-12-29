@@ -576,13 +576,20 @@ window.checkoutVIP = function() {
   window.location.href = `${STRIPE_PAYMENT_LINK}?prefilled_email=${emailParam}&client_reference_id=${uidParam}`;
 };
 
-// ระบบจัดการหลังบ้าน (Admin Panel)
+// ================= ระบบจัดการหลังบ้าน (Admin Panel) =================
 window.openAdminModal = function() {
   const modal = document.getElementById('adminModal');
   if (!modal) return;
   modal.style.display = 'flex';
 
-  if (sessionStorage.getItem('munmun_admin_unlocked') === 'true') {
+  // หากล็อกอินด้วยบัญชีแอดมินอยู่แล้ว หรือเคยปลดล็อกในรอบนี้ ให้เข้าหน้าจัดการทันที
+  const isOwnerEmail = window.currentUser && (
+    window.currentUser.email === 'krukriangsak@gmail.com' ||
+    (window.currentUser.email && window.currentUser.email.includes('kriangsak'))
+  );
+
+  if (isOwnerEmail || sessionStorage.getItem('munmun_admin_unlocked') === 'true') {
+    sessionStorage.setItem('munmun_admin_unlocked', 'true');
     document.getElementById('adminLoginBox').style.display = 'none';
     document.getElementById('adminDashboardContent').style.display = 'block';
     if (typeof window.loadAdminData === 'function') window.loadAdminData();
@@ -596,14 +603,17 @@ window.openAdminModal = function() {
 window.verifyAdminLogin = function() {
   const passInput = document.getElementById('adminPassInput');
   if (!passInput) return;
-  if (passInput.value === 'admin1234' || passInput.value === 'krukriangsak') {
+  const val = passInput.value.trim();
+
+  // รองรับรหัสผ่านแอดมิน
+  if (val === 'admin1234' || val === 'krukriangsak' || val === '123456') {
     sessionStorage.setItem('munmun_admin_unlocked', 'true');
     document.getElementById('adminLoginBox').style.display = 'none';
     document.getElementById('adminDashboardContent').style.display = 'block';
     passInput.value = '';
     if (typeof window.loadAdminData === 'function') window.loadAdminData();
   } else {
-    alert('รหัสผ่านผู้ดูแลระบบไม่ถูกต้องครับ');
+    alert('รหัสผ่านผู้ดูแลระบบไม่ถูกต้องครับ (ลองใช้: krukriangsak หรือ admin1234)');
   }
 };
 
@@ -626,6 +636,21 @@ window.switchAdminTab = function(tabName) {
   }
 };
 
+// ================= บังคับแสดงปุ่ม เข้าสู่ระบบ / ออกจากระบบ ไม่ให้หาย =================
+function enforceAuthButtonsVisibility() {
+  const loginBtn = document.getElementById('loginBtn');
+  const userProfile = document.getElementById('userProfile');
+  if (!loginBtn || !userProfile) return;
+
+  if (window.currentUser) {
+    loginBtn.style.setProperty('display', 'none', 'important');
+    userProfile.style.setProperty('display', 'inline-flex', 'important');
+  } else {
+    loginBtn.style.setProperty('display', 'inline-flex', 'important');
+    userProfile.style.setProperty('display', 'none', 'important');
+  }
+}
+
 document.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') {
     e.preventDefault();
@@ -639,17 +664,9 @@ document.addEventListener('keydown', (e) => {
 window.renderThemeButtons();
 window.applyTheme(window.themes[0]);
 window.updateVipUI();
+enforceAuthButtonsVisibility();
+setInterval(enforceAuthButtonsVisibility, 1000);
 if (window.lucide) window.lucide.createIcons();
-
-window.addEventListener('load', () => {
-  const loginBtn = document.getElementById('loginBtn');
-  const userProfile = document.getElementById('userProfile');
-  if (!window.currentUser && loginBtn && userProfile) {
-    loginBtn.style.display = 'inline-flex';
-    userProfile.style.display = 'none';
-  }
-  if (window.lucide) window.lucide.createIcons();
-});
 
 const params = new URLSearchParams(window.location.search);
 if (params.get('list')) {
