@@ -1,0 +1,39 @@
+/* จัดขนาดและตำแหน่ง Vector Icons */
+.icon-xs { width: 14px; height: 14px; stroke-width: 2.3; flex-shrink: 0; }
+.icon-sm { width: 16px; height: 16px; stroke-width: 2.3; flex-shrink: 0; }
+.icon-md { width: 20px; height: 20px; stroke-width: 2.3; flex-shrink: 0; }
+
+.theme-btn, .machine-badge, .spin-btn, .small-btn, .sync-status, .section-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.section-label {
+  justify-content: flex-start;
+  font-weight: bold;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: #374151;
+}
+
+.vip-tag {
+  font-size: 10px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #ffffff;
+  padding: 1px 6px;
+  border-radius: 8px;
+  letter-spacing: 0.4px;
+}
+
+.logout-icon-btn {
+  border: none;
+  background: none;
+  color: #ef4444;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+}
