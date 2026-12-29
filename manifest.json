@@ -1,16 +1,17 @@
 {
   "name": "MunMun Gacha - ตู้กาชาปองอัจฉริยะ",
   "short_name": "MunMun Gacha",
-  "description": "ตู้กาชาปองสุ่มชื่อ สุ่มคำถาม และกิจกรรม 8 กลุ่มสาระการเรียนรู้",
+  "description": "ตู้สุ่มกาชาปอง 3D อาร์เคดสีพาสเทล สร้างชุดสุ่มและเล่นได้ทุกกิจกรรม",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#fff5f8",
   "theme_color": "#ff7eb3",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3209/3209993.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
