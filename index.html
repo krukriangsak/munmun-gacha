@@ -7,7 +7,6 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#ff7eb3">
   <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
-  <!-- โหลด Lucide Icons, Matter.js (ระบบฟิสิกส์) และ Canvas Confetti -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
@@ -33,9 +32,9 @@
       padding: 16px;
       margin: 0;
       min-height: 100vh;
+      transition: background 0.3s ease;
     }
 
-    /* ขนาดและตำแหน่ง Vector Icons */
     .icon-xs { width: 14px; height: 14px; stroke-width: 2.3; flex-shrink: 0; }
     .icon-sm { width: 16px; height: 16px; stroke-width: 2.3; flex-shrink: 0; }
     .icon-md { width: 20px; height: 20px; stroke-width: 2.3; flex-shrink: 0; }
@@ -44,14 +43,14 @@
     /* แถบด้านบน */
     .top-nav {
       width: 100%;
-      max-width: 940px;
+      max-width: 980px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
       flex-wrap: wrap;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(10px);
       padding: 10px 18px;
       border-radius: 24px;
@@ -59,12 +58,12 @@
       border: 2px solid rgba(255, 255, 255, 0.95);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { color: var(--text-title); margin: 0; font-size: 24px; text-shadow: 0 2px 0 rgba(0,0,0,0.05); }
+    .brand h1 { color: var(--text-title); margin: 0; font-size: 23px; text-shadow: 0 2px 0 rgba(0,0,0,0.05); }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
       font-family: 'Mali', cursive;
       font-size: 13px;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 20px;
       border: 2px solid var(--border-color);
       background: white;
@@ -78,6 +77,7 @@
       box-shadow: 0 2px 5px rgba(0,0,0,0.04);
     }
     .pill-btn:hover { transform: translateY(-1px); background: var(--bg-card); }
+    .pill-btn.active-mode { background: var(--accent-color); color: white; border-color: var(--accent-color); }
     .vip-badge { background: linear-gradient(135deg, #ffd700, #ff9800); color: white; border: none; box-shadow: 0 3px 8px rgba(255, 152, 0, 0.3); }
     .vip-active { background: linear-gradient(135deg, #00c853, #64dd17); color: white; border: none; box-shadow: 0 3px 8px rgba(0, 200, 83, 0.3); }
     .user-chip {
@@ -107,8 +107,8 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 6px;
-      max-width: 880px;
-      margin: 8px 0 14px;
+      max-width: 920px;
+      margin: 6px 0 14px;
     }
     .theme-btn {
       font-family: 'Mali', cursive;
@@ -116,7 +116,7 @@
       padding: 6px 13px;
       border-radius: 20px;
       border: 2px solid #fff;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       cursor: pointer;
       transition: all 0.2s;
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
@@ -150,8 +150,15 @@
       align-items: flex-start;
       gap: 28px;
       width: 100%;
-      max-width: 940px;
+      max-width: 980px;
+      transition: all 0.3s ease;
     }
+
+    /* โหมดฉายโปรเจกเตอร์หน้าชั้นเรียน */
+    body.present-mode .theme-bar { display: none; }
+    body.present-mode .control-panel { display: none; }
+    body.present-mode .history-panel { display: flex; }
+    body.present-mode .gacha-machine-3d { transform: scale(1.06); margin-top: 10px; }
 
     /* ================= ตู้กาชาปอง 3D สมจริง ================= */
     .gacha-machine-3d {
@@ -160,9 +167,9 @@
       flex-direction: column;
       align-items: center;
       user-select: none;
+      transition: transform 0.3s ease;
     }
 
-    /* ฝาครอบด้านบนตู้ */
     .machine-cap {
       width: 240px;
       height: 28px;
@@ -183,7 +190,6 @@
       border-radius: 10px;
     }
 
-    /* โหลแก้วทรงกลม 3 มิติ */
     .globe-wrapper {
       width: 330px;
       height: 330px;
@@ -203,7 +209,6 @@
       justify-content: center;
     }
 
-    /* แสงสะท้อนกระจกโค้ง 3 มิติ */
     .globe-glare-top {
       position: absolute;
       top: 18px;
@@ -236,7 +241,6 @@
       display: block;
     }
 
-    /* ตัวฐานตู้กาชาปอง */
     .machine-base {
       width: 340px;
       background: linear-gradient(180deg, var(--bg-card) 0%, #ffffff 100%);
@@ -268,7 +272,6 @@
       margin-bottom: 14px;
     }
 
-    /* แผงหน้าปัดคันโยกหมุน + ช่องรับลูกบอล */
     .front-deck {
       display: flex;
       align-items: center;
@@ -281,7 +284,6 @@
       box-shadow: inset 0 3px 8px rgba(0,0,0,0.05);
     }
 
-    /* คันโยกหมุน 3D */
     .knob-plate {
       width: 82px;
       height: 82px;
@@ -314,11 +316,9 @@
       background: white;
       box-shadow: inset 0 2px 3px rgba(0,0,0,0.2);
     }
-    .knob-plate:hover .knob-handle { filter: brightness(1.06); }
 
-    /* ช่องรับลูกบอลด้านล่าง */
     .chute-pocket {
-      width: 115px;
+      width: 122px;
       height: 82px;
       background: linear-gradient(180deg, #2d3436 0%, #485460 100%);
       border: 4px solid var(--border-color);
@@ -329,6 +329,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
     }
     .chute-flap {
       position: absolute;
@@ -338,8 +339,8 @@
       pointer-events: none;
     }
     .dropped-capsule {
-      width: 54px;
-      height: 54px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.9);
       box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset -4px -4px 8px rgba(0,0,0,0.25);
@@ -379,11 +380,11 @@
     .spin-btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .count-text { font-size: 13px; color: #666; margin-top: 10px; font-weight: 600; }
 
-    /* แผงควบคุมด้านขวา */
-    .control-panel {
+    /* แผงควบคุมด้านขวา & แผงประวัติโหมดโปรเจกเตอร์ */
+    .control-panel, .history-panel {
       flex: 1;
       min-width: 310px;
-      max-width: 480px;
+      max-width: 500px;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border: 3px solid #ffffff;
@@ -391,47 +392,107 @@
       padding: 22px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
     }
+    .history-panel {
+      display: none;
+      flex-direction: column;
+      max-width: 400px;
+      min-height: 460px;
+    }
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .history-item {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--text-title);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .section-label {
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
       font-weight: bold;
       margin-bottom: 6px;
       font-size: 14px;
       color: #374151;
     }
-    .preset-box { display: flex; gap: 6px; margin-bottom: 14px; }
+    .label-left { display: inline-flex; align-items: center; gap: 6px; }
+    .preset-box { display: flex; gap: 6px; margin-bottom: 12px; }
     select, input[type="text"] {
       font-family: 'Mali', cursive;
-      padding: 9px 12px;
+      padding: 8px 12px;
       border: 2px solid #eceff1;
       border-radius: 14px;
-      font-size: 14px;
+      font-size: 13px;
       outline: none;
       background: #fafafa;
     }
-    select:focus, textarea:focus { border-color: var(--accent-color); background: #fff; }
+    select:focus, textarea:focus, input[type="text"]:focus { border-color: var(--accent-color); background: #fff; }
     select { flex: 1; }
     textarea {
       font-family: 'Mali', cursive;
       width: 100%;
-      height: 185px;
+      height: 155px;
       border: 2px solid var(--border-color);
       border-radius: 18px;
-      padding: 14px;
-      font-size: 15px;
+      padding: 12px 14px;
+      font-size: 14px;
       line-height: 1.6;
       resize: vertical;
       outline: none;
       background: #fff;
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.03);
     }
+
+    /* แถบเครื่องมือ VIP ในแผงควบคุม */
+    .vip-tools-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+      padding: 10px;
+      background: #fffbeb;
+      border: 1px dashed #fbbf24;
+      border-radius: 16px;
+      align-items: center;
+    }
+    .vip-tool-btn {
+      font-family: 'Mali', cursive;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 6px 11px;
+      border-radius: 12px;
+      border: 1px solid #f59e0b;
+      background: white;
+      color: #b45309;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.2s;
+    }
+    .vip-tool-btn:hover { background: #fef3c7; }
+    .vip-tool-btn.active { background: #f59e0b; color: white; }
+
     .options-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 12px 0;
-      font-size: 14px;
+      margin: 10px 0;
+      font-size: 13px;
     }
     .check-label {
       display: inline-flex;
@@ -443,11 +504,11 @@
       font-family: 'Mali', cursive;
       background: #f1f3f5;
       border: 1px solid #e9ecef;
-      padding: 7px 13px;
+      padding: 7px 12px;
       border-radius: 14px;
       cursor: pointer;
       color: #444;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       transition: 0.2s;
       display: inline-flex;
@@ -473,7 +534,7 @@
       display: none;
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0,0,0,0.55);
       backdrop-filter: blur(4px);
       align-items: center;
       justify-content: center;
@@ -485,7 +546,7 @@
       border-radius: 32px;
       padding: 28px;
       max-width: 92%;
-      width: 430px;
+      width: 450px;
       text-align: center;
       box-shadow: 0 20px 40px rgba(0,0,0,0.2);
       animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -504,8 +565,8 @@
       font-size: 20px;
     }
     .capsule-reveal {
-      width: 86px;
-      height: 86px;
+      width: 82px;
+      height: 82px;
       margin: 0 auto 12px;
       border-radius: 50%;
       background: linear-gradient(180deg, rgba(255,255,255,0.95) 48%, var(--accent-color) 52%);
@@ -516,14 +577,23 @@
       justify-content: center;
       color: #2d3436;
     }
+    .result-image {
+      max-width: 100%;
+      max-height: 190px;
+      border-radius: 16px;
+      border: 3px solid var(--border-color);
+      margin: 8px auto 4px;
+      display: none;
+      object-fit: contain;
+    }
     .result-text {
-      font-size: 25px;
+      font-size: 24px;
       font-weight: bold;
       color: var(--text-title);
-      margin: 14px 0 20px;
+      margin: 12px 0 18px;
       word-break: break-word;
       background: var(--bg-card);
-      padding: 16px;
+      padding: 15px;
       border-radius: 18px;
       border: 2px dashed var(--border-color);
     }
@@ -532,16 +602,16 @@
       background: #fff9e6;
       padding: 15px;
       border-radius: 16px;
-      font-size: 14px;
-      margin: 15px 0;
-      line-height: 1.8;
+      font-size: 13px;
+      margin: 14px 0;
+      line-height: 1.7;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
     .perk-item {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
     }
   </style>
@@ -551,7 +621,6 @@
   <!-- แถบเมนูด้านบน -->
   <div class="top-nav">
     <div class="brand">
-      <!-- โลโก้ลูกบอลกาชาปอง 2 สี แบบ Vector SVG -->
       <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="18" cy="18" r="16" fill="white" stroke="var(--accent-color)" stroke-width="3"/>
         <path d="M2 18C2 26.8366 9.16344 34 18 34C26.8366 34 34 26.8366 34 18H2Z" fill="var(--accent-color)"/>
@@ -563,6 +632,9 @@
     </div>
 
     <div class="nav-actions">
+      <button class="pill-btn" id="presentBtn" onclick="togglePresentMode()" title="ซ่อนรายการเพื่อฉายขึ้นโปรเจกเตอร์หน้าชั้นเรียน">
+        <i data-lucide="monitor-play" class="icon-sm"></i> โหมดหน้าชั้นเรียน <span class="vip-tag">VIP</span>
+      </button>
       <button class="pill-btn" onclick="openShareModal()">
         <i data-lucide="qr-code" class="icon-sm"></i> แชร์ตู้ / QR
       </button>
@@ -601,21 +673,31 @@
         </div>
 
         <div class="front-deck">
-          <!-- คันโยกหมุนตู้ -->
           <div class="knob-plate" onclick="spinGacha()" title="คลิกเพื่อหมุนคันโยก">
             <div class="knob-handle" id="knobHandle"></div>
           </div>
-          <!-- ช่องรับลูกบอล -->
           <div class="chute-pocket">
             <div class="chute-flap"></div>
-            <div class="dropped-capsule" id="droppedCapsule" onclick="reopenLastResult()" title="คลิกเพื่อเปิดดูรางวัลอีกครั้ง"></div>
+            <div class="dropped-capsule" id="droppedCapsule1" onclick="reopenLastResult()"></div>
+            <div class="dropped-capsule" id="droppedCapsule2" onclick="reopenLastResult()"></div>
           </div>
         </div>
 
         <button class="spin-btn" id="spinBtn" onclick="spinGacha()">
           <i data-lucide="dices" class="icon-md"></i> หมุนกาชา
         </button>
-        <div class="count-text" id="ballCountText">ลูกบอลในตู้: 0 ลูก</div>
+        <div class="count-text" id="ballCountText">ลูกบอลในตู้: 0 ลูก (กด Spacebar เพื่อหมุนได้)</div>
+      </div>
+    </div>
+
+    <!-- แผงประวัติการสุ่ม (แสดงเมื่อเปิดโหมดโปรเจกเตอร์หน้าชั้นเรียน) -->
+    <div class="history-panel" id="historyPanel">
+      <div class="section-label">
+        <span class="label-left"><i data-lucide="history" class="icon-sm"></i> ประวัติผลลัพธ์ที่สุ่มได้แล้ว</span>
+        <button class="small-btn" onclick="clearHistory()">ล้างประวัติ</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div style="color:#999; font-size:13px; text-align:center; margin-top:40px;">ยังไม่มีรายการที่สุ่มได้ กดหมุนตู้เพื่อเริ่มกิจกรรม</div>
       </div>
     </div>
 
@@ -625,15 +707,25 @@
         <i data-lucide="hard-drive" class="icon-xs"></i> โหมดผู้เยี่ยมชม (บันทึกในเครื่องนี้)
       </div>
 
+      <!-- คลังเทมเพลตสำเร็จรูปประจำกลุ่มสาระฯ -->
       <div class="section-label">
-        <i data-lucide="folder-open" class="icon-sm"></i> ชุดรายการที่บันทึกไว้:
+        <span class="label-left"><i data-lucide="sparkles" class="icon-sm"></i> คลังเทมเพลตสำเร็จรูปประจำวิชา:</span>
+      </div>
+      <div class="preset-box">
+        <select id="starterSelect" onchange="loadStarterTemplate()">
+          <option value="">-- เลือกเทมเพลตกิจกรรมของวิชานี้ --</option>
+        </select>
+      </div>
+
+      <div class="section-label">
+        <span class="label-left"><i data-lucide="folder-open" class="icon-sm"></i> ชุดรายการที่ฉันบันทึกไว้:</span>
       </div>
       <div class="preset-box">
         <select id="presetSelect" onchange="loadPreset()">
           <option value="default">-- เลือกชุดรายการที่บันทึก --</option>
         </select>
         <button class="small-btn" onclick="saveNewPreset()">
-          <i data-lucide="save" class="icon-xs"></i> บันทึกชุดใหม่
+          <i data-lucide="save" class="icon-xs"></i> บันทึก
         </button>
         <button class="small-btn" onclick="deletePreset()" title="ลบชุดนี้">
           <i data-lucide="trash-2" class="icon-xs"></i>
@@ -641,12 +733,30 @@
       </div>
 
       <div class="section-label">
-        <i data-lucide="list-plus" class="icon-sm"></i> รายการในลูกบอล (บรรทัดละ 1 ลูกบอล):
+        <span class="label-left"><i data-lucide="list-plus" class="icon-sm"></i> รายการในลูกบอล (บรรทัดละ 1 ลูก):</span>
+        <span style="font-size:11px; color:#888; font-weight:normal;">ใส่รูปภาพได้: ข้อความ | ลิงก์รูป</span>
       </div>
       <textarea id="itemInput" oninput="syncBalls()">ภารกิจที่ 1: สแกนไวรัสคอมพิวเตอร์
 ภารกิจที่ 2: ตั้งรหัสผ่านสุดแกร่ง
 ภารกิจที่ 3: จับผิดลิงก์ปลอม (Phishing)
 รางวัลพิเศษ: บวก 5 คะแนน!</textarea>
+
+      <!-- แถบเครื่องมือเสริมระดับโปร (VIP) -->
+      <div class="vip-tools-bar">
+        <span style="font-size:11px; font-weight:bold; color:#b45309; display:inline-flex; align-items:center; gap:4px;">
+          <i data-lucide="crown" class="icon-xs"></i> เครื่องมือ VIP:
+        </span>
+        <button class="vip-tool-btn" id="pairModeBtn" onclick="togglePairMode()">
+          <i data-lucide="users" class="icon-xs"></i> สุ่มจับคู่ (2 ลูก)
+        </button>
+        <button class="vip-tool-btn" onclick="openImageModal()">
+          <i data-lucide="image-plus" class="icon-xs"></i> เพิ่มลูกบอลรูปภาพ
+        </button>
+        <button class="vip-tool-btn" onclick="triggerCsvUpload()">
+          <i data-lucide="file-spreadsheet" class="icon-xs"></i> นำเข้า CSV
+        </button>
+        <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none;" onchange="handleCsvFile(event)">
+      </div>
 
       <div class="options-row">
         <label class="check-label">
@@ -669,10 +779,24 @@
   <div class="modal-overlay" id="resultModal" onclick="closeModal('resultModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="capsule-reveal" id="modalIcon"></div>
-      <div style="color: #888; font-size: 14px; font-weight: bold;">เปิดแคปซูลกาชาปองได้ผลลัพธ์คือ</div>
+      <div style="color: #888; font-size: 14px; font-weight: bold;" id="modalSubTitle">เปิดแคปซูลกาชาปองได้ผลลัพธ์คือ</div>
+      <img id="modalResultImage" class="result-image" src="" alt="ภาพประกอบรางวัล">
       <div class="result-text" id="modalResultText">...</div>
       <button class="spin-btn" style="padding: 11px 25px; font-size: 18px;" onclick="closeModal('resultModal')">
         <i data-lucide="check-circle-2" class="icon-md"></i> ตกลง / ไปต่อ
+      </button>
+    </div>
+  </div>
+
+  <!-- หน้าต่างเพิ่มลูกบอลรูปภาพ (VIP) -->
+  <div class="modal-overlay" id="imageModal" onclick="closeModal('imageModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 class="modal-title"><i data-lucide="image-plus" class="icon-md"></i> เพิ่มลูกบอลการ์ดรูปภาพ</h3>
+      <p style="font-size: 13px; color: #666; margin-top: 4px;">ใส่ชื่อภารกิจและลิงก์รูปภาพ (เช่น การ์ดโค้ดเควสต์ 5Es หรือรูปโจทย์) เพื่อแสดงเต็มจอเมื่อสุ่มได้</p>
+      <input type="text" id="imgBallTitle" placeholder="ชื่อรายการ (เช่น การ์ดภารกิจลับที่ 1)" style="width: 100%; margin: 10px 0 8px;">
+      <input type="text" id="imgBallUrl" placeholder="วางลิงก์รูปภาพ https://...jpg/png" style="width: 100%; margin-bottom: 14px;">
+      <button class="spin-btn" style="padding: 10px; font-size: 16px;" onclick="addImageBall()">
+        <i data-lucide="plus-circle" class="icon-sm"></i> ใส่ลงในตู้กาชาปอง
       </button>
     </div>
   </div>
@@ -693,35 +817,34 @@
   <!-- หน้าต่างอัปเกรด VIP & สนับสนุน -->
   <div class="modal-overlay" id="vipModal" onclick="closeModal('vipModal')">
     <div class="modal-card" style="border-color: #ffa500;" onclick="event.stopPropagation()">
-      <div style="color: #f59e0b; margin-bottom: 6px;">
+      <div style="color: #f59e0b; margin-bottom: 4px;">
         <i data-lucide="crown" style="width: 44px; height: 44px; stroke-width: 2.2;"></i>
       </div>
       <h3 style="margin: 4px 0; color: #d97706;">MunMun Gacha VIP</h3>
-      <p style="font-size: 13px; color: #666; margin: 0;">ปลดล็อกฟีเจอร์ครบครันสำหรับคุณครูยุคดิจิทัล</p>
+      <p style="font-size: 13px; color: #666; margin: 0;">ปลดล็อกเครื่องมือช่วยสอนระดับมืออาชีพครบชุด</p>
       <div class="vip-perks">
         <div class="perk-item">
-          <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a;"></i>
-          <span>ปลดล็อกธีมตู้กาชาครบทั้ง <b>8 กลุ่มสาระการเรียนรู้</b></span>
+          <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
+          <span><b>โหมดฉายโปรเจกเตอร์หน้าชั้นเรียน:</b> ซ่อนรายการที่เหลือในตู้ กดหมุนด้วย Spacebar พร้อมตารางประวัติ</span>
         </div>
         <div class="perk-item">
-          <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a;"></i>
-          <span>บันทึกชุดรายการบน Cloud ซิงก์ข้ามอุปกรณ์ไม่จำกัด</span>
+          <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
+          <span><b>สุ่มจับคู่ 1–2 คน & ลูกบอลรูปภาพ:</b> ออกลูกบอลทีละ 2 ใบพร้อมกัน และโชว์การ์ดรูปภาพเมื่อเปิดแคปซูล</span>
         </div>
         <div class="perk-item">
-          <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a;"></i>
-          <span>สนับสนุนการพัฒนาสื่อการเรียนรู้ฟรีสำหรับครูไทย</span>
+          <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
+          <span><b>ปลดล็อกครบ 8 กลุ่มสาระฯ + คลังเทมเพลต + นำเข้า CSV:</b> ซิงก์ชุดรายการบนคลาวด์ไม่จำกัด</span>
         </div>
       </div>
       <button class="spin-btn" style="background: linear-gradient(45deg, #ffd700, #ffa500); box-shadow: 0 4px 0 #cc8400; font-size: 16px; padding: 12px;" onclick="handlePaymentClick()">
-        <i data-lucide="credit-card" class="icon-md"></i> สนับสนุน & ปลดล็อก VIP (99 บาท / ตลอดชีพ)
+        <i data-lucide="credit-card" class="icon-md"></i> อัปเกรด VIP (99 บาท / ตลอดชีพ)
       </button>
-      <div style="margin-top: 12px; font-size: 12px; color: #888;">
-        *ระบบจะตรวจสอบยอดและปลดล็อกให้อัตโนมัติหลังชำระเงิน
+      <div style="margin-top: 10px; font-size: 12px; color: #888;">
+        *ชำระครั้งเดียว ปลดล็อกอัตโนมัติทันทีตลอดชีพ
       </div>
     </div>
   </div>
 
-  <!-- เชื่อมต่อ Firebase SDK & ระบบฟิสิกส์ตู้กาชา -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -746,30 +869,92 @@
     window.isUserVip = false;
     window.cloudPresets = {};
 
+    // ข้อมูล 8 กลุ่มสาระฯ พร้อมลายน้ำพื้นหลังโหลแก้ว (watermark) และคลังเทมเพลตสำเร็จรูป
     const themes = [
-      { id: 'general', vip: false, name: 'ทั่วไป', badge: 'โหมดทั่วไป: พาสเทลคลาสสิก', icon: 'sparkles', bg: '#fff5f8', border: '#ffb3d1', accent: '#ff7eb3', shadow: '#d94e86', text: '#ff5299' },
-      { id: 'thai', vip: false, name: 'ภาษาไทย', badge: 'กลุ่มสาระฯ ภาษาไทย', icon: 'feather', bg: '#fff9eb', border: '#f5d076', accent: '#e6a82e', shadow: '#b88014', text: '#c98a12' },
-      { id: 'math', vip: false, name: 'คณิตศาสตร์', badge: 'กลุ่มสาระฯ คณิตศาสตร์', icon: 'compass', bg: '#eef7ff', border: '#90caf9', accent: '#42a5f5', shadow: '#1e88e5', text: '#1976d2' },
-      { id: 'sci', vip: false, name: 'วิทย์และเทคโนโลยี', badge: 'กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี', icon: 'atom', bg: '#f3efff', border: '#b39ddb', accent: '#7e57c2', shadow: '#5e35b1', text: '#673ab7' },
-      { id: 'social', vip: true, name: 'สังคมศึกษาฯ', badge: 'กลุ่มสาระฯ สังคมศึกษาฯ', icon: 'globe-2', bg: '#fff3e6', border: '#ffcc80', accent: '#ffa726', shadow: '#fb8c00', text: '#ef6c00' },
-      { id: 'pe', vip: true, name: 'สุขศึกษาและพลศึกษา', badge: 'กลุ่มสาระฯ สุขศึกษาและพลศึกษา', icon: 'heart-pulse', bg: '#edfaf1', border: '#a5d6a7', accent: '#66bb6a', shadow: '#43a047', text: '#2e7d32' },
-      { id: 'art', vip: true, name: 'ศิลปะ', badge: 'กลุ่มสาระฯ ศิลปะ', icon: 'palette', bg: '#fff0f3', border: '#f48fb1', accent: '#ec407a', shadow: '#d81b60', text: '#c2185b' },
-      { id: 'career', vip: true, name: 'การงานอาชีพ', badge: 'กลุ่มสาระฯ การงานอาชีพ', icon: 'briefcase', bg: '#f5f2eb', border: '#bcaaa4', accent: '#8d6e63', shadow: '#6d4c41', text: '#5d4037' },
-      { id: 'lang', vip: true, name: 'ภาษาต่างประเทศ', badge: 'กลุ่มสาระฯ ภาษาต่างประเทศ', icon: 'languages', bg: '#e8f8f5', border: '#80cbc4', accent: '#26a69a', shadow: '#00897b', text: '#00796b' }
+      {
+        id: 'general', vip: false, name: 'ทั่วไป', badge: 'โหมดทั่วไป: พาสเทลคลาสสิก', icon: 'sparkles', watermark: 'dots',
+        bg: '#fff5f8', border: '#ffb3d1', accent: '#ff7eb3', shadow: '#d94e86', text: '#ff5299',
+        starters: [
+          { title: 'สุ่มรางวัลเสริมแรงบวกในชั้นเรียน', vip: false, items: 'บวก 5 คะแนนพิเศษ\nสิทธิ์เลือกที่นั่งตามใจชอบ 1 คาบ\nการ์ดข้ามการตอบคำถาม 1 ครั้ง\nรับสติกเกอร์ดาวสะสมแต้ม 2 ดวง\nเป็นผู้ช่วยครูประจำคาบเรียน\nเลือกเพลงเปิดช่วงพัก 1 เพลง' },
+          { title: 'สุ่มกิจกรรม Ice Breaking เปิดคาบ', vip: true, items: 'บอกชื่ออาหารจานโปรดพร้อมท่าทาง\nเล่าเรื่องน่าประทับใจในสัปดาห์นี้\nใบ้คำศัพท์ 1 คำให้เพื่อนทาย\nปรบมือเป็นจังหวะให้เพื่อนทำตาม\nบอกเป้าหมายการเรียนวันนี้ 1 ข้อ' }
+        ]
+      },
+      {
+        id: 'thai', vip: false, name: 'ภาษาไทย', badge: 'กลุ่มสาระฯ ภาษาไทย', icon: 'feather', watermark: 'lines',
+        bg: '#fff9eb', border: '#f5d076', accent: '#e6a82e', shadow: '#b88014', text: '#c98a12',
+        starters: [
+          { title: 'สุ่มสำนวนสุภาษิตไทยชวนคิด', vip: false, items: 'น้ำขึ้นให้รีบตัก\nช้าๆ ได้พร้าเล่มงาม\nเข็นครกขึ้นภูเขา\nจับปลาสองมือ\nตำน้ำพริกละลายแม่น้ำ\nกบในกะลาครอบ' },
+          { title: 'สุ่มหมวดคำราชาศัพท์', vip: true, items: 'พระเนตร (ตา)\nพระกรรณ (หู)\nพระหัตถ์ (มือ)\nพระบาท (เท้า)\nเสวย (กิน)\nบรรทม (นอน)' }
+        ]
+      },
+      {
+        id: 'math', vip: false, name: 'คณิตศาสตร์', badge: 'กลุ่มสาระฯ คณิตศาสตร์', icon: 'compass', watermark: 'grid',
+        bg: '#eef7ff', border: '#90caf9', accent: '#42a5f5', shadow: '#1e88e5', text: '#1976d2',
+        starters: [
+          { title: 'สุ่มโจทย์คิดเลขเร็ว 24 / สูตรคูณ', vip: false, items: 'โจทย์เลข 4 ตัว: 3, 4, 6, 8\nโจทย์เลข 4 ตัว: 2, 5, 5, 9\nโจทย์เลข 4 ตัว: 1, 6, 7, 8\nแม่สูตรคูณสายฟ้าแลบ: 7 x 8 = ?\nแม่สูตรคูณสายฟ้าแลบ: 9 x 6 = ?\nเรขาคณิต: รูปหกเหลี่ยมมีกี่มุม?' },
+          { title: 'สุ่มรูปทรงเรขาคณิตหาพื้นที่', vip: true, items: 'สามเหลี่ยมฐาน 10 สูง 6\nสี่เหลี่ยมจัตุรัสยาวด้านละ 8\nวงกลมรัศมี 7 เซนติเมตร\nสี่เหลี่ยมผืนผ้ากว้าง 5 ยาว 12' }
+        ]
+      },
+      {
+        id: 'sci', vip: false, name: 'วิทย์และเทคโนโลยี', badge: 'กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี', icon: 'atom', watermark: 'cyber',
+        bg: '#f3efff', border: '#b39ddb', accent: '#7e57c2', shadow: '#5e35b1', text: '#673ab7',
+        starters: [
+          { title: 'โค้ดเควสต์กาชาปอง 5Es (วิทยาการคำนวณ)', vip: false, items: 'ภารกิจที่ 1: สแกนไวรัสคอมพิวเตอร์\nภารกิจที่ 2: ตั้งรหัสผ่านสุดแกร่ง\nภารกิจที่ 3: จับผิดลิงก์ปลอม (Phishing)\nภารกิจที่ 4: จัดลำดับอัลกอริทึม\nรางวัลพิเศษ: โบนัส 5 คะแนน' },
+          { title: 'สุ่มคำสั่งบล็อก Scratch / micro:bit', vip: true, items: 'ใช้บล็อกวนซ้ำ (Forever / Repeat)\nใช้เงื่อนไขตรวจสอบ (If...Then...Else)\nสร้างตัวแปรนับคะแนน (Variable)\nรับค่าจากเซนเซอร์ (Input Sensor)\nแสดงผลไฟ LED / เสียงดนตรี' }
+        ]
+      },
+      {
+        id: 'social', vip: true, name: 'สังคมศึกษาฯ', badge: 'กลุ่มสาระฯ สังคมศึกษาฯ', icon: 'globe-2', watermark: 'globe',
+        bg: '#fff3e6', border: '#ffcc80', accent: '#ffa726', shadow: '#fb8c00', text: '#ef6c00',
+        starters: [
+          { title: 'สุ่มจังหวัดและภูมิภาคในประเทศไทย', vip: true, items: 'จังหวัดนครศรีธรรมราช (ภาคใต้)\nจังหวัดเชียงใหม่ (ภาคเหนือ)\nจังหวัดขอนแก่น (ภาคตะวันออกเฉียงเหนือ)\nจังหวัดพระนครศรีอยุธยา (ภาคกลาง)\nจังหวัดชลบุรี (ภาคตะวันออก)' }
+        ]
+      },
+      {
+        id: 'pe', vip: true, name: 'สุขศึกษาและพลศึกษา', badge: 'กลุ่มสาระฯ สุขศึกษาและพลศึกษา', icon: 'heart-pulse', watermark: 'pulse',
+        bg: '#edfaf1', border: '#a5d6a7', accent: '#66bb6a', shadow: '#43a047', text: '#2e7d32',
+        starters: [
+          { title: 'สุ่มฐานอบอุ่นร่างกายและสมรรถภาพ', vip: true, items: 'กระโดดตบ 15 ครั้ง\nยืดเหยียดกล้ามเนื้อแขนและไหล่ 20 วินาที\nวิ่งซิกแซกอ้อมกรวย 1 รอบ\nทรงตัวขาเดียว 15 วินาที\nลุก-นั่ง (Squat) 10 ครั้ง' }
+        ]
+      },
+      {
+        id: 'art', vip: true, name: 'ศิลปะ', badge: 'กลุ่มสาระฯ ศิลปะ', icon: 'palette', watermark: 'waves',
+        bg: '#fff0f3', border: '#f48fb1', accent: '#ec407a', shadow: '#d81b60', text: '#c2185b',
+        starters: [
+          { title: 'สุ่มโจทย์สร้างสรรค์งานวาดและโทนสี', vip: true, items: 'วาดภาพด้วยโทนสีร้อน (แดง-ส้ม-เหลือง)\nวาดภาพด้วยโทนสีเย็น (ฟ้า-เขียว-ม่วง)\nวาดตัวละครจากรูปทรงเรขาคณิต 3 ชนิด\nออกแบบสัญลักษณ์ประจำตัว 1 ชิ้น' }
+        ]
+      },
+      {
+        id: 'career', vip: true, name: 'การงานอาชีพ', badge: 'กลุ่มสาระฯ การงานอาชีพ', icon: 'briefcase', watermark: 'grid',
+        bg: '#f5f2eb', border: '#bcaaa4', accent: '#8d6e63', shadow: '#6d4c41', text: '#5d4037',
+        starters: [
+          { title: 'สุ่มโจทย์ทักษะอาชีพและงานประดิษฐ์', vip: true, items: 'ออกแบบบรรจุภัณฑ์รักษ์โลก\nวางแผนจัดตารางงานบ้านประจำวัน\nคำนวณต้นทุนและกำไรสินค้าตัวอย่าง\nคิดไอเดียแปรรูปวัสดุเหลือใช้' }
+        ]
+      },
+      {
+        id: 'lang', vip: true, name: 'ภาษาต่างประเทศ', badge: 'กลุ่มสาระฯ ภาษาต่างประเทศ', icon: 'languages', watermark: 'globe',
+        bg: '#e8f8f5', border: '#80cbc4', accent: '#26a69a', shadow: '#00897b', text: '#00796b',
+        starters: [
+          { title: 'สุ่มคำถามสนทนาภาษาอังกฤษ (Speaking)', vip: true, items: 'What is your favorite subject and why?\nDescribe your hobby in 3 sentences.\nWhat do you want to be in the future?\nTell us about your favorite food.\nWhat did you do last weekend?' }
+        ]
+      }
     ];
 
     const ballColors = ['#ff8fa3', '#ffb347', '#ffd166', '#6ede8a', '#4cc9f0', '#72efdd', '#b5179e', '#9d4edd'];
     let currentIcon = 'sparkles';
     let currentThemeId = 'general';
+    let currentWatermark = 'dots';
     let backupItems = '';
     let knobRotation = 0;
-    let lastChosenResult = '';
+    let lastChosenItems = [];
+    let isPairMode = false;
+    let spinHistory = [];
 
     function refreshIcons() {
       if (window.lucide) window.lucide.createIcons();
     }
 
-    // ================= ระบบฟิสิกส์ตู้กาชาปอง (Matter.js) =================
+    // ================= ระบบฟิสิกส์ตู้กาชาปอง (Matter.js) + ลายน้ำตามกลุ่มสาระฯ =================
     const { Engine, World, Bodies, Body } = Matter;
     const engine = Engine.create();
     const world = engine.world;
@@ -793,10 +978,63 @@
       World.add(world, wall);
     }
 
-    // วนลูปวาดลูกบอลแคปซูล 2 ฝาพร้อมป้ายฉลากและหมายเลข #01, #02
+    // วาดลายน้ำพื้นหลังโหลแก้วตามเอกลักษณ์ของแต่ละกลุ่มสาระฯ
+    function drawGlobeWatermark() {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.045)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+      ctx.lineWidth = 1.2;
+
+      if (currentWatermark === 'grid' || currentWatermark === 'cyber') {
+        const step = currentWatermark === 'cyber' ? 28 : 22;
+        for (let x = step; x < canvas.width; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = step; y < canvas.height; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+        if (currentWatermark === 'cyber') {
+          ctx.beginPath(); ctx.arc(center, center, 95, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(center, center, 55, 0, Math.PI * 2); ctx.stroke();
+        }
+      } else if (currentWatermark === 'lines') {
+        for (let y = 26; y < canvas.height; y += 24) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+      } else if (currentWatermark === 'globe') {
+        ctx.beginPath(); ctx.arc(center, center, 110, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(center, center, 55, 110, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(center, center, 110, 45, 0, 0, Math.PI * 2); ctx.stroke();
+      } else if (currentWatermark === 'pulse') {
+        ctx.beginPath();
+        ctx.moveTo(20, center);
+        ctx.lineTo(100, center);
+        ctx.lineTo(120, center - 45);
+        ctx.lineTo(145, center + 55);
+        ctx.lineTo(170, center - 30);
+        ctx.lineTo(190, center);
+        ctx.lineTo(294, center);
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      } else if (currentWatermark === 'waves') {
+        for (let r = 35; r <= 140; r += 35) {
+          ctx.beginPath(); ctx.arc(center, center, r, 0, Math.PI * 2); ctx.stroke();
+        }
+      } else {
+        for (let x = 30; x < canvas.width; x += 36) {
+          for (let y = 30; y < canvas.height; y += 36) {
+            ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     function renderPhysicsLoop() {
       Engine.update(engine, 1000 / 60);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawGlobeWatermark();
 
       capsuleBodies.forEach((ball) => {
         const { x, y } = ball.position;
@@ -807,25 +1045,23 @@
         ctx.translate(x, y);
         ctx.rotate(angle);
 
-        // เงาตกกระทบใต้ลูกบอล
         ctx.beginPath();
         ctx.arc(2, 4, r, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
         ctx.fill();
 
-        // ครึ่งล่างของแคปซูล (ฝาสีพาสเทลทึบ)
+        // ครึ่งล่างสีพาสเทล (ถ้าเป็นลูกบอลที่มีรูปภาพ จะมีขอบสีทองพิเศษ)
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI, false);
-        ctx.fillStyle = ball.customColor;
+        ctx.fillStyle = ball.hasImage ? '#f59e0b' : ball.customColor;
         ctx.fill();
 
-        // ครึ่งบนของแคปซูล (ฝาพลาสติกใส)
+        // ครึ่งบนใส
         ctx.beginPath();
         ctx.arc(0, 0, r, Math.PI, Math.PI * 2, false);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
         ctx.fill();
 
-        // ขอบเส้นแบ่งครึ่งแคปซูลตรงกลาง
         ctx.beginPath();
         ctx.moveTo(-r, 0);
         ctx.lineTo(r, 0);
@@ -833,14 +1069,13 @@
         ctx.strokeStyle = 'rgba(0, 0, 0, 0.15)';
         ctx.stroke();
 
-        // เส้นขอบรอบลูกบอล
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.lineWidth = ball.hasImage ? 2.5 : 1.8;
+        ctx.strokeStyle = ball.hasImage ? '#fbbf24' : 'rgba(255, 255, 255, 0.95)';
         ctx.stroke();
 
-        // ป้ายฉลากสีขาวขอบมนตรงกลางลูกบอล
+        // ป้ายฉลากสีขาว
         const tagW = r * 1.48;
         const tagH = r * 0.56;
         ctx.beginPath();
@@ -855,7 +1090,6 @@
         ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
         ctx.stroke();
 
-        // พิมพ์ข้อความจริงลงในแถบป้ายสีขาว
         ctx.fillStyle = '#2d3436';
         ctx.font = `bold ${r > 24 ? 10 : 8.5}px Mali, sans-serif`;
         ctx.textAlign = 'center';
@@ -863,13 +1097,11 @@
         const shortLabel = ball.labelText.length > 9 ? ball.labelText.substring(0, 8) + '..' : ball.labelText;
         ctx.fillText(shortLabel, 0, -r * 0.16);
 
-        // พิมพ์หมายเลขลูกบอลด้านล่าง (#01, #02)
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
         ctx.font = `bold ${r > 24 ? 9.5 : 8}px sans-serif`;
         const ballNum = String(ball.ballIndex + 1).padStart(2, '0');
-        ctx.fillText(`#${ballNum}`, 0, r * 0.48);
+        ctx.fillText(ball.hasImage ? `IMG #${ballNum}` : `#${ballNum}`, 0, r * 0.48);
 
-        // แสงสะท้อนมันวาวบนผิวพลาสติก
         ctx.beginPath();
         ctx.ellipse(-r * 0.35, -r * 0.48, r * 0.25, r * 0.11, -0.5, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
@@ -882,9 +1114,26 @@
     }
     renderPhysicsLoop();
 
+    function parseLineItem(rawLine) {
+      const parts = rawLine.split('|');
+      return {
+        raw: rawLine,
+        text: parts[0].trim(),
+        imageUrl: parts[1] ? parts[1].trim() : ''
+      };
+    }
+
+    function getItems() {
+      return document.getElementById('itemInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(s => s !== '')
+        .map(parseLineItem);
+    }
+
     window.syncBalls = function() {
       const items = getItems();
-      document.getElementById('ballCountText').innerText = `ลูกบอลในตู้: ${items.length} ลูก`;
+      document.getElementById('ballCountText').innerText = `ลูกบอลในตู้: ${items.length} ลูก (กด Spacebar เพื่อหมุนได้)`;
 
       capsuleBodies.forEach(b => World.remove(world, b));
       capsuleBodies = [];
@@ -901,7 +1150,8 @@
           density: 0.002
         });
         ball.customColor = ballColors[i % ballColors.length];
-        ball.labelText = items[i];
+        ball.labelText = items[i].text;
+        ball.hasImage = Boolean(items[i].imageUrl);
         ball.ballIndex = i;
         capsuleBodies.push(ball);
         World.add(world, ball);
@@ -917,7 +1167,7 @@
       });
     }
 
-    // ================= UI ธีม, ล็อกอิน และระบบบันทึก =================
+    // ================= UI ธีม, เทมเพลตประจำวิชา, ล็อกอิน และ VIP =================
     window.renderThemeButtons = function() {
       const themeBar = document.getElementById('themeBar');
       themeBar.innerHTML = '';
@@ -935,8 +1185,40 @@
       refreshIcons();
     };
 
+    function updateStarterDropdown(themeObj) {
+      const starterSelect = document.getElementById('starterSelect');
+      starterSelect.innerHTML = '<option value="">-- เลือกเทมเพลตกิจกรรมของวิชานี้ --</option>';
+      if (!themeObj || !themeObj.starters) return;
+
+      themeObj.starters.forEach((st, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        const lockedLabel = (st.vip && !window.isUserVip) ? ' [VIP]' : '';
+        opt.innerText = st.title + lockedLabel;
+        starterSelect.appendChild(opt);
+      });
+    }
+
+    window.loadStarterTemplate = function() {
+      const idx = document.getElementById('starterSelect').value;
+      if (idx === '') return;
+      const themeObj = themes.find(t => t.id === currentThemeId);
+      const starter = themeObj.starters[idx];
+      if (!starter) return;
+
+      if (starter.vip && !window.isUserVip) {
+        document.getElementById('starterSelect').value = '';
+        openVipModal();
+        return;
+      }
+      document.getElementById('itemInput').value = starter.items;
+      backupItems = starter.items;
+      syncBalls();
+    };
+
     window.applyTheme = function(t) {
       currentThemeId = t.id;
+      currentWatermark = t.watermark || 'dots';
       document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
       const activeBtn = document.getElementById('btn-' + t.id);
       if (activeBtn) activeBtn.classList.add('active');
@@ -947,8 +1229,114 @@
       document.documentElement.style.setProperty('--text-title', t.text);
       document.getElementById('themeBadge').innerHTML = `<i data-lucide="${t.icon}" class="icon-xs"></i> ${t.badge}`;
       currentIcon = t.icon;
+      updateStarterDropdown(t);
       refreshIcons();
       syncBalls();
+    };
+
+    // ฟีเจอร์ VIP 1: โหมดฉายโปรเจกเตอร์หน้าชั้นเรียน
+    window.togglePresentMode = function() {
+      if (!window.isUserVip) {
+        openVipModal();
+        return;
+      }
+      document.body.classList.toggle('present-mode');
+      const isPresent = document.body.classList.contains('present-mode');
+      const btn = document.getElementById('presentBtn');
+      if (isPresent) {
+        btn.classList.add('active-mode');
+        btn.innerHTML = `<i data-lucide="minimize-2" class="icon-sm"></i> ออกจากโหมดโปรเจกเตอร์`;
+      } else {
+        btn.classList.remove('active-mode');
+        btn.innerHTML = `<i data-lucide="monitor-play" class="icon-sm"></i> โหมดหน้าชั้นเรียน <span class="vip-tag">VIP</span>`;
+      }
+      refreshIcons();
+    };
+
+    // ฟีเจอร์ VIP 2: สุ่มจับคู่ 1-2 คน
+    window.togglePairMode = function() {
+      if (!window.isUserVip) {
+        openVipModal();
+        return;
+      }
+      isPairMode = !isPairMode;
+      const btn = document.getElementById('pairModeBtn');
+      btn.classList.toggle('active', isPairMode);
+      btn.innerHTML = isPairMode
+        ? `<i data-lucide="users" class="icon-xs"></i> โหมดจับคู่: เปิดอยู่`
+        : `<i data-lucide="users" class="icon-xs"></i> สุ่มจับคู่ (2 ลูก)`;
+      refreshIcons();
+    };
+
+    // ฟีเจอร์ VIP 3: เพิ่มลูกบอลรูปภาพ
+    window.openImageModal = function() {
+      if (!window.isUserVip) {
+        openVipModal();
+        return;
+      }
+      document.getElementById('imageModal').style.display = 'flex';
+    };
+
+    window.addImageBall = function() {
+      const title = document.getElementById('imgBallTitle').value.trim();
+      const url = document.getElementById('imgBallUrl').value.trim();
+      if (!title || !url) {
+        alert('กรุณากรอกทั้งชื่อรายการและลิงก์รูปภาพครับ');
+        return;
+      }
+      const textarea = document.getElementById('itemInput');
+      const currentText = textarea.value.trim();
+      textarea.value = (currentText ? currentText + '\n' : '') + `${title} | ${url}`;
+      document.getElementById('imgBallTitle').value = '';
+      document.getElementById('imgBallUrl').value = '';
+      closeModal('imageModal');
+      syncBalls();
+    };
+
+    // ฟีเจอร์ VIP 4: นำเข้ารายชื่อจากไฟล์ CSV / TXT
+    window.triggerCsvUpload = function() {
+      if (!window.isUserVip) {
+        openVipModal();
+        return;
+      }
+      document.getElementById('csvFileInput').click();
+    };
+
+    window.handleCsvFile = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const lines = e.target.result
+          .split(/\r?\n/)
+          .map(line => line.split(',')[0].trim())
+          .filter(line => line !== '');
+        if (lines.length > 0) {
+          document.getElementById('itemInput').value = lines.join('\n');
+          backupItems = lines.join('\n');
+          syncBalls();
+          alert(`นำเข้ารายการสำเร็จทั้งหมด ${lines.length} รายการ!`);
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    };
+
+    function addToHistory(text) {
+      spinHistory.unshift(text);
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+      spinHistory.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `<span style="background:var(--accent-color); color:white; padding:2px 8px; border-radius:10px; font-size:12px;">#${spinHistory.length - idx}</span> <span>${item}</span>`;
+        list.appendChild(div);
+      });
+    }
+
+    window.clearHistory = function() {
+      spinHistory = [];
+      document.getElementById('historyList').innerHTML = '<div style="color:#999; font-size:13px; text-align:center; margin-top:40px;">ล้างประวัติเรียบร้อยแล้ว</div>';
     };
 
     window.loginWithGoogle = async function() {
@@ -1002,6 +1390,7 @@
         vipBtn.classList.remove('vip-active');
       }
       renderThemeButtons();
+      updateStarterDropdown(themes.find(t => t.id === currentThemeId));
     }
 
     window.refreshPresetDropdown = function() {
@@ -1063,10 +1452,6 @@
       refreshPresetDropdown();
     };
 
-    function getItems() {
-      return document.getElementById('itemInput').value.split('\n').map(s => s.trim()).filter(s => s !== '');
-    }
-
     function playSound(type) {
       if (!document.getElementById('soundToggle').checked) return;
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1099,8 +1484,35 @@
       }
     }
 
+    function showResultPopup(chosenList) {
+      const imgEl = document.getElementById('modalResultImage');
+      const subTitle = document.getElementById('modalSubTitle');
+      const textEl = document.getElementById('modalResultText');
+      document.getElementById('modalIcon').innerHTML = `<i data-lucide="${currentIcon}" class="icon-lg"></i>`;
+
+      if (chosenList.length === 2) {
+        subTitle.innerText = 'เปิดแคปซูลจับคู่สำเร็จ (คู่ที่สุ่มได้)';
+        imgEl.style.display = 'none';
+        textEl.innerHTML = `${chosenList[0].text}<br><span style="font-size:15px; color:#888;">จับคู่กับ</span><br>${chosenList[1].text}`;
+      } else {
+        const single = chosenList[0];
+        subTitle.innerText = 'เปิดแคปซูลกาชาปองได้ผลลัพธ์คือ';
+        if (single.imageUrl) {
+          imgEl.src = single.imageUrl;
+          imgEl.style.display = 'block';
+        } else {
+          imgEl.style.display = 'none';
+        }
+        textEl.innerText = single.text;
+      }
+      document.getElementById('resultModal').style.display = 'flex';
+      refreshIcons();
+    }
+
     window.spinGacha = function() {
       const items = getItems();
+      const drawCount = (isPairMode && items.length >= 2) ? 2 : 1;
+
       if (items.length === 0) {
         alert('ลูกบอลหมดตู้แล้ว! กดปุ่ม "รีเซ็ตตู้" หรือพิมพ์รายการเพิ่มได้เลยครับ');
         return;
@@ -1108,9 +1520,11 @@
       if (!backupItems) backupItems = document.getElementById('itemInput').value;
 
       const spinBtn = document.getElementById('spinBtn');
-      const droppedCap = document.getElementById('droppedCapsule');
+      const cap1 = document.getElementById('droppedCapsule1');
+      const cap2 = document.getElementById('droppedCapsule2');
       spinBtn.disabled = true;
-      droppedCap.style.display = 'none';
+      cap1.style.display = 'none';
+      cap2.style.display = 'none';
 
       knobRotation += 360;
       document.getElementById('knobHandle').style.transform = `rotate(${knobRotation}deg)`;
@@ -1124,21 +1538,41 @@
       }, 110);
 
       setTimeout(() => {
-        const randomIndex = Math.floor(Math.random() * items.length);
-        const chosen = items[randomIndex];
-        lastChosenResult = chosen;
-        const winColor = ballColors[randomIndex % ballColors.length];
+        const picked = [];
+        const pickedColors = [];
+        const removeAfter = document.getElementById('removeAfterSpin').checked;
 
-        if (document.getElementById('removeAfterSpin').checked) {
-          items.splice(randomIndex, 1);
-          document.getElementById('itemInput').value = items.join('\n');
+        for (let k = 0; k < drawCount; k++) {
+          if (items.length === 0) break;
+          const idx = Math.floor(Math.random() * items.length);
+          picked.push(items[idx]);
+          pickedColors.push(ballColors[(idx + k) % ballColors.length]);
+          if (removeAfter) {
+            items.splice(idx, 1);
+          }
+        }
+
+        lastChosenItems = picked;
+        if (removeAfter) {
+          document.getElementById('itemInput').value = items.map(it => it.raw).join('\n');
           syncBalls();
         }
 
+        const historyLabel = picked.length === 2
+          ? `${picked[0].text} + ${picked[1].text}`
+          : picked[0].text;
+        addToHistory(historyLabel);
+
         playSound('drop');
-        droppedCap.style.background = `linear-gradient(180deg, #ffffff 48%, ${winColor} 52%)`;
-        droppedCap.innerHTML = `<i data-lucide="${currentIcon}" class="icon-md"></i>`;
-        droppedCap.style.display = 'flex';
+        cap1.style.background = `linear-gradient(180deg, #ffffff 48%, ${pickedColors[0]} 52%)`;
+        cap1.innerHTML = `<i data-lucide="${currentIcon}" class="icon-md"></i>`;
+        cap1.style.display = 'flex';
+
+        if (picked.length === 2) {
+          cap2.style.background = `linear-gradient(180deg, #ffffff 48%, ${pickedColors[1]} 52%)`;
+          cap2.innerHTML = `<i data-lucide="${currentIcon}" class="icon-md"></i>`;
+          cap2.style.display = 'flex';
+        }
         refreshIcons();
       }, 1350);
 
@@ -1146,22 +1580,29 @@
         spinBtn.disabled = false;
         playSound('win');
         if (typeof confetti === 'function') {
-          confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+          confetti({ particleCount: 75, spread: 70, origin: { y: 0.6 } });
         }
-        document.getElementById('modalIcon').innerHTML = `<i data-lucide="${currentIcon}" class="icon-lg"></i>`;
-        document.getElementById('modalResultText').innerText = lastChosenResult;
-        document.getElementById('resultModal').style.display = 'flex';
-        refreshIcons();
+        showResultPopup(lastChosenItems);
       }, 1850);
     };
 
     window.reopenLastResult = function() {
-      if (!lastChosenResult) return;
-      document.getElementById('modalIcon').innerHTML = `<i data-lucide="${currentIcon}" class="icon-lg"></i>`;
-      document.getElementById('modalResultText').innerText = lastChosenResult;
-      document.getElementById('resultModal').style.display = 'flex';
-      refreshIcons();
+      if (lastChosenItems.length === 0) return;
+      showResultPopup(lastChosenItems);
     };
+
+    // กด Spacebar เพื่อหมุนตู้ (เมื่อไม่ได้พิมพ์อยู่ในช่องข้อความ)
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        const resultModal = document.getElementById('resultModal');
+        if (resultModal.style.display === 'flex') {
+          closeModal('resultModal');
+        } else if (!document.getElementById('spinBtn').disabled) {
+          spinGacha();
+        }
+      }
+    });
 
     window.closeModal = function(id) { document.getElementById(id).style.display = 'none'; };
     window.openVipModal = function() { document.getElementById('vipModal').style.display = 'flex'; };
@@ -1181,7 +1622,8 @@
       if (backupItems) {
         document.getElementById('itemInput').value = backupItems;
         backupItems = '';
-        document.getElementById('droppedCapsule').style.display = 'none';
+        document.getElementById('droppedCapsule1').style.display = 'none';
+        document.getElementById('droppedCapsule2').style.display = 'none';
         syncBalls();
       }
     };
@@ -1203,7 +1645,7 @@
     };
 
     // เริ่มต้นทำงาน
-    renderThemeButtons();
+    applyTheme(themes[0]);
     refreshPresetDropdown();
     const params = new URLSearchParams(window.location.search);
     const boxData = params.get('box');
