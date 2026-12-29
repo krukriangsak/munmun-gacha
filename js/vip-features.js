@@ -4,6 +4,8 @@ window.vipShowtime = {
   eliminatedList: []
 };
 
+window.vipScoreboard = [];
+
 // สลับโหมดลูกบอลปริศนา (?)
 window.toggleMysteryMode = function() {
   if (typeof window.checkVipAccess === 'function' && !window.checkVipAccess('โหมดลูกบอลปริศนา (?)')) return;
@@ -27,7 +29,6 @@ window.toggleBattleRoyale = function() {
   if (btn) btn.classList.toggle('active', window.vipShowtime.battleRoyaleMode);
   if (banner) banner.classList.toggle('active', window.vipShowtime.battleRoyaleMode);
 
-  // บังคับเปิดโหมดสุ่มไม่ซ้ำอัตโนมัติเมื่อเล่น Battle Royale
   const removeChk = document.getElementById('removeAfterSpin');
   if (window.vipShowtime.battleRoyaleMode && removeChk) {
     removeChk.checked = true;
@@ -53,16 +54,13 @@ window.parseWeightedEntries = function() {
   const expanded = [];
 
   rawLines.forEach(line => {
-    // ตรวจจับรูปแบบ [xตัวเลข] ท้ายบรรทัด
     const match = line.match(/^(.*?)\s*\[x(\d+)\]$/i);
     if (match) {
       const cleanLabel = match[1].trim();
       let weight = parseInt(match[2], 10);
-      // จำกัดสูงสุดไม่เกิน 30 ลูกต่อรายการเพื่อไม่ให้เครื่องค้าง
       if (isNaN(weight) || weight < 1) weight = 1;
       if (weight > 30) weight = 30;
 
-      // ตรวจสอบสิทธิ์ VIP สำหรับการใช้เรทน้ำหนักมากกว่า 1
       const isVip = window.isVipActive ? window.isVipActive() : false;
       const effectiveWeight = isVip ? weight : 1;
 
@@ -105,3 +103,118 @@ window.insertWeightTag = function() {
   }
   textarea.focus();
 };
+
+// ================= เฟส 2: เปลี่ยนป้ายชื่อตู้ & สติกเกอร์ (VIP Customization) =================
+window.openCustomBrandModal = function() {
+  if (typeof window.checkVipAccess === 'function' && !window.checkVipAccess('ตกแต่งป้ายชื่อตู้และสติกเกอร์')) return;
+  const saved = JSON.parse(localStorage.getItem('munmun_custom_brand') || '{}');
+  document.getElementById('customTitleInput').value = saved.title || 'MunMun Gacha';
+  document.getElementById('customSubInput').value = saved.sub || 'ARCADE';
+  document.getElementById('customStickerLeftInput').value = saved.stickerLeft || '★ 100% LUCKY';
+  document.getElementById('customStickerRightInput').value = saved.stickerRight || 'SPIN ME! ✦';
+  document.getElementById('customBrandModal').style.display = 'flex';
+};
+
+window.saveCustomBrand = function() {
+  const data = {
+    title: document.getElementById('customTitleInput').value.trim() || 'MunMun Gacha',
+    sub: document.getElementById('customSubInput').value.trim() || 'ARCADE',
+    stickerLeft: document.getElementById('customStickerLeftInput').value.trim() || '★ 100% LUCKY',
+    stickerRight: document.getElementById('customStickerRightInput').value.trim() || 'SPIN ME! ✦'
+  };
+  localStorage.setItem('munmun_custom_brand', JSON.stringify(data));
+  window.applyCustomBrand();
+  if (typeof window.closeModal === 'function') window.closeModal('customBrandModal');
+  if (typeof window.playBeep === 'function') window.playBeep(880, 0.12, 'triangle');
+};
+
+window.resetCustomBrand = function() {
+  localStorage.removeItem('munmun_custom_brand');
+  window.applyCustomBrand();
+  if (typeof window.closeModal === 'function') window.closeModal('customBrandModal');
+};
+
+window.applyCustomBrand = function() {
+  const saved = JSON.parse(localStorage.getItem('munmun_custom_brand') || '{}');
+  const titleEl = document.getElementById('brandTitleText');
+  const subEl = document.getElementById('brandSubText');
+  const leftEl = document.getElementById('stickerLeftText');
+  const rightEl = document.getElementById('stickerRightText');
+
+  if (titleEl) titleEl.innerText = saved.title || 'MunMun Gacha';
+  if (subEl) subEl.innerText = saved.sub || 'ARCADE';
+  if (leftEl) leftEl.innerText = saved.stickerLeft || '★ 100% LUCKY';
+  if (rightEl) rightEl.innerText = saved.stickerRight || 'SPIN ME! ✦';
+};
+
+// ================= เฟส 2: กระดานนับคะแนนในตัว (VIP Scoreboard) =================
+window.toggleScoreboardWidget = function() {
+  if (typeof window.checkVipAccess === 'function' && !window.checkVipAccess('กระดานนับคะแนนทีม/บุคคลในตัว')) return;
+  const widget = document.getElementById('vipScoreboardWidget');
+  const btn = document.getElementById('btnScoreboardToggle');
+  if (!widget) return;
+
+  const isOpen = widget.classList.toggle('active');
+  if (btn) btn.classList.toggle('active', isOpen);
+  if (isOpen && window.vipScoreboard.length === 0) {
+    window.vipScoreboard = [
+      { name: 'ทีมที่ 1', score: 0 },
+      { name: 'ทีมที่ 2', score: 0 }
+    ];
+    window.renderScoreboard();
+  }
+};
+
+window.addScoreboardTeam = function() {
+  const input = document.getElementById('sbNewNameInput');
+  if (!input) return;
+  const name = input.value.trim();
+  if (!name) return;
+  window.vipScoreboard.push({ name, score: 0 });
+  input.value = '';
+  window.renderScoreboard();
+};
+
+window.changeScore = function(idx, delta) {
+  if (!window.vipScoreboard[idx]) return;
+  window.vipScoreboard[idx].score += delta;
+  window.renderScoreboard();
+  if (typeof window.playBeep === 'function') {
+    window.playBeep(delta > 0 ? 780 : 420, 0.07, 'sine');
+  }
+};
+
+window.removeScoreboardTeam = function(idx) {
+  window.vipScoreboard.splice(idx, 1);
+  window.renderScoreboard();
+};
+
+window.resetAllScores = function() {
+  window.vipScoreboard.forEach(item => item.score = 0);
+  window.renderScoreboard();
+};
+
+window.renderScoreboard = function() {
+  const listEl = document.getElementById('sbListContainer');
+  if (!listEl) return;
+  if (window.vipScoreboard.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center; font-size:12px; color:#94a3b8; padding:10px;">เพิ่มชื่อทีมหรือนักเรียนด้านบน</div>`;
+    return;
+  }
+  listEl.innerHTML = window.vipScoreboard.map((item, idx) => `
+    <div class="sb-row">
+      <span class="sb-name" title="${item.name}">${item.name}</span>
+      <div class="sb-controls">
+        <button class="sb-btn sb-minus" onclick="changeScore(${idx}, -1)">-1</button>
+        <span class="sb-score-val">${item.score}</span>
+        <button class="sb-btn sb-plus" onclick="changeScore(${idx}, 1)">+1</button>
+        <button class="sb-btn sb-del" onclick="removeScoreboardTeam(${idx})" title="ลบ">✕</button>
+      </div>
+    </div>
+  `).join('');
+};
+
+// โหลดการตั้งค่าชื่อตู้เมื่อเปิดหน้าเว็บ
+window.addEventListener('DOMContentLoaded', () => {
+  window.applyCustomBrand();
+});

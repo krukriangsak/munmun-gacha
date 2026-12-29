@@ -115,6 +115,49 @@ window.themes = [
     bodyBg: 'linear-gradient(135deg, #effcf9 0%, #daf5ef 100%)',
     pattern: 'radial-gradient(rgba(38, 166, 154, 0.15) 1.8px, transparent 1.8px)',
     patternSize: '26px 26px'
+  },
+  // ธีมพิเศษเฉพาะ VIP (เฟส 2)
+  {
+    id: 'vip_neon',
+    vipOnly: true,
+    name: 'Cyber Neon',
+    badge: 'VIP ธีม: Cyber Arcade Neon',
+    icon: 'zap',
+    watermark: 'sci',
+    ornaments: ['⚡', '★', '◈'],
+    floatSymbols: ['⚡', '◈', '★', 'GAME', '✦', '99'],
+    bg: '#f5f3ff', border: '#c084fc', accent: '#9333ea', shadow: '#581c87', text: '#7e22ce',
+    bodyBg: 'linear-gradient(135deg, #1e1b4b 0%, #311042 50%, #0f172a 100%)',
+    pattern: 'linear-gradient(to right, rgba(192, 132, 252, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.16) 1px, transparent 1px)',
+    patternSize: '34px 34px'
+  },
+  {
+    id: 'vip_gold',
+    vipOnly: true,
+    name: 'Royal Gold',
+    badge: 'VIP ธีม: Royal Gold Gala',
+    icon: 'crown',
+    watermark: 'dots',
+    ornaments: ['♛', '✦', '★'],
+    floatSymbols: ['♛', '✦', '★', 'GOLD', '♦', 'CAP'],
+    bg: '#fffbeb', border: '#fbbf24', accent: '#d97706', shadow: '#92400e', text: '#b45309',
+    bodyBg: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 45%, #fffbeb 100%)',
+    pattern: 'radial-gradient(rgba(217, 119, 6, 0.18) 2px, transparent 2px)',
+    patternSize: '28px 28px'
+  },
+  {
+    id: 'vip_galaxy',
+    vipOnly: true,
+    name: 'Galaxy Space',
+    badge: 'VIP ธีม: Galaxy Space',
+    icon: 'moon-star',
+    watermark: 'social',
+    ornaments: ['🪐', '★', '☾'],
+    floatSymbols: ['🪐', '★', '☾', '✦', '🚀', '✨'],
+    bg: '#eef2ff', border: '#818cf8', accent: '#4f46e5', shadow: '#312e81', text: '#3730a3',
+    bodyBg: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%)',
+    pattern: 'radial-gradient(#ffffff 1.5px, transparent 1.5px), radial-gradient(#a5b4fc 1px, transparent 1px)',
+    patternSize: '48px 48px'
   }
 ];
 
@@ -128,10 +171,16 @@ window.renderThemeButtons = function() {
   themeBar.innerHTML = '';
   window.themes.forEach((t) => {
     const btn = document.createElement('button');
-    btn.className = 'theme-btn' + (t.id === window.currentThemeId ? ' active' : '');
+    btn.className = 'theme-btn' + (t.vipOnly ? ' vip-theme-btn' : '') + (t.id === window.currentThemeId ? ' active' : '');
     btn.id = 'btn-' + t.id;
-    btn.innerHTML = `<i data-lucide="${t.icon}" class="icon-xs"></i> ${t.name}`;
-    btn.onclick = () => window.applyTheme(t);
+    const vipTag = t.vipOnly ? `<span class="vip-tag" style="background:#b45309;">VIP</span>` : '';
+    btn.innerHTML = `<i data-lucide="${t.icon}" class="icon-xs"></i> ${t.name} ${vipTag}`;
+    btn.onclick = () => {
+      if (t.vipOnly && typeof window.checkVipAccess === 'function' && !window.checkVipAccess(`ธีมพิเศษ "${t.name}"`)) {
+        return;
+      }
+      window.applyTheme(t);
+    };
     themeBar.appendChild(btn);
   });
   if (window.lucide) window.lucide.createIcons();

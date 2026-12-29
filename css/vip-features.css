@@ -124,3 +124,108 @@
   border-radius: 12px;
   margin-top: 6px;
 }
+
+/* กระดานนับคะแนนในตัว (VIP Scoreboard Widget) */
+.vip-scoreboard-widget {
+  display: none;
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  width: 290px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border: 3px solid var(--accent-color);
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+  z-index: 80;
+  animation: popIn 0.25s ease;
+}
+.vip-scoreboard-widget.active {
+  display: block;
+}
+.sb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 14px;
+  color: var(--text-title);
+  border-bottom: 1.5px dashed var(--border-color);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+.sb-add-row {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.sb-add-row input {
+  flex: 1;
+  padding: 5px 9px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+.sb-list {
+  max-height: 190px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  border-radius: 12px;
+  padding: 5px 9px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.sb-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #334155;
+}
+.sb-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sb-score-val {
+  min-width: 26px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-title);
+}
+.sb-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: none;
+  font-family: 'Mali', cursive;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sb-plus { background: #22c55e; color: white; }
+.sb-minus { background: #f1f5f9; color: #475569; }
+.sb-del { background: none; color: #ef4444; font-size: 12px; padding: 0 3px; }
+
+/* ป้ายธีม VIP พิเศษ */
+.theme-btn.vip-theme-btn {
+  border: 2px solid #f59e0b;
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  color: #92400e;
+}
+.theme-btn.vip-theme-btn.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  border-color: #ffffff;
+}

@@ -31,8 +31,8 @@
         <circle cx="22.3" cy="11.3" r="0.6" fill="#ffffff"/>
         <path d="M 15.8 13.8 Q 18 16.2 20.2 13.8" stroke="#333333" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
-      <h1 class="sticker-title">MunMun Gacha</h1>
-      <span class="brand-sub">ARCADE</span>
+      <h1 class="sticker-title" id="brandTitleText">MunMun Gacha</h1>
+      <span class="brand-sub" id="brandSubText">ARCADE</span>
     </div>
 
     <div class="nav-actions">
@@ -92,10 +92,10 @@
       </div>
 
       <div class="machine-base">
-        <div class="arcade-sticker-left">★ 100% LUCKY</div>
-        <div class="arcade-sticker-right">SPIN ME! ✦</div>
+        <div class="arcade-sticker-left" id="stickerLeftText">★ 100% LUCKY</div>
+        <div class="arcade-sticker-right" id="stickerRightText">SPIN ME! ✦</div>
 
-        <!-- แบนเนอร์สถานะ Battle Royale (เฟส 1) -->
+        <!-- แบนเนอร์สถานะ Battle Royale -->
         <div class="showtime-banner" id="showtimeBanner">
           <span><span class="showtime-tag">BATTLE ROYALE</span> โหมดคัดออก</span>
           <span id="brRemainingText">ผู้รอดชีวิต: 0 คน</span>
@@ -167,13 +167,13 @@
 ด.ญ.มานี มีตา
 !รางวัลพิเศษ โบนัส +5 คะแนน [x2]"></textarea>
 
-      <!-- แถบแทรกเรท [xจำนวน] (เฟส 1) -->
+      <!-- แถบแทรกเรท [xจำนวน] -->
       <div class="weight-hint-bar">
         <span>ใส่ <b>[xจำนวน]</b> ท้ายชื่อเพื่อเพิ่มโอกาสออก (VIP)</span>
         <button class="weight-insert-btn" onclick="insertWeightTag()">+ ใส่เรท [x2]</button>
       </div>
 
-      <!-- แถบเครื่องมือ VIP Showtime (เฟส 1) -->
+      <!-- แถบเครื่องมือ VIP Showtime & Customization (เฟส 1 + เฟส 2) -->
       <div class="vip-showtime-bar">
         <span style="font-size:12px; font-weight:bold; color:#a21caf; display:inline-flex; align-items:center; gap:4px;">
           <i data-lucide="sparkles" class="icon-xs"></i> VIP Showtime:
@@ -182,11 +182,17 @@
           <i data-lucide="help-circle" class="icon-xs"></i> ลูกบอลปริศนา (?)
         </button>
         <button class="showtime-btn" id="btnBattleRoyale" onclick="toggleBattleRoyale()">
-          <i data-lucide="swords" class="icon-xs"></i> คัดออกหาแชมป์ (Battle Royale)
+          <i data-lucide="swords" class="icon-xs"></i> คัดออกหาแชมป์
+        </button>
+        <button class="showtime-btn" id="btnScoreboardToggle" onclick="toggleScoreboardWidget()">
+          <i data-lucide="trophy" class="icon-xs"></i> กระดานคะแนน
+        </button>
+        <button class="showtime-btn" onclick="openCustomBrandModal()">
+          <i data-lucide="pen-tool" class="icon-xs"></i> เปลี่ยนป้ายชื่อตู้
         </button>
       </div>
 
-      <!-- แถบเครื่องมือ VIP เดิม -->
+      <!-- แถบเครื่องมือ VIP พื้นฐาน -->
       <div class="vip-tools-bar">
         <span style="font-size:12px; font-weight:bold; color:#b45309; display:inline-flex; align-items:center; gap:4px;">
           <i data-lucide="crown" class="icon-xs"></i> เครื่องมือ VIP:
@@ -239,6 +245,24 @@
         <div style="text-align:center; color:#999; font-size:13px; margin-top:40px;">ยังไม่มีประวัติการสุ่มในรอบนี้</div>
       </div>
     </div>
+  </div>
+
+  <!-- วิดเจ็ตกระดานนับคะแนนในตัว (VIP Scoreboard - เฟส 2) -->
+  <div class="vip-scoreboard-widget" id="vipScoreboardWidget">
+    <div class="sb-header">
+      <span style="display:inline-flex; align-items:center; gap:5px;">
+        <i data-lucide="trophy" class="icon-sm"></i> กระดานนับคะแนน
+      </span>
+      <div style="display:flex; gap:4px;">
+        <button class="small-btn" style="padding:3px 7px; font-size:11px;" onclick="resetAllScores()">รีเซ็ต 0</button>
+        <button class="small-btn" style="padding:3px 7px; font-size:11px;" onclick="toggleScoreboardWidget()">ซ่อน</button>
+      </div>
+    </div>
+    <div class="sb-add-row">
+      <input type="text" id="sbNewNameInput" placeholder="ชื่อทีม / นักเรียน..." onkeydown="if(event.key==='Enter') addScoreboardTeam()">
+      <button class="pill-btn active-mode" style="padding:4px 10px; font-size:12px;" onclick="addScoreboardTeam()">+ เพิ่ม</button>
+    </div>
+    <div class="sb-list" id="sbListContainer"></div>
   </div>
 
   <!-- ฟุตเตอร์ -->
@@ -391,9 +415,9 @@
 
       <div class="vip-perks">
         <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>VIP Showtime:</b> ลูกบอลปริศนา (?), คัดออกหาแชมป์ (Battle Royale) และตั้งเรท [xN]</span></div>
-        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>โหมดหน้าจอใหญ่ (Presentation):</b> ซ่อนแถบตั้งค่า โชว์ตู้ใหญ่เต็มตา</span></div>
-        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>สุ่มจับคู่ & สุ่มแบ่งกลุ่ม:</b> จัดกลุ่มนักเรียนอัตโนมัติในคลิกเดียว</span></div>
-        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>เพิ่มลูกบอลรูปภาพ & นำเข้า CSV:</b> อัปโหลดรูปภาพและไฟล์รายชื่อได้ไม่จำกัด</span></div>
+        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>ตกแต่งตู้ & กระดานคะแนน:</b> เปลี่ยนป้ายชื่อตู้ สติกเกอร์ และนับคะแนนทีมในตัว</span></div>
+        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>ธีมพิเศษเฉพาะ VIP:</b> Cyber Neon, Royal Gold และ Galaxy Space</span></div>
+        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>โหมดหน้าจอใหญ่, สุ่มจับคู่/แบ่งกลุ่ม, ลูกบอลรูปภาพ & นำเข้า CSV</b></span></div>
         <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>เสียงพากย์อ่านผลลัพธ์ (TTS) & Cloud Sync:</b> บันทึกข้อมูลข้ามเครื่องตลอดชีพ</span></div>
       </div>
 
@@ -472,6 +496,35 @@
             </table>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 9: ตกแต่งป้ายชื่อตู้ & สติกเกอร์ (VIP - เฟส 2) -->
+  <div class="modal-overlay" id="customBrandModal">
+    <div class="modal-card">
+      <h2 class="modal-title"><i data-lucide="pen-tool" class="icon-md"></i> ตกแต่งป้ายชื่อตู้ & สติกเกอร์</h2>
+      <p style="font-size:13px; color:#666; margin:4px 0 14px;">ปรับแต่งข้อความบนหัวตู้และสติกเกอร์ให้เข้ากับห้องเรียนหรืองานกิจกรรมของคุณ</p>
+      <div style="text-align:left; display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+        <label style="font-size:12px; font-weight:bold;">ชื่อหัวตู้กาชาปอง:</label>
+        <input type="text" id="customTitleInput" placeholder="เช่น ตู้สุ่มหรรษา ป.4/8">
+        <label style="font-size:12px; font-weight:bold;">ป้ายแท็กด้านข้างชื่อ:</label>
+        <input type="text" id="customSubInput" placeholder="เช่น CLASSROOM">
+        <div style="display:flex; gap:8px;">
+          <div style="flex:1;">
+            <label style="font-size:12px; font-weight:bold;">สติกเกอร์ซ้าย:</label>
+            <input type="text" id="customStickerLeftInput" style="width:100%;" placeholder="★ 100% LUCKY">
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:12px; font-weight:bold;">สติกเกอร์ขวา:</label>
+            <input type="text" id="customStickerRightInput" style="width:100%;" placeholder="SPIN ME! ✦">
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="spin-btn" style="font-size:15px; padding:10px;" onclick="saveCustomBrand()">บันทึกป้ายชื่อตู้</button>
+        <button class="small-btn" onclick="resetCustomBrand()">คืนค่าเริ่มต้น</button>
+        <button class="small-btn" onclick="closeModal('customBrandModal')">ปิด</button>
       </div>
     </div>
   </div>
