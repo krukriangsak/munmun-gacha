@@ -683,7 +683,7 @@ if (boxData) {
 window.syncBalls();
 if (window.lucide) window.lucide.createIcons();
 
-if (params.get('payment') === 'success') {
+if (window.location.href.includes('payment=success')) {
   alert('ขอบคุณที่สนับสนุน MunMun Gacha ระบบกำลังปลดล็อก VIP ให้อัตโนมัติครับ');
   window.history.replaceState({}, document.title, window.location.pathname);
 }
