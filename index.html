@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/vip-features.css">
   <link rel="stylesheet" href="css/community.css">
+  <link rel="stylesheet" href="css/support-chat.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
@@ -17,7 +18,7 @@
   <!-- พื้นหลังสัญลักษณ์ประจำหมวดลอยละล่อง -->
   <div class="bg-particles"></div>
 
-  <!-- แถบเมนูด้านบน -->
+  <!-- แถบเมนูด้านบน (เต็มพื้นที่ + ปุ่ม 3 จุดรวมเมนูเสริมไม่ให้ซ้อนทับ) -->
   <nav class="top-nav">
     <div class="brand" onclick="location.reload()">
       <svg class="mascot-logo" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -41,22 +42,6 @@
         <i data-lucide="globe" class="icon-xs"></i> คลังกิจกรรม
       </button>
 
-      <button class="pill-btn" id="bgmBtn" onclick="toggleBGM()" title="เปิด/ปิดเพลงประกอบ">
-        <i data-lucide="music" class="icon-xs"></i> เพลง: ปิด
-      </button>
-
-      <button class="pill-btn" id="presentBtn" onclick="togglePresentMode()" title="โหมดหน้าจอใหญ่ (VIP)">
-        <i data-lucide="presentation" class="icon-xs"></i> จอใหญ่ <span class="vip-tag">VIP</span>
-      </button>
-
-      <button class="pill-btn" onclick="openModal('guideModal')">
-        <i data-lucide="book-open" class="icon-xs"></i> วิธีใช้
-      </button>
-
-      <button class="pill-btn" onclick="openShareModal()">
-        <i data-lucide="qr-code" class="icon-xs"></i> แชร์ / QR
-      </button>
-
       <button class="pill-btn vip-badge" id="vipStatusBtn" onclick="openVipModal()">
         <i data-lucide="crown" class="icon-xs"></i> อัปเกรด VIP
       </button>
@@ -71,6 +56,40 @@
         <button type="button" class="logout-pill-btn" onclick="handleLogoutClick()" title="ออกจากระบบ">
           <i data-lucide="log-out" class="icon-xs"></i> ออก
         </button>
+      </div>
+
+      <!-- ปุ่มเมนู 3 จุด รวมเมนูเสริมทั้งหมดไม่ให้ล้นบรรทัด -->
+      <div class="more-menu-wrap">
+        <button type="button" class="more-dots-btn" onclick="toggleMoreDropdown(event)" title="เมนูเพิ่มเติม & ติดต่อแอดมิน">
+          <i data-lucide="more-vertical" class="icon-sm"></i>
+          <span class="nav-unread-dot" id="navUnreadDot"></span>
+        </button>
+
+        <div class="more-dropdown-panel" id="moreDropdownPanel">
+          <button type="button" class="dropdown-item-btn" id="bgmBtn" onclick="toggleBGM()">
+            <span class="dropdown-item-left"><i data-lucide="music" class="icon-xs"></i> เพลง: ปิด</span>
+          </button>
+
+          <button type="button" class="dropdown-item-btn" id="presentBtn" onclick="togglePresentMode(); closeMoreDropdown();">
+            <span class="dropdown-item-left"><i data-lucide="presentation" class="icon-xs"></i> โหมดจอใหญ่</span>
+            <span class="vip-tag">VIP</span>
+          </button>
+
+          <button type="button" class="dropdown-item-btn" onclick="openShareModal(); closeMoreDropdown();">
+            <span class="dropdown-item-left"><i data-lucide="qr-code" class="icon-xs"></i> แชร์ตู้ / QR Code</span>
+          </button>
+
+          <button type="button" class="dropdown-item-btn" onclick="openModal('guideModal'); closeMoreDropdown();">
+            <span class="dropdown-item-left"><i data-lucide="book-open" class="icon-xs"></i> วิธีการใช้งาน</span>
+          </button>
+
+          <div class="dropdown-divider"></div>
+
+          <button type="button" class="dropdown-item-btn" style="color:#2563eb;" onclick="openSupportChatModal()">
+            <span class="dropdown-item-left"><i data-lucide="message-circle" class="icon-xs"></i> ติดต่อแอดมิน / แจ้งปัญหา</span>
+            <span id="dropdownChatUnreadDot" style="display:none; width:8px; height:8px; border-radius:50%; background:#ef4444;"></span>
+          </button>
+        </div>
       </div>
     </div>
   </nav>
@@ -180,7 +199,6 @@
 ด.ญ.มานี มีตา
 !รางวัลพิเศษ โบนัส +5 คะแนน [x2]"></textarea>
 
-      <!-- แถบแทรกเรท [xจำนวน] -->
       <div class="weight-hint-bar">
         <span>ใส่ <b>[xจำนวน]</b> ท้ายชื่อเพื่อเพิ่มโอกาสออก (VIP)</span>
         <button class="weight-insert-btn" onclick="insertWeightTag()">+ ใส่เรท [x2]</button>
@@ -322,7 +340,7 @@
     </div>
   </div>
 
-  <!-- Modal 1.5: VIP QR Live แสดง QR Code ให้ผู้เล่นสแกนรับการ์ดรางวัลบนมือถือ -->
+  <!-- Modal 1.5: VIP QR Live -->
   <div class="modal-overlay" id="liveResultQrModal">
     <div class="modal-card" style="border-color: #f59e0b;">
       <h2 class="modal-title" style="color:#b45309;"><i data-lucide="smartphone" class="icon-md"></i> VIP QR Live การ์ดรางวัลมือถือ</h2>
@@ -339,7 +357,7 @@
     </div>
   </div>
 
-  <!-- Overlay พิเศษ: หน้าการ์ดรางวัลบนมือถือผู้เล่น (เมื่อสแกน QR เข้ามา) -->
+  <!-- Overlay การ์ดรางวัลบนมือถือผู้เล่น -->
   <div class="modal-overlay" id="mobilePrizeCardOverlay" style="z-index: 9999; background: rgba(15, 23, 42, 0.85);">
     <div class="modal-card" style="width: 380px; border: 4px solid #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 45%); box-shadow: 0 20px 50px rgba(0,0,0,0.4);">
       <div style="font-size:12px; font-weight:bold; color:#b45309; letter-spacing:1px;" id="mobileCardBrand">MUNMUN GACHA</div>
@@ -446,13 +464,13 @@
         <div class="perk-item"><span><b>1. เลือกธีมวิชา:</b> กดเลือกธีมด้านบน เพื่อเปลี่ยนสีตู้และพื้นหลังประจำหมวดวิชา</span></div>
         <div class="perk-item"><span><b>2. กรอกรายชื่อ/คำถาม:</b> พิมพ์รายการบรรทัดละ 1 ข้อ (ใส่ <b>!</b> นำหน้าเป็นลูกบอลทองคำ และใส่ <b>[x2]</b> เพื่อเพิ่มเรท)</span></div>
         <div class="perk-item"><span><b>3. หยอดเหรียญ & หมุน:</b> กดปุ่มหมุนหรือ <b>Spacebar</b> เพื่อลุ้นเปิดแคปซูล</span></div>
-        <div class="perk-item"><span><b>4. คลังกิจกรรมครู & VIP QR Live:</b> ดึงชุดคำถามจากเพื่อนครู หรือสร้าง QR การ์ดรางวัลให้นักเรียนสแกนบนมือถือได้ทันที</span></div>
+        <div class="perk-item"><span><b>4. เมนูเพิ่มเติม (⋮):</b> กดปุ่ม 3 จุดมุมขวาบนเพื่อเปิดเพลง โหมดจอใหญ่ แชร์ QR หรือติดต่อแอดมิน</span></div>
       </div>
       <button class="spin-btn" style="font-size:16px; padding:10px;" onclick="closeModal('guideModal')">เข้าใจแล้ว เริ่มใช้งานเลย!</button>
     </div>
   </div>
 
-  <!-- Modal 7: อัปเกรด VIP (ราคา 99 บาทตลอดชีพ + สิทธิประโยชน์ครบ 4 เฟส) -->
+  <!-- Modal 7: อัปเกรด VIP -->
   <div class="modal-overlay" id="vipModal">
     <div class="modal-card">
       <h2 class="modal-title" style="color: #e68a00;">
@@ -502,7 +520,7 @@
     </div>
   </div>
 
-  <!-- Modal 8: ระบบจัดการหลังบ้าน (Admin Dashboard) -->
+  <!-- Modal 8: ระบบจัดการหลังบ้าน (Admin Dashboard + แท็บแชทลูกค้า) -->
   <div class="modal-overlay" id="adminModal">
     <div class="modal-card admin-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -536,6 +554,9 @@
           </button>
           <button class="admin-tab-btn" id="tabCommBtn" onclick="switchAdminTab('community')">
             🌐 คลังสาธารณะ (<span id="totalCommPostsCount">0</span>)
+          </button>
+          <button class="admin-tab-btn" id="tabChatsBtn" onclick="switchAdminTab('chats')">
+            💬 แชทลูกค้า <span id="adminUnreadChatsBadge" style="color:#ef4444; font-weight:bold;"></span>
           </button>
           <button class="small-btn" style="margin-left:auto;" onclick="loadAdminData()">
             <i data-lucide="refresh-cw" class="icon-xs"></i> รีเฟรช
@@ -649,6 +670,25 @@
                 <tr><td colspan="4" style="text-align:center;">กำลังโหลดข้อมูล...</td></tr>
               </tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- แท็บ 5: แชทติดต่อจากลูกค้า (Admin Inbox) -->
+        <div id="adminChatsSection" style="display:none;">
+          <div class="admin-chat-layout">
+            <div class="admin-chat-threads" id="adminChatThreadsList">
+              <div style="text-align:center; color:#94a3b8; font-size:12px; padding:20px;">กำลังโหลดรายชื่อแชท...</div>
+            </div>
+            <div class="admin-chat-main">
+              <div id="adminActiveChatHeader" style="font-size:12.5px; color:#334155; padding-bottom:6px; border-bottom:1px solid #e2e8f0; margin-bottom:6px;">
+                เลือกผู้ใช้งานทางซ้ายเพื่อดูข้อความและตอบกลับ
+              </div>
+              <div class="admin-chat-messages" id="adminChatMessagesBox"></div>
+              <div class="chat-input-bar">
+                <input type="text" id="adminChatReplyInput" placeholder="พิมพ์ข้อความตอบกลับผู้ใช้งาน..." onkeydown="if(event.key==='Enter') sendAdminReplyMessage()">
+                <button class="pill-btn active-mode" style="background:#2563eb; border-color:#2563eb;" onclick="sendAdminReplyMessage()">ส่ง</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -815,12 +855,35 @@
     </div>
   </div>
 
+  <!-- Modal 12: หน้าต่างแชทติดต่อแอดมิน (User Support Chat) -->
+  <div class="modal-overlay" id="supportChatModal">
+    <div class="modal-card support-chat-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 class="modal-title" style="color:#1d4ed8; margin:0; font-size:18px;">
+          <i data-lucide="message-circle" class="icon-md"></i> คุยกับแอดมิน / แจ้งปัญหา
+        </h2>
+        <button class="small-btn" onclick="closeModal('supportChatModal')">ปิด</button>
+      </div>
+      <p style="font-size:12px; color:#64748b; margin:4px 0 0;">สอบถามการใช้งาน แจ้งปัญหาสิทธิ์ VIP หรือเสนอแนะฟีเจอร์เพิ่มเติมได้ทันที</p>
+
+      <div class="chat-messages-box" id="userChatMessagesBox"></div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="userChatInput" placeholder="พิมพ์ข้อความถึงแอดมิน..." onkeydown="if(event.key==='Enter') sendUserSupportMessage()">
+        <button class="pill-btn active-mode" style="background:#2563eb; border-color:#2563eb;" onclick="sendUserSupportMessage()">
+          <i data-lucide="send" class="icon-xs"></i> ส่ง
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- โหลดโมดูลระบบ -->
   <script type="module" src="js/firebase.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/physics.js"></script>
   <script src="js/vip-features.js"></script>
   <script src="js/community.js"></script>
+  <script src="js/support-chat.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

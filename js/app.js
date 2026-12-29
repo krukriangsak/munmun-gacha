@@ -53,13 +53,11 @@ window.toggleBGM = function() {
   if (isBgmPlaying) {
     clearInterval(bgmInterval);
     isBgmPlaying = false;
-    btn.innerHTML = `<i data-lucide="music" class="icon-xs"></i> เพลง: ปิด`;
-    btn.classList.remove('active-mode');
+    if (btn) btn.innerHTML = `<span class="dropdown-item-left"><i data-lucide="music" class="icon-xs"></i> เพลง: ปิด</span>`;
   } else {
     initAudio();
     isBgmPlaying = true;
-    btn.innerHTML = `<i data-lucide="volume-2" class="icon-xs"></i> เพลง: เปิด`;
-    btn.classList.add('active-mode');
+    if (btn) btn.innerHTML = `<span class="dropdown-item-left" style="color:#16a34a;"><i data-lucide="volume-2" class="icon-xs"></i> เพลง: เปิดอยู่</span>`;
     const melody = [523, 659, 784, 659, 587, 698, 880, 698];
     let step = 0;
     bgmInterval = setInterval(() => {
@@ -218,8 +216,6 @@ window.togglePresentMode = function() {
   if (!window.checkVipAccess('โหมดหน้าจอใหญ่ (Presentation Mode)')) return;
   window.isPresentMode = !window.isPresentMode;
   document.body.classList.toggle('present-mode', window.isPresentMode);
-  const btn = document.getElementById('presentBtn');
-  btn.classList.toggle('active-mode', window.isPresentMode);
 };
 
 function renderSpinHistory() {
@@ -673,20 +669,25 @@ window.switchAdminTab = function(tabName) {
   const presetsSec = document.getElementById('adminPresetsSection');
   const codesSec = document.getElementById('adminCodesSection');
   const commSec = document.getElementById('adminCommunitySection');
+  const chatsSec = document.getElementById('adminChatsSection');
+
   const tabUsers = document.getElementById('tabUsersBtn');
   const tabPresets = document.getElementById('tabPresetsBtn');
   const tabCodes = document.getElementById('tabCodesBtn');
   const tabComm = document.getElementById('tabCommBtn');
+  const tabChats = document.getElementById('tabChatsBtn');
 
   usersSec.style.display = 'none';
   presetsSec.style.display = 'none';
   codesSec.style.display = 'none';
   if (commSec) commSec.style.display = 'none';
+  if (chatsSec) chatsSec.style.display = 'none';
 
   tabUsers.classList.remove('active');
   tabPresets.classList.remove('active');
   tabCodes.classList.remove('active');
   if (tabComm) tabComm.classList.remove('active');
+  if (tabChats) tabChats.classList.remove('active');
 
   if (tabName === 'users') {
     usersSec.style.display = 'block';
@@ -700,6 +701,9 @@ window.switchAdminTab = function(tabName) {
   } else if (tabName === 'community' && commSec) {
     commSec.style.display = 'block';
     tabComm.classList.add('active');
+  } else if (tabName === 'chats' && chatsSec) {
+    chatsSec.style.display = 'block';
+    tabChats.classList.add('active');
   }
 };
 

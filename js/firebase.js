@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, addDoc, arrayUnion, arrayRemove, increment, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, addDoc, arrayUnion, arrayRemove, increment, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyANpNgIYSxAAvMbwrqBOjrkws_ZcOkYZjs",
@@ -22,6 +22,10 @@ window.currentUser = null;
 window.vipExpiresAt = null;
 window.hasUsedTrial = false;
 let unsubscribeUserSnap = null;
+let unsubscribeUserChat = null;
+let unsubscribeUserThreadMeta = null;
+let unsubscribeAdminThreads = null;
+let unsubscribeAdminChatMsgs = null;
 
 // 1. เข้าสู่ระบบ Google
 window.loginWithGoogle = async function() {
@@ -36,10 +40,7 @@ window.loginWithGoogle = async function() {
 // 2. ออกจากระบบจริง
 window.logoutGoogle = async function() {
   try {
-    if (unsubscribeUserSnap) {
-      unsubscribeUserSnap();
-      unsubscribeUserSnap = null;
-    }
+    if (unsubscribeUserSnap) { unsubscribeUserSnap(); unsubscribeUserSnap = null; }
     if (window.currentUser) {
       await updateDoc(doc(db, "users", window.currentUser.uid), { isOnline: false }).catch(() => {});
     }
@@ -62,10 +63,7 @@ onAuthStateChanged(auth, async (user) => {
   window.currentUser = user;
   const syncStatus = document.getElementById('syncStatus');
 
-  if (unsubscribeUserSnap) {
-    unsubscribeUserSnap();
-    unsubscribeUserSnap = null;
-  }
+  if (unsubscribeUserSnap) { unsubscribeUserSnap(); unsubscribeUserSnap = null; }
 
   if (user) {
     if (syncStatus) {
@@ -99,7 +97,6 @@ onAuthStateChanged(auth, async (user) => {
         });
       }
 
-      // ดักฟังการเปลี่ยนแปลงสิทธิ์ VIP แบบ Real-time (รองรับ Stripe Webhook ทันที)
       let isInitialLoad = true;
       unsubscribeUserSnap = onSnapshot(userRef, async (docSnap) => {
         if (!docSnap.exists()) return;
@@ -117,7 +114,6 @@ onAuthStateChanged(auth, async (user) => {
 
         if (typeof window.updateVipUI === 'function') window.updateVipUI();
 
-        // แจ้งเตือนทันทีเมื่อ Stripe Webhook อัปเดต isVIP: true สำเร็จ
         if (!isInitialLoad && !prevVip && window.isVIP) {
           if (typeof window.closeModal === 'function') window.closeModal('vipModal');
           if (typeof confetti === 'function') confetti({ particleCount: 140, spread: 85 });
@@ -140,10 +136,27 @@ onAuthStateChanged(auth, async (user) => {
     window.loadLocalPresets();
   }
 
+  // ดักฟังจุดแดงแจ้งเตือนเมื่อแอดมินตอบแชท
+  watchUserUnreadSupportBadge();
+
   if (typeof window.syncAuthProfileUI === 'function') window.syncAuthProfileUI();
   if (typeof window.updateVipUI === 'function') window.updateVipUI();
   if (window.lucide) window.lucide.createIcons();
 });
+
+function watchUserUnreadSupportBadge() {
+  if (unsubscribeUserThreadMeta) { unsubscribeUserThreadMeta(); unsubscribeUserThreadMeta = null; }
+  const threadId = typeof window.getMyChatThreadId === 'function' ? window.getMyChatThreadId() : null;
+  if (!threadId) return;
+
+  unsubscribeUserThreadMeta = onSnapshot(doc(db, "support_chats", threadId), (snap) => {
+    const hasUnread = snap.exists() && snap.data().unreadByUser === true;
+    const dot1 = document.getElementById('navUnreadDot');
+    const dot2 = document.getElementById('dropdownChatUnreadDot');
+    if (dot1) dot1.style.display = hasUnread ? 'block' : 'none';
+    if (dot2) dot2.style.display = hasUnread ? 'inline-block' : 'none';
+  }, () => {});
+}
 
 window.syncTrialToCloud = async function(expiresAtMs) {
   if (!window.currentUser) return false;
@@ -268,7 +281,7 @@ window.deletePreset = async function() {
   }
 };
 
-// 5. ระบบ Community Hub (คลังกิจกรรมสาธารณะ: โพสต์, โหลดฟีด, กดหัวใจ, นับยอดเล่น)
+// 5. ระบบ Community Hub (คลังกิจกรรมสาธารณะ)
 window.fetchCommunityPosts = async function() {
   const grid = document.getElementById('communityFeedGrid');
   if (grid) {
@@ -350,13 +363,108 @@ window.toggleLikeCommunityPost = async function(postId) {
 
 window.incrementCommunityPlayCount = async function(postId) {
   try {
-    await updateDoc(doc(db, "community_posts", postId), {
-      playsCount: increment(1)
-    });
+    await updateDoc(doc(db, "community_posts", postId), { playsCount: increment(1) });
   } catch (e) {}
 };
 
-// 6. ระบบกรอกโค้ด VIP
+// 6. ระบบแชทติดต่อแอดมิน (Real-time Support Chat)
+window.listenToUserSupportChat = function(threadId) {
+  if (unsubscribeUserChat) { unsubscribeUserChat(); unsubscribeUserChat = null; }
+
+  // ล้างสถานะยังไม่อ่านของฝั่งผู้ใช้
+  updateDoc(doc(db, "support_chats", threadId), { unreadByUser: false }).catch(() => {});
+
+  const q = query(collection(db, "support_chats", threadId, "messages"), orderBy("createdAt", "asc"));
+  unsubscribeUserChat = onSnapshot(q, (snap) => {
+    const msgs = [];
+    snap.forEach(d => {
+      const data = d.data();
+      msgs.push({
+        id: d.id,
+        ...data,
+        createdAtMs: data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now()
+      });
+    });
+    if (typeof window.renderUserChatMessages === 'function') {
+      window.renderUserChatMessages(msgs);
+    }
+  }, (err) => {
+    console.error("Chat Listen Error:", err);
+  });
+};
+
+window.postSupportMessageToFirestore = async function(threadId, senderRole, text) {
+  try {
+    const threadRef = doc(db, "support_chats", threadId);
+    const userName = window.currentUser
+      ? (window.currentUser.displayName || window.currentUser.email.split('@')[0])
+      : `ผู้เยี่ยมชม (${threadId.slice(-4)})`;
+    const userEmail = window.currentUser ? window.currentUser.email : 'ไม่ได้ล็อกอิน';
+
+    const metaUpdate = {
+      lastMessage: text,
+      updatedAt: serverTimestamp()
+    };
+
+    if (senderRole === 'user') {
+      metaUpdate.userName = userName;
+      metaUpdate.userEmail = userEmail;
+      metaUpdate.unreadByAdmin = true;
+      metaUpdate.unreadByUser = false;
+    } else {
+      metaUpdate.unreadByUser = true;
+      metaUpdate.unreadByAdmin = false;
+    }
+
+    await setDoc(threadRef, metaUpdate, { merge: true });
+    await addDoc(collection(db, "support_chats", threadId, "messages"), {
+      sender: senderRole,
+      text,
+      createdAt: serverTimestamp()
+    });
+  } catch (e) {
+    alert('ส่งข้อความไม่สำเร็จ: ' + e.message);
+  }
+};
+
+window.startAdminChatListener = function() {
+  if (unsubscribeAdminThreads) { unsubscribeAdminThreads(); unsubscribeAdminThreads = null; }
+  const q = query(collection(db, "support_chats"), orderBy("updatedAt", "desc"));
+  unsubscribeAdminThreads = onSnapshot(q, (snap) => {
+    const threads = [];
+    snap.forEach(d => threads.push({ id: d.id, ...d.data() }));
+    if (typeof window.renderAdminChatThreads === 'function') {
+      window.renderAdminChatThreads(threads);
+    }
+  });
+};
+
+window.listenToAdminThreadMessages = async function(threadId) {
+  if (unsubscribeAdminChatMsgs) { unsubscribeAdminChatMsgs(); unsubscribeAdminChatMsgs = null; }
+
+  const threadRef = doc(db, "support_chats", threadId);
+  await updateDoc(threadRef, { unreadByAdmin: false }).catch(() => {});
+  const tSnap = await getDoc(threadRef);
+  const threadInfo = tSnap.exists() ? { id: tSnap.id, ...tSnap.data() } : { id: threadId };
+
+  const q = query(collection(db, "support_chats", threadId, "messages"), orderBy("createdAt", "asc"));
+  unsubscribeAdminChatMsgs = onSnapshot(q, (snap) => {
+    const msgs = [];
+    snap.forEach(d => {
+      const data = d.data();
+      msgs.push({
+        id: d.id,
+        ...data,
+        createdAtMs: data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now()
+      });
+    });
+    if (typeof window.renderAdminChatMessages === 'function') {
+      window.renderAdminChatMessages(threadInfo, msgs);
+    }
+  });
+};
+
+// 7. ระบบกรอกโค้ด VIP
 window.redeemVipCode = async function() {
   const input = document.getElementById('vipCodeInput');
   if (!input) return;
@@ -438,8 +546,12 @@ window.formatRemainingTime = function(targetMs) {
   return `${mins} นาที`;
 };
 
-// 7. ระบบจัดการหลังบ้าน (Admin Panel)
+// 8. ระบบจัดการหลังบ้าน (Admin Panel)
 window.loadAdminData = async function() {
+  if (typeof window.startAdminChatListener === 'function') {
+    window.startAdminChatListener();
+  }
+
   const usersBody = document.getElementById('adminUsersTableBody');
   const presetsBody = document.getElementById('adminPresetsTableBody');
   const codesBody = document.getElementById('adminCodesTableBody');
@@ -517,7 +629,6 @@ window.loadAdminData = async function() {
     if (presetsBody) presetsBody.innerHTML = presetRows || `<tr><td colspan="4" style="text-align:center;">ยังไม่มีชุดรายการในระบบ</td></tr>`;
     document.getElementById('totalPresetsCount').innerText = totalPresets;
 
-    // โหลดโค้ด VIP
     const codesSnap = await getDocs(collection(db, "promo_codes"));
     const totalCodesEl = document.getElementById('totalCodesCount');
     if (totalCodesEl) totalCodesEl.innerText = codesSnap.size;
@@ -552,7 +663,6 @@ window.loadAdminData = async function() {
     });
     if (codesBody) codesBody.innerHTML = codeRows || `<tr><td colspan="5" style="text-align:center;">ยังไม่มีโค้ด VIP ในระบบ</td></tr>`;
 
-    // โหลดคลังกิจกรรมสาธารณะใน Admin
     const commSnap = await getDocs(collection(db, "community_posts"));
     const totalCommEl = document.getElementById('totalCommPostsCount');
     if (totalCommEl) totalCommEl.innerText = commSnap.size;
