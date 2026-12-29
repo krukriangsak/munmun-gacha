@@ -1,197 +1,273 @@
-(function() {
-  const { Engine, World, Bodies, Body } = Matter;
-  const engine = Engine.create();
-  const world = engine.world;
-  const canvas = document.getElementById('physicsCanvas');
-  const ctx = canvas.getContext('2d');
-  const center = 157;
-  const globeRadius = 152;
-  let capsuleBodies = [];
+const canvas = document.getElementById('physicsCanvas');
+const ctx = canvas.getContext('2d');
+const R = 157;
+const CX = 157, CY = 157;
 
-  const wallSegments = 36;
-  for (let i = 0; i < wallSegments; i++) {
-    const angle = (i / wallSegments) * Math.PI * 2;
-    const wx = center + Math.cos(angle) * (globeRadius + 14);
-    const wy = center + Math.sin(angle) * (globeRadius + 14);
-    const wall = Bodies.rectangle(wx, wy, 36, 30, {
-      isStatic: true,
-      angle: angle + Math.PI / 2,
-      restitution: 0.85,
-      friction: 0.05
-    });
-    World.add(world, wall);
+window.balls = [];
+window.isAgitating = false;
+window.agitateTimer = 0;
+
+class GachaBall {
+  constructor(entryObj, index) {
+    this.entry = entryObj;
+    this.label = typeof entryObj === 'string' ? entryObj : entryObj.label;
+    this.weight = typeof entryObj === 'object' ? (entryObj.weight || 1) : 1;
+    this.radius = this.weight > 1 ? 26 : 24;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = Math.random() * (R - 45);
+    this.x = CX + Math.cos(angle) * dist;
+    this.y = CY + Math.sin(angle) * dist;
+    this.vx = (Math.random() - 0.5) * 3;
+    this.vy = (Math.random() - 0.5) * 3;
+    this.color = window.ballColors[index % window.ballColors.length];
+    this.angle = (Math.random() - 0.5) * 0.5;
+    this.vAngle = 0;
   }
 
-  function drawGlobeWatermark() {
+  update() {
+    if (window.isAgitating) {
+      this.vy -= 0.85 + Math.random() * 0.9;
+      this.vx += (Math.random() - 0.5) * 3.8;
+      this.vAngle += (Math.random() - 0.5) * 0.15;
+    } else {
+      this.vy += 0.38;
+      this.vx *= 0.985;
+      this.vy *= 0.985;
+      this.vAngle *= 0.92;
+    }
+
+    this.x += this.vx;
+    this.y += this.vy;
+    this.angle += this.vAngle;
+
+    const dx = this.x - CX;
+    const dy = this.y - CY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const maxDist = R - this.radius - 3;
+
+    if (dist > maxDist) {
+      const nx = dx / dist;
+      const ny = dy / dist;
+      this.x = CX + nx * maxDist;
+      this.y = CY + ny * maxDist;
+
+      const dot = this.vx * nx + this.vy * ny;
+      const bounce = window.isAgitating ? 0.82 : 0.42;
+      this.vx = (this.vx - (1 + bounce) * dot * nx);
+      this.vy = (this.vy - (1 + bounce) * dot * ny);
+      this.vAngle = this.vx * 0.02;
+    }
+  }
+
+  draw() {
     ctx.save();
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.055)';
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.055)';
-    ctx.lineWidth = 1.3;
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+
+    const isMystery = window.vipShowtime && window.vipShowtime.mysteryMode;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+    ctx.fillStyle = isMystery ? '#334155' : this.color;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius, Math.PI, Math.PI * 2);
+    ctx.fillStyle = isMystery ? '#fef08a' : 'rgba(255, 255, 255, 0.92)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-this.radius + 1, 0);
+    ctx.lineTo(this.radius - 1, 0);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = isMystery ? '#f59e0b' : 'rgba(0,0,0,0.12)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = isMystery ? '#fbbf24' : 'rgba(255,255,255,0.85)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(-7, -10, 6, 3, -0.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+    ctx.fill();
+
+    ctx.fillStyle = isMystery ? '#ffffff' : '#2d3436';
+    ctx.font = isMystery ? 'bold 16px "Mali", cursive' : 'bold 10px "Mali", cursive';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    const wm = window.currentWatermark || 'dots';
-    if (wm === 'thai') {
-      for (let y = 32; y < canvas.height; y += 28) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
-      ctx.font = 'bold 28px Mali, sans-serif';
-      ctx.fillText('ก', 85, 90); ctx.fillText('ข', 225, 95); ctx.fillText('ค', 95, 220); ctx.fillText('ฮ', 220, 215);
-    } else if (wm === 'math') {
-      for (let x = 22; x < canvas.width; x += 22) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-      }
-      for (let y = 22; y < canvas.height; y += 22) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('π', 85, 85); ctx.fillText('∑', 225, 90); ctx.fillText('√x', 90, 225); ctx.fillText('∞', 220, 220);
-    } else if (wm === 'sci') {
-      ctx.beginPath(); ctx.arc(center, center, 105, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(center, center, 115, 42, Math.PI / 4, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(center, center, 115, 42, -Math.PI / 4, 0, Math.PI * 2); ctx.stroke();
-      ctx.font = 'bold 18px monospace';
-      ctx.fillText('</>', center, 52); ctx.fillText('0101', center, 262);
-    } else if (wm === 'social') {
-      ctx.beginPath(); ctx.arc(center, center, 112, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(center, center, 56, 112, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(center, center, 112, 48, 0, 0, Math.PI * 2); ctx.stroke();
-    } else if (wm === 'pe') {
-      ctx.beginPath();
-      ctx.moveTo(20, center); ctx.lineTo(95, center); ctx.lineTo(118, center - 48); ctx.lineTo(145, center + 58);
-      ctx.lineTo(172, center - 35); ctx.lineTo(192, center); ctx.lineTo(294, center);
-      ctx.lineWidth = 2.8; ctx.stroke();
-    } else if (wm === 'art') {
-      for (let r = 35; r <= 140; r += 35) {
-        ctx.beginPath(); ctx.arc(center, center, r, 0, Math.PI * 2); ctx.stroke();
-      }
-    } else if (wm === 'lang') {
-      ctx.font = 'bold 20px Mali, sans-serif';
-      ctx.fillText('Hello', 85, 85); ctx.fillText('Hola', 225, 95); ctx.fillText('你好', 90, 220); ctx.fillText('Bonjour', 215, 220);
+    if (isMystery) {
+      ctx.fillText('?', 0, 7);
     } else {
-      for (let x = 30; x < canvas.width; x += 36) {
-        for (let y = 30; y < canvas.height; y += 36) {
-          ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+      let shortText = this.label.replace(/^\[IMG:.*?\]\s*/i, '🖼️ ');
+      if (shortText.length > 7) shortText = shortText.substring(0, 6) + '..';
+      ctx.fillText(shortText, 0, 7);
+    }
+
+    ctx.restore();
+  }
+}
+
+function resolveCollisions() {
+  for (let i = 0; i < window.balls.length; i++) {
+    for (let j = i + 1; j < window.balls.length; j++) {
+      const b1 = window.balls[i];
+      const b2 = window.balls[j];
+      const dx = b2.x - b1.x;
+      const dy = b2.y - b1.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const minDist = b1.radius + b2.radius;
+
+      if (dist < minDist && dist > 0) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const overlap = (minDist - dist) * 0.5;
+
+        b1.x -= nx * overlap;
+        b1.y -= ny * overlap;
+        b2.x += nx * overlap;
+        b2.y += ny * overlap;
+
+        const dvx = b2.vx - b1.vx;
+        const dvy = b2.vy - b1.vy;
+        const dot = dvx * nx + dvy * ny;
+
+        if (dot < 0) {
+          const impulse = dot * 0.65;
+          b1.vx += impulse * nx;
+          b1.vy += impulse * ny;
+          b2.vx -= impulse * nx;
+          b2.vy -= impulse * ny;
         }
       }
     }
-    ctx.restore();
   }
+}
 
-  function renderPhysicsLoop() {
-    Engine.update(engine, 1000 / 60);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+function drawGlobeWatermark() {
+  ctx.save();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.055)';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.055)';
+  ctx.lineWidth = 2;
+  ctx.font = 'bold 22px "Mali", cursive';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
 
-    drawGlobeWatermark();
+  const wm = window.currentWatermark || 'dots';
 
-    capsuleBodies.forEach((ball) => {
-      const { x, y } = ball.position;
-      const r = ball.circleRadius;
-      const angle = ball.angle;
-
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-
-      ctx.beginPath();
-      ctx.arc(2, 4, r, 0, Math.PI * 2);
-      ctx.fillStyle = ball.isJackpot ? 'rgba(245, 158, 11, 0.35)' : 'rgba(0, 0, 0, 0.1)';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI, false);
-      ctx.fillStyle = ball.isJackpot ? '#f59e0b' : (ball.hasImage ? '#ec4899' : ball.customColor);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, r, Math.PI, Math.PI * 2, false);
-      ctx.fillStyle = ball.isJackpot ? '#fef3c7' : 'rgba(255, 255, 255, 0.92)';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
-      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0, 0, 0, 0.15)'; ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.lineWidth = ball.isJackpot ? 3 : 1.8;
-      ctx.strokeStyle = ball.isJackpot ? '#fbbf24' : 'rgba(255, 255, 255, 0.95)';
-      ctx.stroke();
-
-      const tagW = r * 1.48;
-      const tagH = r * 0.56;
-      ctx.beginPath();
-      if (ctx.roundRect) {
-        ctx.roundRect(-tagW / 2, -tagH / 2 - r * 0.16, tagW, tagH, 6);
-      } else {
-        ctx.rect(-tagW / 2, -tagH / 2 - r * 0.16, tagW, tagH);
-      }
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = ball.isJackpot ? '#f59e0b' : 'rgba(0, 0, 0, 0.12)';
-      ctx.stroke();
-
-      ctx.fillStyle = ball.isJackpot ? '#b45309' : '#2d3436';
-      ctx.font = `bold ${r > 24 ? 10 : 8.5}px Mali, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const shortLabel = ball.labelText.length > 9 ? ball.labelText.substring(0, 8) + '..' : ball.labelText;
-      ctx.fillText(shortLabel, 0, -r * 0.16);
-
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
-      ctx.font = `bold ${r > 24 ? 9.5 : 8}px sans-serif`;
-      const ballNum = String(ball.ballIndex + 1).padStart(2, '0');
-      const tagBottom = ball.isJackpot ? `★GOLD` : (ball.hasImage ? `IMG #${ballNum}` : `#${ballNum}`);
-      ctx.fillText(tagBottom, 0, r * 0.48);
-
-      ctx.beginPath();
-      ctx.ellipse(-r * 0.35, -r * 0.48, r * 0.25, r * 0.11, -0.5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-      ctx.fill();
-
-      ctx.restore();
-    });
-
-    requestAnimationFrame(renderPhysicsLoop);
-  }
-  renderPhysicsLoop();
-
-  window.syncBalls = function() {
-    if (!window.getItems) return;
-    const items = window.getItems();
-    document.getElementById('ballCountText').innerText = `ลูกบอลในตู้: ${items.length} ลูก (กด Spacebar เพื่อหมุนได้)`;
-
-    capsuleBodies.forEach(b => World.remove(world, b));
-    capsuleBodies = [];
-
-    const maxDisplay = Math.min(items.length, 24);
-    const ballRadius = maxDisplay <= 6 ? 32 : maxDisplay <= 12 ? 26 : 21;
-
-    for (let i = 0; i < maxDisplay; i++) {
-      const spawnX = center + (Math.random() - 0.5) * 110;
-      const spawnY = center - 40 + (Math.random() - 0.5) * 80;
-      const ball = Bodies.circle(spawnX, spawnY, ballRadius, {
-        restitution: 0.75,
-        friction: 0.04,
-        density: 0.002
-      });
-      ball.customColor = window.ballColors[i % window.ballColors.length];
-      ball.labelText = items[i].text;
-      ball.hasImage = Boolean(items[i].imageUrl);
-      ball.isJackpot = items[i].isJackpot;
-      ball.ballIndex = i;
-      capsuleBodies.push(ball);
-      World.add(world, ball);
+  if (wm === 'math') {
+    for (let x = 40; x < 280; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 30); ctx.lineTo(x, 284); ctx.stroke();
     }
-  };
+    for (let y = 40; y < 280; y += 40) {
+      ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(284, y); ctx.stroke();
+    }
+    ctx.fillText('π', 90, 95);
+    ctx.fillText('∑', 225, 110);
+    ctx.fillText('△', 157, 160);
+  } else if (wm === 'thai') {
+    ctx.fillText('ก', 95, 100);
+    ctx.fillText('ข', 220, 105);
+    ctx.fillText('ฮ', 157, 165);
+  } else if (wm === 'sci') {
+    ctx.fillText('</>', 95, 100);
+    ctx.fillText('⚛', 220, 105);
+    ctx.fillText('01', 157, 165);
+  } else if (wm === 'social') {
+    ctx.beginPath(); ctx.arc(157, 157, 75, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(157, 157, 35, 75, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(82, 157); ctx.lineTo(232, 157); ctx.stroke();
+  } else if (wm === 'pe') {
+    ctx.beginPath();
+    ctx.moveTo(60, 157); ctx.lineTo(115, 157); ctx.lineTo(130, 120);
+    ctx.lineTo(150, 195); ctx.lineTo(170, 135); ctx.lineTo(185, 157); ctx.lineTo(254, 157);
+    ctx.stroke();
+  } else if (wm === 'art') {
+    ctx.fillText('♫', 95, 100);
+    ctx.fillText('✿', 220, 105);
+    ctx.fillText('✎', 157, 165);
+  } else if (wm === 'career') {
+    ctx.fillText('⚙', 95, 100);
+    ctx.fillText('✂', 220, 105);
+    ctx.fillText('✿', 157, 165);
+  } else if (wm === 'lang') {
+    ctx.fillText('A', 95, 100);
+    ctx.fillText('あ', 220, 105);
+    ctx.fillText('文', 157, 165);
+  } else {
+    for (let x = 55; x < 270; x += 42) {
+      for (let y = 55; y < 270; y += 42) {
+        ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
 
-  window.shakeBallsPhysics = function() {
-    capsuleBodies.forEach((ball) => {
-      const forceX = (Math.random() - 0.5) * 0.095;
-      const forceY = -0.065 - Math.random() * 0.085;
-      Body.applyForce(ball, ball.position, { x: forceX, y: forceY });
-      Body.setAngularVelocity(ball, (Math.random() - 0.5) * 0.45);
-    });
-  };
-})();
+function animatePhysics() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawGlobeWatermark();
+
+  if (window.isAgitating) {
+    window.agitateTimer--;
+    if (window.agitateTimer <= 0) {
+      window.isAgitating = false;
+    }
+  }
+
+  for (let i = 0; i < window.balls.length; i++) {
+    window.balls[i].update();
+  }
+  for (let step = 0; step < 3; step++) {
+    resolveCollisions();
+  }
+  for (let i = 0; i < window.balls.length; i++) {
+    window.balls[i].draw();
+  }
+
+  requestAnimationFrame(animatePhysics);
+}
+
+window.syncBalls = function() {
+  const entries = window.parseWeightedEntries
+    ? window.parseWeightedEntries()
+    : document.getElementById('itemInput').value.split('\n').map(s => s.trim()).filter(s => s !== '').map(s => ({ label: s, weight: 1 }));
+
+  document.getElementById('ballCount').innerText = `ลูกบอลในตู้: ${entries.length} ลูก (กด Spacebar เพื่อหมุนได้)`;
+
+  if (window.updateBattleRoyaleStatus) {
+    window.updateBattleRoyaleStatus();
+  }
+
+  const displayList = entries.slice(0, 36);
+  if (displayList.length === 0) {
+    window.balls = [];
+    return;
+  }
+
+  const newBalls = [];
+  for (let i = 0; i < displayList.length; i++) {
+    if (window.balls[i]) {
+      window.balls[i].entry = displayList[i];
+      window.balls[i].label = displayList[i].label;
+      window.balls[i].weight = displayList[i].weight || 1;
+      window.balls[i].radius = window.balls[i].weight > 1 ? 26 : 24;
+      newBalls.push(window.balls[i]);
+    } else {
+      newBalls.push(new GachaBall(displayList[i], i));
+    }
+  }
+  window.balls = newBalls;
+};
+
+window.shakeGlobeNow = function() {
+  if (window.balls.length === 0) return;
+  window.isAgitating = true;
+  window.agitateTimer = 35;
+  if (window.playBeep) window.playBeep(480, 0.08, 'triangle');
+};
+
+animatePhysics();

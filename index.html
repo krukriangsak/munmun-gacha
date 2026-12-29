@@ -3,96 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MunMun Gacha - ตู้กาชาปองอัจฉริยะ</title>
-  <!-- ไอคอนโลโก้บนแท็บเบราว์เซอร์ & หน้าจอหลัก -->
-  <link rel="icon" type="image/svg+xml" href="./logo.svg">
-  <link rel="apple-touch-icon" href="./logo.svg">
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#ff7eb3">
-
+  <title>MunMun Gacha - ตู้กาชาปองสุ่มชื่อและกิจกรรม</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><circle cx='18' cy='18' r='16' fill='%23ff7eb3'/><path d='M 2 18 A 16 16 0 0 1 34 18 Z' fill='%23ffffff'/><rect x='2' y='16.5' width='32' height='3' fill='%23ffb3d1'/><circle cx='13' cy='12' r='2' fill='%23333'/><circle cx='23' cy='12' r='2' fill='%23333'/><path d='M 15.5 14 Q 18 16.5 20.5 14' fill='none' stroke='%23333' stroke-width='1.8' stroke-linecap='round'/></svg>">
   <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/vip-features.css">
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
 
-  <!-- พื้นหลังแคปซูลจิ๋วและดาวพาสเทลลอยละล่อง -->
-  <div class="bg-particles">
-    <div class="particle-item p-cap" style="top:12%; left:6%; animation-delay:0s;"></div>
-    <div class="particle-item p-star" style="top:24%; right:8%; animation-delay:2s;">✦</div>
-    <div class="particle-item p-cap" style="top:65%; left:4%; animation-delay:4s; transform:scale(0.8);"></div>
-    <div class="particle-item p-star" style="top:75%; right:6%; animation-delay:1.5s;">★</div>
-    <div class="particle-item p-cap" style="top:42%; right:3%; animation-delay:5s; transform:scale(0.7);"></div>
-    <div class="particle-item p-star" style="top:86%; left:14%; animation-delay:3s;">♪</div>
-  </div>
+  <!-- พื้นหลังสัญลักษณ์ประจำหมวดลอยละล่อง -->
+  <div class="bg-particles"></div>
 
-  <!-- แถบเมนูด้านบน + โลโก้มาสคอตน้องมันมันดุ๊กดิ๊ก -->
-  <div class="top-nav">
-    <div class="brand" onclick="manualShakeGlobe()" title="คลิกที่โลโก้เพื่อเขย่าตู้กาชา!">
-      <svg class="mascot-logo" width="42" height="42" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="22" cy="40" rx="12" ry="2.5" fill="rgba(0,0,0,0.08)"/>
-        <circle cx="22" cy="21" r="18" fill="white" stroke="var(--accent-color)" stroke-width="3"/>
-        <path d="M4 21C4 30.9411 12.0589 39 22 39C31.9411 39 40 30.9411 40 21H4Z" fill="var(--accent-color)"/>
-        <line x1="4" y1="21" x2="40" y2="21" stroke="var(--shadow-color)" stroke-width="2.5"/>
-        <circle class="mascot-eye" cx="16" cy="14" r="2.2" fill="#334155"/>
-        <circle class="mascot-eye" cx="28" cy="14" r="2.2" fill="#334155"/>
-        <circle cx="15.3" cy="13.3" r="0.8" fill="white"/>
-        <circle cx="27.3" cy="13.3" r="0.8" fill="white"/>
-        <ellipse cx="12.5" cy="16.5" rx="2.2" ry="1.3" fill="#fda4af"/>
-        <ellipse cx="31.5" cy="16.5" rx="2.2" ry="1.3" fill="#fda4af"/>
-        <path d="M19.5 16.5Q21 18.2 22 16.8Q23 18.2 24.5 16.5" stroke="#334155" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-        <circle cx="22" cy="21" r="4.2" fill="white" stroke="var(--shadow-color)" stroke-width="2.5"/>
+  <!-- แถบเมนูด้านบน -->
+  <nav class="top-nav">
+    <div class="brand" onclick="location.reload()">
+      <svg class="mascot-logo" width="38" height="38" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="18" r="16" fill="var(--accent-color)" stroke="var(--border-color)" stroke-width="2.5"/>
+        <path d="M 3 18 A 15 15 0 0 1 33 18 Z" fill="#ffffff"/>
+        <rect x="2.5" y="16.8" width="31" height="2.4" fill="var(--border-color)"/>
+        <circle cx="9.5" cy="14" r="2.2" fill="#ffb3d1" opacity="0.8"/>
+        <circle cx="26.5" cy="14" r="2.2" fill="#ffb3d1" opacity="0.8"/>
+        <circle class="mascot-eye" cx="13" cy="12" r="1.9" fill="#333333"/>
+        <circle class="mascot-eye" cx="23" cy="12" r="1.9" fill="#333333"/>
+        <circle cx="12.3" cy="11.3" r="0.6" fill="#ffffff"/>
+        <circle cx="22.3" cy="11.3" r="0.6" fill="#ffffff"/>
+        <path d="M 15.8 13.8 Q 18 16.2 20.2 13.8" stroke="#333333" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
       <h1 class="sticker-title">MunMun Gacha</h1>
       <span class="brand-sub">ARCADE</span>
     </div>
 
     <div class="nav-actions">
-      <button class="pill-btn" id="bgmBtn" onclick="toggleBGM()" title="เปิด/ปิดเสียงดนตรีประกอบหน้าเว็บ">
-        <i data-lucide="music" class="icon-sm"></i> เพลง: ปิด
+      <button class="pill-btn" id="bgmBtn" onclick="toggleBGM()" title="เปิด/ปิดเพลงประกอบน่ารักๆ">
+        <i data-lucide="music" class="icon-xs"></i> เพลง: ปิด
       </button>
-      <button class="pill-btn" id="presentBtn" onclick="togglePresentMode()" title="ซ่อนรายการเพื่อฉายขึ้นโปรเจกเตอร์หน้าชั้นเรียน">
-        <i data-lucide="monitor-play" class="icon-sm"></i> โหมดหน้าจอใหญ่ <span class="vip-tag">VIP</span>
+
+      <button class="pill-btn" id="presentBtn" onclick="togglePresentMode()">
+        <i data-lucide="presentation" class="icon-xs"></i> โหมดหน้าจอใหญ่ <span class="vip-tag">VIP</span>
       </button>
-      <button class="pill-btn" onclick="openRedeemModal()" title="กรอกโค้ดรับสิทธิ์ทดลองใช้หรือโค้ด VIP">
-        <i data-lucide="ticket" class="icon-sm"></i> ใส่โค้ด
+
+      <button class="pill-btn" onclick="openModal('guideModal')">
+        <i data-lucide="book-open" class="icon-xs"></i> วิธีใช้
       </button>
+
       <button class="pill-btn" onclick="openShareModal()">
-        <i data-lucide="qr-code" class="icon-sm"></i> แชร์ตู้ / QR
+        <i data-lucide="qr-code" class="icon-xs"></i> แชร์ตู้ / QR
       </button>
-      <button class="pill-btn vip-badge" id="vipBtn" onclick="openVipModal()">
-        <i data-lucide="crown" class="icon-sm"></i> อัปเกรด VIP
+
+      <button class="pill-btn vip-badge" id="vipStatusBtn" onclick="openVipModal()">
+        <i data-lucide="crown" class="icon-xs"></i> อัปเกรด VIP
       </button>
+
       <button class="pill-btn" id="loginBtn" onclick="loginWithGoogle()">
-        <i data-lucide="log-in" class="icon-sm"></i> เข้าสู่ระบบ Google
+        <i data-lucide="log-in" class="icon-xs"></i> เข้าสู่ระบบ Google
       </button>
-      <div class="user-chip" id="userChip">
+
+      <div class="user-chip" id="userProfile">
         <img id="userAvatar" src="" alt="avatar">
-        <span id="userName">สมาชิก</span>
-        <button onclick="logoutUser()" class="logout-icon-btn" title="ออกจากระบบ">
+        <span id="userName">ครูผู้สอน</span>
+        <button class="logout-icon-btn" onclick="logoutGoogle()" title="ออกจากระบบ">
           <i data-lucide="log-out" class="icon-xs"></i>
         </button>
       </div>
     </div>
-  </div>
+  </nav>
 
-  <!-- ปุ่มเลือกธีม -->
+  <!-- แถบเลือกธีม -->
   <div class="theme-bar" id="themeBar"></div>
 
+  <!-- พื้นที่ทำงานหลัก -->
   <div class="main-container">
-    <!-- ตู้กาชาปอง 3D อาร์เคดสมจริง -->
+    <!-- ฝั่งซ้าย: ตู้กาชาปอง 3D อาร์เคด -->
     <div class="gacha-machine-3d">
-      <div class="subject-ornament orn-tl" id="ornTL"></div>
-      <div class="subject-ornament orn-tr" id="ornTR"></div>
-      <div class="subject-ornament orn-bl" id="ornBL"></div>
-      <button class="shake-globe-btn" onclick="manualShakeGlobe()" title="กดเพื่อเขย่าลูกบอลในโหล">
-        <i data-lucide="vibrate" class="icon-md"></i>
+      <div class="subject-ornament orn-tl" id="ornTL">★</div>
+      <div class="subject-ornament orn-tr" id="ornTR">♥</div>
+      <div class="subject-ornament orn-bl" id="ornBL">✦</div>
+      <button class="shake-globe-btn" onclick="shakeGlobeNow()" title="เขย่าโหลคละลูกบอล">
+        <i data-lucide="dices" class="icon-md"></i>
       </button>
 
       <div class="machine-cap"></div>
-      <div class="globe-wrapper" onclick="manualShakeGlobe()" title="คลิกที่โหลแก้วเพื่อเขย่าลูกบอล">
+      <div class="globe-wrapper" onclick="shakeGlobeNow()" title="คลิกเพื่อเขย่าโหล">
         <div class="globe-glare-top"></div>
         <div class="globe-glare-bottom"></div>
         <canvas id="physicsCanvas" width="314" height="314"></canvas>
@@ -102,20 +95,26 @@
         <div class="arcade-sticker-left">★ 100% LUCKY</div>
         <div class="arcade-sticker-right">SPIN ME! ✦</div>
 
+        <!-- แบนเนอร์สถานะ Battle Royale (เฟส 1) -->
+        <div class="showtime-banner" id="showtimeBanner">
+          <span><span class="showtime-tag">BATTLE ROYALE</span> โหมดคัดออก</span>
+          <span id="brRemainingText">ผู้รอดชีวิต: 0 คน</span>
+        </div>
+
         <div class="machine-badge" id="themeBadge">
           <i data-lucide="sparkles" class="icon-xs"></i> โหมด: พาสเทลคลาสสิก
         </div>
 
         <div class="front-deck">
-          <div class="coin-unit" onclick="spinGacha()" title="หยอดเหรียญและหมุนตู้">
-            <div class="flying-coin" id="flyingCoin">★</div>
+          <div class="coin-unit" onclick="spinGacha()" title="หยอดเหรียญหมุนกาชา">
+            <div class="flying-coin" id="flyingCoin">฿</div>
             <div class="coin-plate">
               <div class="coin-slit"></div>
             </div>
             <span class="coin-tag">FREE PLAY</span>
           </div>
 
-          <div class="knob-plate" onclick="spinGacha()" title="คลิกเพื่อหมุนคันโยก">
+          <div class="knob-plate" onclick="spinGacha()" title="คลิกเพื่อบิดคันโยกหมุน">
             <div class="knob-handle" id="knobHandle"></div>
           </div>
 
@@ -127,42 +126,28 @@
         </div>
 
         <button class="spin-btn" id="spinBtn" onclick="spinGacha()">
-          <i data-lucide="dices" class="icon-md"></i> หยอดเหรียญ & หมุน!
+          <i data-lucide="coins" class="icon-md"></i> หยอดเหรียญ & หมุน!
         </button>
-        <div class="count-text" id="ballCountText">ลูกบอลในตู้: 0 ลูก (กด Spacebar เพื่อหมุนได้)</div>
+        <div class="count-text" id="ballCount">ลูกบอลในตู้: 0 ลูก</div>
       </div>
     </div>
 
-    <!-- แผงประวัติการสุ่ม -->
-    <div class="history-panel" id="historyPanel">
-      <div class="section-label">
-        <span class="label-left"><i data-lucide="history" class="icon-sm"></i> ประวัติผลลัพธ์ที่สุ่มได้</span>
-        <div style="display:flex; gap:5px;">
-          <button class="small-btn" onclick="exportHistoryCsv()" title="ดาวน์โหลดไฟล์ตาราง Excel / CSV">
-            <i data-lucide="download" class="icon-xs"></i> โหลด CSV
-          </button>
-          <button class="small-btn" onclick="clearHistory()">ล้าง</button>
-        </div>
-      </div>
-      <div class="history-list" id="historyList">
-        <div style="color:#999; font-size:13px; text-align:center; margin-top:40px;">ยังไม่มีรายการที่สุ่มได้ กดหมุนตู้เพื่อเริ่มกิจกรรม</div>
-      </div>
-    </div>
-
-    <!-- แผงจัดการชุดรายการ -->
+    <!-- ฝั่งขวา (โหมดปกติ): แผงจัดการรายชื่อ -->
     <div class="control-panel">
       <div class="sync-status" id="syncStatus">
-        <i data-lucide="hard-drive" class="icon-xs"></i> โหมดผู้เยี่ยมชม (บันทึกในเครื่องนี้)
+        <i data-lucide="lock" class="icon-xs"></i> โหมดผู้เยี่ยมชม (บันทึกในเครื่องนี้)
       </div>
 
       <div class="section-label">
-        <span class="label-left"><i data-lucide="folder-open" class="icon-sm"></i> ชุดรายการที่ฉันบันทึกไว้:</span>
+        <span class="label-left">
+          <i data-lucide="folder-heart" class="icon-sm"></i> ชุดรายการที่ฉันบันทึกไว้:
+        </span>
       </div>
       <div class="preset-box">
         <select id="presetSelect" onchange="loadPreset()">
-          <option value="default">-- เลือกชุดรายการที่บันทึก --</option>
+          <option value="">-- เลือกชุดรายการที่บันทึก --</option>
         </select>
-        <button class="small-btn" onclick="saveNewPreset()">
+        <button class="small-btn" onclick="openSavePresetModal()">
           <i data-lucide="save" class="icon-xs"></i> บันทึกชุดใหม่
         </button>
         <button class="small-btn" onclick="deletePreset()" title="ลบชุดนี้">
@@ -171,21 +156,42 @@
       </div>
 
       <div class="section-label">
-        <span class="label-left"><i data-lucide="list-plus" class="icon-sm"></i> รายการในลูกบอล (บรรทัดละ 1 ลูก):</span>
-        <span style="font-size:11px; color:#d97706; font-weight:bold;">ใส่ * นำหน้า = ลูกบอลทองคำ</span>
+        <span class="label-left">
+          <i data-lucide="list-plus" class="icon-sm"></i> รายการในลูกบอล (บรรทัดละ 1 ลูก):
+        </span>
+        <span style="font-size: 11px; color: #d97706;">ใส่ ! นำหน้า = ลูกบอลทองคำ</span>
       </div>
-      <textarea id="itemInput" oninput="syncBalls()">ตัวเลือกที่ 1
-ตัวเลือกที่ 2
-ตัวเลือกที่ 3
-ตัวเลือกที่ 4
-*รางวัลแจ็กพอตพิเศษ!</textarea>
+      <textarea id="itemInput" oninput="syncBalls()" placeholder="พิมพ์รายชื่อนักเรียน หรือคำถาม...
+ตัวอย่าง:
+ด.ช.สมชาย ใจดี
+ด.ญ.มานี มีตา
+!รางวัลพิเศษ โบนัส +5 คะแนน [x2]"></textarea>
 
-      <!-- แถบเครื่องมือเสริมระดับโปร (VIP) -->
+      <!-- แถบแทรกเรท [xจำนวน] (เฟส 1) -->
+      <div class="weight-hint-bar">
+        <span>ใส่ <b>[xจำนวน]</b> ท้ายชื่อเพื่อเพิ่มโอกาสออก (VIP)</span>
+        <button class="weight-insert-btn" onclick="insertWeightTag()">+ ใส่เรท [x2]</button>
+      </div>
+
+      <!-- แถบเครื่องมือ VIP Showtime (เฟส 1) -->
+      <div class="vip-showtime-bar">
+        <span style="font-size:12px; font-weight:bold; color:#a21caf; display:inline-flex; align-items:center; gap:4px;">
+          <i data-lucide="sparkles" class="icon-xs"></i> VIP Showtime:
+        </span>
+        <button class="showtime-btn" id="btnMysteryMode" onclick="toggleMysteryMode()">
+          <i data-lucide="help-circle" class="icon-xs"></i> ลูกบอลปริศนา (?)
+        </button>
+        <button class="showtime-btn" id="btnBattleRoyale" onclick="toggleBattleRoyale()">
+          <i data-lucide="swords" class="icon-xs"></i> คัดออกหาแชมป์ (Battle Royale)
+        </button>
+      </div>
+
+      <!-- แถบเครื่องมือ VIP เดิม -->
       <div class="vip-tools-bar">
-        <span style="font-size:11px; font-weight:bold; color:#b45309; display:inline-flex; align-items:center; gap:4px;">
+        <span style="font-size:12px; font-weight:bold; color:#b45309; display:inline-flex; align-items:center; gap:4px;">
           <i data-lucide="crown" class="icon-xs"></i> เครื่องมือ VIP:
         </span>
-        <button class="vip-tool-btn" id="pairModeBtn" onclick="togglePairMode()">
+        <button class="vip-tool-btn" id="btnPairMode" onclick="togglePairMode()">
           <i data-lucide="users" class="icon-xs"></i> สุ่มจับคู่ (2 ลูก)
         </button>
         <button class="vip-tool-btn" onclick="openGroupModal()">
@@ -194,226 +200,251 @@
         <button class="vip-tool-btn" onclick="openImageModal()">
           <i data-lucide="image-plus" class="icon-xs"></i> เพิ่มลูกบอลรูปภาพ
         </button>
-        <button class="vip-tool-btn" onclick="triggerCsvUpload()">
+        <button class="vip-tool-btn" onclick="document.getElementById('csvFileInput').click()">
           <i data-lucide="file-spreadsheet" class="icon-xs"></i> นำเข้า CSV
         </button>
-        <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none;" onchange="handleCsvFile(event)">
+        <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none" onchange="handleCSVImport(event)">
       </div>
 
       <div class="options-row">
         <label class="check-label">
-          <input type="checkbox" id="removeAfterSpin" checked> สุ่มได้แล้วนำออก (ไม่ซ้ำ)
+          <input type="checkbox" id="removeAfterSpin"> สุ่มได้แล้วนำออก (ไม่ซ้ำ)
         </label>
         <button class="small-btn" onclick="resetMachine()">
           <i data-lucide="rotate-ccw" class="icon-xs"></i> รีเซ็ตตู้
         </button>
       </div>
-      <div class="options-row" style="margin-top: 0;">
+
+      <div class="options-row">
         <label class="check-label">
           <input type="checkbox" id="soundToggle" checked>
-          <i data-lucide="volume-2" class="icon-sm"></i> เสียงเอฟเฟกต์
+          <i data-lucide="volume-2" class="icon-xs"></i> เสียงเอฟเฟกต์
         </label>
-        <label class="check-label">
-          <input type="checkbox" id="ttsToggle">
-          <i data-lucide="mic" class="icon-sm"></i> เสียงพากย์อ่านผลลัพธ์
+        <label class="check-label" title="อ่านออกเสียงชื่อหรือผลลัพธ์อัตโนมัติ (VIP)">
+          <input type="checkbox" id="ttsToggle" onchange="handleTtsToggle(this)">
+          <i data-lucide="speech" class="icon-xs"></i> เสียงพากย์อ่านผลลัพธ์ <span class="vip-tag">VIP</span>
         </label>
+      </div>
+    </div>
+
+    <!-- ฝั่งขวา (เฉพาะโหมดหน้าจอใหญ่): ประวัติผู้ที่ถูกสุ่มแล้ว -->
+    <div class="history-panel" id="historyPanel">
+      <div class="section-label">
+        <span class="label-left" style="font-size: 16px; color: var(--text-title);">
+          <i data-lucide="history" class="icon-md"></i> ลำดับรายชื่อที่สุ่มได้แล้ว
+        </span>
+        <button class="small-btn" onclick="clearSpinHistory()">ล้างประวัติ</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div style="text-align:center; color:#999; font-size:13px; margin-top:40px;">ยังไม่มีประวัติการสุ่มในรอบนี้</div>
       </div>
     </div>
   </div>
 
-  <!-- แถบเครื่องหมายลิขสิทธิ์ด้านล่าง -->
-  <footer class="site-footer" id="siteFooter">
-    <i data-lucide="copyright" class="icon-xs"></i>
-    <span id="footerCopyrightText">2026 MunMun Gacha | สร้างสรรค์และพัฒนาโดย KruKriangsak.</span>
+  <!-- ฟุตเตอร์ -->
+  <footer class="site-footer">
+    <i data-lucide="sparkles" class="icon-xs" style="color: var(--accent-color);"></i>
+    <span>© 2026 MunMun Gacha | สร้างสรรค์และพัฒนาโดย <b>KruKriangsak</b>.</span>
   </footer>
 
-  <!-- ปุ่มเข้าสู่ระบบแอดมินมุมขวาล่าง -->
-  <button class="admin-trigger" onclick="openAdminModal()" title="ระบบจัดการแอดมิน">
+  <!-- ปุ่มผู้ดูแลระบบ -->
+  <button class="admin-trigger" onclick="openAdminModal()" title="สำหรับผู้ดูแลระบบ (Admin)">
     <i data-lucide="shield-check" class="icon-sm"></i>
   </button>
 
-  <!-- หน้าต่างแสดงผลรางวัล + ตัวจับเวลา -->
-  <div class="modal-overlay" id="resultModal" onclick="closeModal('resultModal')">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <div class="capsule-reveal" id="modalIcon"></div>
-      <div style="color: #888; font-size: 14px; font-weight: bold;" id="modalSubTitle">เปิดแคปซูลกาชาปองได้ผลลัพธ์คือ</div>
-      <img id="modalResultImage" class="result-image" src="" alt="ภาพประกอบรางวัล">
-      <div class="result-text" id="modalResultText">...</div>
+  <!-- Modal 1: แสดงผลลัพธ์การหมุน -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-card">
+      <div id="brStatusBadge"></div>
+      <div id="resultStatusBadge" style="display:none; font-size:13px; font-weight:bold; color:#d97706; margin-bottom:6px;">
+        ★ ลูกบอลทองคำโบนัสพิเศษ! ★
+      </div>
+      <div class="capsule-reveal" id="capsuleIcon">
+        <i data-lucide="sparkles" class="icon-lg"></i>
+      </div>
+      <h3 style="margin: 0; color: #777; font-size: 16px;" id="resultSubtitle">ยินดีด้วย! แคปซูลเปิดออกแล้ว</h3>
+      <img id="resultImage" class="result-image" src="" alt="รูปภาพผลลัพธ์">
+      <div class="result-text" id="resultText">รายชื่อ</div>
 
       <div class="timer-box">
         <i data-lucide="timer" class="icon-sm" style="color:#64748b;"></i>
         <span class="timer-display" id="timerDisplay">00:30</span>
-        <button class="small-btn" onclick="startCountdown(15)">15 วิ</button>
         <button class="small-btn" onclick="startCountdown(30)">30 วิ</button>
-        <button class="small-btn" onclick="startCountdown(60)">60 วิ</button>
-        <button class="small-btn" onclick="stopCountdown()" title="หยุดเวลา">หยุด</button>
+        <button class="small-btn" onclick="startCountdown(60)">1 นาที</button>
+        <button class="small-btn" onclick="stopCountdown()">หยุด</button>
       </div>
 
-      <button class="spin-btn" style="padding: 11px 25px; font-size: 18px;" onclick="closeModal('resultModal')">
-        <i data-lucide="check-circle-2" class="icon-md"></i> ตกลง / ไปต่อ
+      <button class="spin-btn" style="font-size: 18px; padding: 11px;" onclick="closeModal('resultModal')">
+        <i data-lucide="check-circle" class="icon-sm"></i> ตกลง / ไปต่อ
       </button>
     </div>
   </div>
 
-  <!-- หน้าต่างสุ่มแบ่งกลุ่มอัตโนมัติ -->
-  <div class="modal-overlay" id="groupModal" onclick="closeModal('groupModal')">
-    <div class="modal-card" style="width: 580px;" onclick="event.stopPropagation()">
-      <h3 class="modal-title"><i data-lucide="layout-grid" class="icon-md"></i> สุ่มแบ่งกลุ่มอัตโนมัติ</h3>
-      <p style="font-size: 13px; color: #666; margin: 4px 0 12px;">จัดกลุ่มรายชื่อทั้งหมดในตู้กาชาปองแบบสุ่มอย่างยุติธรรม</p>
-      <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:10px;">
-        <span style="font-size:13px; font-weight:bold;">ต้องการแบ่งออกเป็น:</span>
-        <input type="number" id="groupCountInput" value="4" min="2" max="20" style="width:80px; text-align:center; font-weight:bold;">
-        <span style="font-size:13px; font-weight:bold;">กลุ่ม</span>
-        <button class="spin-btn" style="width:auto; padding:8px 18px; font-size:14px;" onclick="generateRandomGroups()">
-          <i data-lucide="shuffle" class="icon-sm"></i> สุ่มจัดกลุ่มเลย
+  <!-- Modal 2: สุ่มแบ่งกลุ่ม (VIP) -->
+  <div class="modal-overlay" id="groupModal">
+    <div class="modal-card" style="width: 560px;">
+      <h2 class="modal-title"><i data-lucide="layout-grid" class="icon-md"></i> ระบบสุ่มแบ่งกลุ่มอัตโนมัติ</h2>
+      <p style="font-size:13px; color:#666; margin:4px 0 12px;">จัดกลุ่มนักเรียนหรือหัวข้อจากรายการในตู้กาชาปอง</p>
+      <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:12px;">
+        <span style="font-size:14px; font-weight:bold;">จำนวนกลุ่มที่ต้องการ:</span>
+        <input type="number" id="groupCountInput" value="4" min="2" max="20" style="width:70px; text-align:center; font-weight:bold;">
+        <button class="pill-btn active-mode" onclick="generateGroups()">
+          <i data-lucide="shuffle" class="icon-xs"></i> สุ่มจัดกลุ่มเลย!
         </button>
       </div>
-      <div id="groupResultContainer" class="group-grid"></div>
-      <button class="small-btn" style="margin-top:8px;" onclick="closeModal('groupModal')">ปิดหน้าต่าง</button>
-    </div>
-  </div>
-
-  <!-- ป๊อปอัปต้อนรับบัญชีใหม่ & รับสิทธิ์ทดลองใช้ฟรี -->
-  <div class="modal-overlay" id="welcomeTrialModal" onclick="closeModal('welcomeTrialModal')">
-    <div class="modal-card" style="border-color: #6366f1;" onclick="event.stopPropagation()">
-      <div style="color: #6366f1; margin-bottom: 6px;">
-        <i data-lucide="gift" style="width: 48px; height: 48px; stroke-width: 2.2;"></i>
+      <div class="group-grid" id="groupResultGrid"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="small-btn" style="flex:1; justify-content:center;" onclick="copyGroupsText()">
+          <i data-lucide="copy" class="icon-xs"></i> คัดลอกผลแบ่งกลุ่ม
+        </button>
+        <button class="small-btn" style="flex:1; justify-content:center; background:#fee2e2; color:#dc2626;" onclick="closeModal('groupModal')">ปิดหน้าต่าง</button>
       </div>
-      <h3 style="margin: 4px 0; color: #4f46e5;">ยินดีต้อนรับสมาชิกใหม่!</h3>
-      <p style="font-size: 13.5px; color: #555; line-height: 1.6;">
-        คุณได้รับสิทธิ์พิเศษในการทดลองใช้งานเครื่องมือ <b>MunMun Gacha VIP</b> ครบทุกฟังก์ชันฟรีทันที
-      </p>
-      <div style="background:#eef2ff; border:2px dashed #a5b4fc; padding:12px; border-radius:16px; margin:12px 0; font-weight:bold; color:#4338ca;">
-        รับสิทธิ์ทดลองใช้ VIP ฟรี <span id="welcomeTrialDaysText">7</span> วัน
+    </div>
+  </div>
+
+  <!-- Modal 3: เพิ่มลูกบอลรูปภาพจากเครื่อง (VIP) -->
+  <div class="modal-overlay" id="imageBallModal">
+    <div class="modal-card">
+      <h2 class="modal-title"><i data-lucide="image-plus" class="icon-md"></i> เพิ่มลูกบอลรูปภาพ</h2>
+      <p style="font-size:13px; color:#666; margin:4px 0 12px;">เลือกรูปภาพจากเครื่องของคุณเพื่อใส่ลงในลูกบอลกาชาปอง</p>
+      <input type="text" id="imgBallCaption" placeholder="คำบรรยายหรือชื่อกำกับภาพ (ไม่บังคับ)" style="width:100%; margin-bottom:8px;">
+
+      <label class="upload-dropzone" for="imgFileInput">
+        <i data-lucide="upload-cloud" class="icon-lg"></i>
+        <span>คลิกเพื่อเลือกรูปภาพจากคอมพิวเตอร์ / มือถือ</span>
+        <span style="font-size:11px; color:#888; font-weight:normal;">รองรับไฟล์ JPG, PNG, GIF, WEBP (ย่อขนาดอัตโนมัติ)</span>
+      </label>
+      <input type="file" id="imgFileInput" accept="image/*" style="display:none" onchange="handleLocalImageSelect(event)">
+      <img id="imgUploadPreview" class="upload-preview" src="" alt="ตัวอย่างรูปภาพ">
+
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="spin-btn" style="font-size:16px; padding:10px;" onclick="insertImageBall()">
+          <i data-lucide="plus-circle" class="icon-sm"></i> เพิ่มลงในตู้
+        </button>
+        <button class="small-btn" onclick="closeModal('imageBallModal')">ยกเลิก</button>
       </div>
-      <button class="spin-btn" style="background: linear-gradient(135deg, #6366f1, #4f46e5); box-shadow: 0 4px 0 #3730a3; font-size: 16px;" onclick="claimFreeTrial()">
-        <i data-lucide="sparkles" class="icon-md"></i> กดรับสิทธิ์ทดลองใช้ฟรีเลย!
-      </button>
     </div>
   </div>
 
-  <!-- หน้าต่างใส่โค้ดโปรโมชัน -->
-  <div class="modal-overlay" id="redeemModal" onclick="closeModal('redeemModal')">
-    <div class="modal-card" style="border-color: #10b981;" onclick="event.stopPropagation()">
-      <h3 class="modal-title" style="color: #059669;"><i data-lucide="ticket" class="icon-md"></i> กรอกโค้ดรับสิทธิ์ VIP</h3>
-      <p style="font-size: 13px; color: #666; margin-top: 4px;">กรอกโค้ดที่ได้รับจากกิจกรรมหรือผู้ดูแลระบบเพื่อเปิดใช้งานสิทธิ์</p>
-      <input type="text" id="redeemCodeInput" placeholder="พิมพ์โค้ดที่นี่ (เช่น VIP2026)" style="width: 100%; margin: 12px 0; text-transform: uppercase; font-size: 16px; text-align: center; font-weight: bold;">
-      <button class="spin-btn" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 0 #047857; font-size: 16px; padding: 11px;" onclick="redeemUserCode()">
-        <i data-lucide="check-circle" class="icon-sm"></i> ยืนยันการใช้โค้ด
-      </button>
-    </div>
-  </div>
-
-  <!-- หน้าต่างเพิ่มลูกบอลรูปภาพ -->
-  <div class="modal-overlay" id="imageModal" onclick="closeModal('imageModal')">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 class="modal-title"><i data-lucide="image-plus" class="icon-md"></i> เพิ่มลูกบอลการ์ดรูปภาพ</h3>
-      <p style="font-size: 13px; color: #666; margin-top: 4px;">เลือกรูปภาพจากเครื่องของคุณหรือวางลิงก์รูปภาพ เพื่อแสดงเมื่อเปิดแคปซูล</p>
-
-      <input type="text" id="imgBallTitle" placeholder="ชื่อรายการ (เช่น การ์ดรางวัลที่ 1)" style="width: 100%; margin: 10px 0 8px;">
-
-      <div class="upload-dropzone" onclick="document.getElementById('localImageInput').click()">
-        <i data-lucide="upload-cloud" class="icon-md"></i>
-        <span id="uploadLabelText">คลิกเพื่อเลือกรูปภาพจากเครื่อง (JPG, PNG, WEBP)</span>
+  <!-- Modal 4: บันทึกชุดรายการ -->
+  <div class="modal-overlay" id="savePresetModal">
+    <div class="modal-card">
+      <h2 class="modal-title"><i data-lucide="save" class="icon-md"></i> บันทึกชุดรายการ</h2>
+      <p style="font-size:13px; color:#666; margin:4px 0 14px;">ตั้งชื่อชุดรายการเพื่อเก็บไว้เรียกใช้ในครั้งต่อไป</p>
+      <input type="text" id="presetNameInput" placeholder="เช่น รายชื่อนักเรียน ป.4/1" style="width:100%; margin-bottom:14px;">
+      <div style="display:flex; gap:8px;">
+        <button class="spin-btn" style="font-size:16px; padding:10px;" onclick="confirmSavePreset()">บันทึกข้อมูล</button>
+        <button class="small-btn" onclick="closeModal('savePresetModal')">ยกเลิก</button>
       </div>
-      <input type="file" id="localImageInput" accept="image/*" style="display:none;" onchange="handleLocalImageSelect(event)">
-      <img id="localImagePreview" class="upload-preview" src="" alt="ตัวอย่างรูปภาพ">
-
-      <div style="font-size:11px; color:#999; margin: 6px 0;">— หรือวางลิงก์รูปภาพจากอินเทอร์เน็ต —</div>
-      <input type="text" id="imgBallUrl" placeholder="วางลิงก์รูปภาพ https://...jpg/png" style="width: 100%; margin-bottom: 14px;" oninput="clearLocalImageSelection()">
-
-      <button class="spin-btn" style="padding: 10px; font-size: 16px;" onclick="addImageBall()">
-        <i data-lucide="plus-circle" class="icon-sm"></i> ใส่ลงในตู้กาชาปอง
-      </button>
     </div>
   </div>
 
-  <!-- หน้าต่างแชร์ลิงก์และ QR Code -->
-  <div class="modal-overlay" id="shareModal" onclick="closeModal('shareModal')">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 class="modal-title"><i data-lucide="share-2" class="icon-md"></i> แชร์ตู้กาชาชุดนี้</h3>
-      <p style="font-size: 13px; color: #666; margin-top: 4px;">สแกน QR Code เพื่อเปิดรายการสุ่มชุดนี้ทันที</p>
-      <img id="qrImage" src="" alt="QR Code" style="width: 180px; height: 180px; border: 3px solid #eee; border-radius: 15px; margin: 10px 0;">
-      <input type="text" id="shareUrlInput" readonly style="width: 100%; margin-bottom: 10px; font-size: 12px; background: #f9f9f9;">
-      <button class="spin-btn" style="padding: 10px; font-size: 16px;" onclick="copyShareLink()">
-        <i data-lucide="copy" class="icon-sm"></i> คัดลอกลิงก์แชร์
-      </button>
-    </div>
-  </div>
-
-  <!-- หน้าต่างอัปเกรด VIP -->
-  <div class="modal-overlay" id="vipModal" onclick="closeModal('vipModal')">
-    <div class="modal-card" style="border-color: #ffa500;" onclick="event.stopPropagation()">
-      <div style="color: #f59e0b; margin-bottom: 4px;">
-        <i data-lucide="crown" style="width: 44px; height: 44px; stroke-width: 2.2;"></i>
+  <!-- Modal 5: แชร์ตู้ & QR Code -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal-card">
+      <h2 class="modal-title"><i data-lucide="qr-code" class="icon-md"></i> แชร์ตู้กาชาปอง & QR Code</h2>
+      <p style="font-size:13px; color:#666; margin:4px 0 12px;">สแกน QR Code หรือส่งลิงก์นี้ให้เพื่อนครูเปิดชุดรายการเดียวกันได้ทันที</p>
+      <div style="background:#f8fafc; padding:12px; border-radius:16px; border:2px dashed var(--border-color); margin-bottom:12px;">
+        <img id="qrImage" src="" alt="QR Code" style="width:170px; height:170px; border-radius:10px;">
       </div>
-      <h3 style="margin: 4px 0; color: #d97706;">MunMun Gacha VIP</h3>
-      <p style="font-size: 13px; color: #666; margin: 0;" id="vipModalSubDesc">ปลดล็อกเครื่องมือสุ่มระดับมืออาชีพครบชุด</p>
+      <div style="display:flex; gap:6px; margin-bottom:14px;">
+        <input type="text" id="shareLinkInput" readonly style="flex:1; font-size:12px; background:#f1f5f9;">
+        <button class="pill-btn active-mode" onclick="copyShareLink()">
+          <i data-lucide="copy" class="icon-xs"></i> คัดลอก
+        </button>
+      </div>
+      <button class="small-btn" style="width:100%; justify-content:center;" onclick="closeModal('shareModal')">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <!-- Modal 6: วิธีการใช้งาน -->
+  <div class="modal-overlay" id="guideModal">
+    <div class="modal-card">
+      <h2 class="modal-title"><i data-lucide="book-open" class="icon-md"></i> วิธีการใช้งาน MunMun Gacha</h2>
+      <div class="vip-perks" style="background:#f8f9fa; border:1px solid #e9ecef;">
+        <div class="perk-item"><span><b>1. เลือกธีมวิชา:</b> กดเลือกธีมด้านบน เพื่อเปลี่ยนสีตู้และพื้นหลังประจำหมวดวิชา</span></div>
+        <div class="perk-item"><span><b>2. กรอกรายชื่อ/คำถาม:</b> พิมพ์รายการบรรทัดละ 1 ข้อ (ใส่ <b>!</b> นำหน้าเป็นลูกบอลทองคำ และใส่ <b>[x2]</b> เพื่อเพิ่มเรท)</span></div>
+        <div class="perk-item"><span><b>3. หยอดเหรียญ & หมุน:</b> กดปุ่มหมุนหรือ <b>Spacebar</b> เพื่อลุ้นเปิดแคปซูล</span></div>
+        <div class="perk-item"><span><b>4. โหมดหน้าจอใหญ่ & Showtime:</b> เหมาะสำหรับฉายโปรเจกเตอร์หน้าชั้นเรียน</span></div>
+      </div>
+      <button class="spin-btn" style="font-size:16px; padding:10px;" onclick="closeModal('guideModal')">เข้าใจแล้ว เริ่มใช้งานเลย!</button>
+    </div>
+  </div>
+
+  <!-- Modal 7: อัปเกรด VIP -->
+  <div class="modal-overlay" id="vipModal">
+    <div class="modal-card">
+      <h2 class="modal-title" style="color: #e68a00;">
+        <i data-lucide="crown" class="icon-md"></i> MunMun Gacha VIP
+      </h2>
+      <p style="font-size:14px; color:#555; margin:4px 0;">ปลดล็อกฟีเจอร์จัดเต็มสำหรับครูและนักจัดกิจกรรมมืออาชีพ</p>
+
+      <div id="trialBanner" style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:16px; padding:12px; margin:12px 0;">
+        <div style="font-weight:bold; color:#1d4ed8; font-size:14px; margin-bottom:4px;">
+          🎁 สิทธิพิเศษ! ทดลองใช้ VIP ฟรี 3 วัน
+        </div>
+        <div style="font-size:12px; color:#475569; margin-bottom:8px;">ลองใช้งานทุกฟีเจอร์เต็มรูปแบบได้ทันทีโดยไม่ต้องกรอกบัตร</div>
+        <button class="pill-btn vip-trial" style="width:100%; justify-content:center; padding:8px;" onclick="activateFreeTrial()">
+          <i data-lucide="sparkles" class="icon-xs"></i> เริ่มทดลองใช้ VIP ฟรี 3 วันทันที
+        </button>
+      </div>
+
       <div class="vip-perks">
-        <div class="perk-item">
-          <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
-          <span><b>โหมดหน้าจอใหญ่เต็มตา:</b> ซ่อนรายการที่เหลือในตู้ กดหมุนด้วย Spacebar พร้อมส่งออกประวัติ CSV</span>
-        </div>
-        <div class="perk-item">
-          <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
-          <span><b>สุ่มจับคู่ & แบ่งกลุ่มอัตโนมัติ:</b> จัดกลุ่มรายชื่อทั้งหมดในคลิกเดียว พร้อมอัปโหลดรูปภาพใส่แคปซูล</span>
-        </div>
-        <div class="perk-item">
-          <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
-          <span><b>นำเข้าไฟล์รายชื่อ Excel / CSV:</b> โยนรายชื่อจำนวนมากเข้าตู้ได้ทันที พร้อมซิงก์คลาวด์ไม่จำกัด</span>
-        </div>
+        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>VIP Showtime:</b> ลูกบอลปริศนา (?), คัดออกหาแชมป์ (Battle Royale) และตั้งเรท [xN]</span></div>
+        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>โหมดหน้าจอใหญ่ (Presentation):</b> ซ่อนแถบตั้งค่า โชว์ตู้ใหญ่เต็มตา</span></div>
+        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>สุ่มจับคู่ & สุ่มแบ่งกลุ่ม:</b> จัดกลุ่มนักเรียนอัตโนมัติในคลิกเดียว</span></div>
+        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>เพิ่มลูกบอลรูปภาพ & นำเข้า CSV:</b> อัปโหลดรูปภาพและไฟล์รายชื่อได้ไม่จำกัด</span></div>
+        <div class="perk-item"><i data-lucide="check-circle-2" class="icon-sm" style="color:#16a34a;"></i> <span><b>เสียงพากย์อ่านผลลัพธ์ (TTS) & Cloud Sync:</b> บันทึกข้อมูลข้ามเครื่องตลอดชีพ</span></div>
       </div>
 
-      <button id="modalFreeTrialBtn" class="spin-btn" style="display:none; background: linear-gradient(135deg, #6366f1, #4f46e5); box-shadow: 0 4px 0 #3730a3; font-size: 15px; padding: 11px; margin-bottom: 10px;" onclick="claimFreeTrial()">
-        <i data-lucide="gift" class="icon-md"></i> ทดลองใช้ VIP ฟรี (<span id="btnTrialDays">7</span> วัน)
+      <button class="spin-btn" style="background: linear-gradient(135deg, #ffd700, #ff9800); box-shadow: 0 5px 0 #cc7a00; font-size:17px;" onclick="checkoutVIP()">
+        <i data-lucide="credit-card" class="icon-sm"></i> อัปเกรดถาวร 99 บาท (ตลอดชีพ)
       </button>
-
-      <button id="stripePayBtn" class="spin-btn" style="background: linear-gradient(45deg, #ffd700, #ffa500); box-shadow: 0 4px 0 #cc8400; font-size: 16px; padding: 12px;" onclick="handlePaymentClick()">
-        <i data-lucide="credit-card" class="icon-md"></i> อัปเกรด VIP (99 บาท / ตลอดชีพ)
-      </button>
-      <div style="margin-top: 10px; font-size: 12px; color: #888;" id="vipModalNote">
-        *ชำระครั้งเดียว ปลดล็อกอัตโนมัติทันทีตลอดชีพ
-      </div>
+      <p style="font-size:11px; color:#888; margin:10px 0 8px;">* รองรับ PromptPay QR Code และบัตรเครดิตผ่านระบบ Stripe ปลอดภัย 100%</p>
+      <button class="small-btn" onclick="closeModal('vipModal')">ไว้คราวหลัง</button>
     </div>
   </div>
 
-  <!-- หน้าต่างระบบแอดมินครบวงจร -->
-  <div class="modal-overlay" id="adminModal" onclick="closeModal('adminModal')">
-    <div class="modal-card admin-modal-card" onclick="event.stopPropagation()">
+  <!-- Modal 8: ระบบจัดการหลังบ้าน (Admin Dashboard) -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-card admin-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 class="modal-title" style="color: #2563eb; margin:0;"><i data-lucide="shield-check" class="icon-md"></i> ระบบจัดการหลังบ้านแอดมิน</h3>
+        <h2 class="modal-title" style="color:#1e40af; margin:0;">
+          <i data-lucide="shield-check" class="icon-md"></i> ระบบจัดการหลังบ้าน (Admin Panel)
+        </h2>
         <button class="small-btn" onclick="closeModal('adminModal')">ปิดหน้าต่าง</button>
       </div>
 
-      <div id="adminLoginBox" style="max-width:360px; margin:20px auto; text-align:center;">
-        <p style="font-size: 13px; color: #666;">กรุณาเข้าสู่ระบบผู้ดูแลเว็บไซต์</p>
-        <input type="text" id="adminUser" placeholder="ชื่อผู้ใช้ (Username)" style="width: 100%; margin-bottom: 8px;">
-        <input type="password" id="adminPass" placeholder="รหัสผ่าน (Password)" style="width: 100%; margin-bottom: 12px;">
-        <button class="spin-btn" style="background: #2563eb; box-shadow: 0 4px 0 #1d4ed8; font-size: 16px; padding: 10px;" onclick="checkAdminLogin()">
-          เข้าสู่ระบบแอดมิน
-        </button>
+      <div id="adminLoginBox" style="padding:16px; background:#f8fafc; border-radius:16px; border:1px solid #e2e8f0; text-align:center;">
+        <p style="font-size:13px; color:#475569; margin:0 0 10px;">กรุณากรอกรหัสผ่านผู้ดูแลระบบเพื่อเข้าจัดการผู้ใช้งานและสิทธิ์ VIP</p>
+        <div style="display:flex; justify-content:center; gap:8px; max-width:340px; margin:0 auto;">
+          <input type="password" id="adminPassInput" placeholder="รหัสผ่านแอดมิน" style="flex:1;" onkeydown="if(event.key==='Enter') verifyAdminLogin()">
+          <button class="pill-btn active-mode" style="background:#2563eb; border-color:#2563eb;" onclick="verifyAdminLogin()">เข้าสู่ระบบ</button>
+        </div>
       </div>
 
-      <div id="adminControlBox" style="display:none; font-size:13px;">
+      <div id="adminDashboardContent" style="display:none;">
         <div class="admin-tabs">
-          <button class="admin-tab-btn active" onclick="switchAdminTab('users', this)">รายชื่อผู้ใช้งานในระบบ</button>
-          <button class="admin-tab-btn" onclick="switchAdminTab('codes', this)">สร้างโค้ด / แจกสิทธิ์</button>
-          <button class="admin-tab-btn" onclick="switchAdminTab('settings', this)">ตั้งค่าทดลองใช้ & ลิขสิทธิ์</button>
+          <button class="admin-tab-btn active" id="tabUsersBtn" onclick="switchAdminTab('users')">
+            👥 ผู้ใช้งาน & สถานะออนไลน์ (<span id="totalUsersCount">0</span>)
+          </button>
+          <button class="admin-tab-btn" id="tabPresetsBtn" onclick="switchAdminTab('presets')">
+            📁 ชุดรายการทั้งหมดในระบบ (<span id="totalPresetsCount">0</span>)
+          </button>
+          <button class="small-btn" style="margin-left:auto;" onclick="loadAdminData()">
+            <i data-lucide="refresh-cw" class="icon-xs"></i> รีเฟรชข้อมูล
+          </button>
         </div>
 
-        <div id="adminTab-users">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span><b>จำนวนสมาชิกทั้งหมด:</b> <span id="totalUsersCount">0</span> คน</span>
-            <button class="small-btn" onclick="loadAllUsersForAdmin()"><i data-lucide="refresh-cw" class="icon-xs"></i> รีเฟรชรายชื่อ</button>
-          </div>
+        <div id="adminUsersSection">
           <div class="admin-table-wrap">
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>ผู้ใช้งาน / อีเมล</th>
-                  <th>สถานะออนไลน์</th>
-                  <th>สมัครเมื่อ / อายุใช้งาน</th>
-                  <th>สิทธิ์ปัจจุบัน</th>
+                  <th>สถานะ</th>
+                  <th>ชื่อผู้ใช้ / อีเมล</th>
+                  <th>สิทธิ์การใช้งาน</th>
+                  <th>ใช้งานล่าสุด</th>
                   <th>จัดการสิทธิ์</th>
                 </tr>
               </thead>
@@ -424,68 +455,32 @@
           </div>
         </div>
 
-        <div id="adminTab-codes" style="display:none;">
-          <div style="background:#f8fafc; padding:14px; border-radius:16px; border:1px solid #e2e8f0; margin-bottom:12px;">
-            <div style="font-weight:bold; margin-bottom:8px; color:#1e293b;">สร้างโค้ดโปรโมชัน / แจกสิทธิ์ใหม่</div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <input type="text" id="newCodeName" placeholder="ชื่อโค้ด (เช่น MUNMUN7)" style="flex:1; min-width:140px; text-transform:uppercase;">
-              <select id="newCodeType" onchange="toggleCodeDaysInput()" style="min-width:150px;">
-                <option value="trial">แจกสิทธิ์ทดลองใช้ (วัน)</option>
-                <option value="permanent">แจกสิทธิ์ VIP ถาวร</option>
-              </select>
-              <input type="number" id="newCodeDays" value="7" min="1" placeholder="จำนวนวัน" style="width:95px;" title="จำนวนวันที่ให้ทดลองใช้">
-              <input type="number" id="newCodeMaxUses" value="10" min="1" placeholder="จำนวนครั้ง" style="width:105px;" title="จำนวนคนสูงสุดที่ใช้โค้ดนี้ได้">
-              <button class="small-btn" style="background:#2563eb; color:white; padding:8px 14px;" onclick="createPromoCode()">สร้างโค้ด</button>
-            </div>
-          </div>
-
+        <div id="adminPresetsSection" style="display:none;">
           <div class="admin-table-wrap">
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>รหัสโค้ด</th>
-                  <th>ประเภทสิทธิ์</th>
-                  <th>จำนวนการใช้งาน</th>
+                  <th>เจ้าของชุดรายการ</th>
+                  <th>ชื่อชุดรายการ</th>
+                  <th>จำนวนรายการ</th>
                   <th>จัดการ</th>
                 </tr>
               </thead>
-              <tbody id="adminCodesTableBody">
-                <tr><td colspan="4" style="text-align:center;">ยังไม่มีโค้ดในระบบ</td></tr>
+              <tbody id="adminPresetsTableBody">
+                <tr><td colspan="4" style="text-align:center;">กำลังโหลดข้อมูล...</td></tr>
               </tbody>
             </table>
           </div>
-        </div>
-
-        <div id="adminTab-settings" style="display:none;">
-          <div style="background:#f8fafc; padding:14px; border-radius:16px; border:1px solid #e2e8f0; margin-bottom:12px;">
-            <label style="font-weight:bold; display:block; margin-bottom:6px;">จำนวนวันทดลองใช้ฟรีสำหรับบัญชีใหม่ (วัน):</label>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <input type="number" id="settingDefaultTrialDays" value="7" min="0" style="width:120px;">
-              <span style="font-size:12px; color:#64748b;">(ใส่ 0 หากต้องการปิดการแจกวันทดลองอัตโนมัติ)</span>
-            </div>
-          </div>
-
-          <div style="background:#f8fafc; padding:14px; border-radius:16px; border:1px solid #e2e8f0; margin-bottom:12px;">
-            <label style="font-weight:bold; display:block; margin-bottom:6px;">แก้ไขข้อความลิขสิทธิ์ด้านล่างเว็บไซต์:</label>
-            <input type="text" id="settingFooterText" style="width:100%;" value="2026 MunMun Gacha | สร้างสรรค์และพัฒนาโดย KruKriangsak.">
-          </div>
-
-          <button class="spin-btn" style="background:#16a34a; box-shadow:0 4px 0 #15803d; font-size:15px; padding:10px;" onclick="saveGlobalSettings()">
-            <i data-lucide="save" class="icon-sm"></i> บันทึกการตั้งค่าระบบทั้งหมด
-          </button>
-        </div>
-
-        <div style="margin-top:14px; text-align:right;">
-          <button class="small-btn" style="color:#ef4444;" onclick="adminLogout()">ออกจากโหมดแอดมิน</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- โหลดไฟล์ JS ที่แบ่งโมดูลตามโครงสร้างโฟลเดอร์ -->
-  <script src="./js/themes.js"></script>
-  <script src="./js/physics.js"></script>
-  <script type="module" src="./js/firebase.js"></script>
-  <script src="./js/app.js"></script>
+  <!-- โหลดโมดูลระบบ -->
+  <script type="module" src="js/firebase.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/vip-features.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
