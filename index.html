@@ -8,6 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/vip-features.css">
+  <link rel="stylesheet" href="css/community.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
@@ -36,6 +37,10 @@
     </div>
 
     <div class="nav-actions">
+      <button class="pill-btn" onclick="openCommunityModal()" title="คลังกิจกรรมแบ่งปันสำหรับครู">
+        <i data-lucide="globe" class="icon-xs"></i> คลังกิจกรรม
+      </button>
+
       <button class="pill-btn" id="bgmBtn" onclick="toggleBGM()" title="เปิด/ปิดเพลงประกอบ">
         <i data-lucide="music" class="icon-xs"></i> เพลง: ปิด
       </button>
@@ -142,6 +147,9 @@
         <span class="label-left">
           <i data-lucide="folder-heart" class="icon-sm"></i> ชุดรายการที่ฉันบันทึกไว้:
         </span>
+        <button class="small-btn" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;" onclick="openPublishCommunityModal()">
+          <i data-lucide="share-2" class="icon-xs"></i> แชร์ขึ้นคลังสาธารณะ
+        </button>
       </div>
       <div class="preset-box">
         <select id="presetSelect" onchange="loadPreset()">
@@ -153,6 +161,12 @@
         <button class="small-btn" onclick="deletePreset()" title="ลบชุดนี้">
           <i data-lucide="trash-2" class="icon-xs"></i>
         </button>
+      </div>
+
+      <!-- แถบแจ้งเตือนหากดึงชุดกิจกรรมแบบล็อกห้ามแก้ไขมาเล่น -->
+      <div class="locked-list-banner" id="lockedListBanner">
+        <span id="lockedBannerTitle">🔒 ชุดกิจกรรมนี้ถูกล็อกไม่ให้แก้ไข</span>
+        <button class="small-btn" style="padding:3px 8px; font-size:11px;" onclick="unlockCommunityListMode()">ปลดล็อกแก้ไข</button>
       </div>
 
       <div class="section-label">
@@ -389,7 +403,7 @@
         <div class="perk-item"><span><b>1. เลือกธีมวิชา:</b> กดเลือกธีมด้านบน เพื่อเปลี่ยนสีตู้และพื้นหลังประจำหมวดวิชา</span></div>
         <div class="perk-item"><span><b>2. กรอกรายชื่อ/คำถาม:</b> พิมพ์รายการบรรทัดละ 1 ข้อ (ใส่ <b>!</b> นำหน้าเป็นลูกบอลทองคำ และใส่ <b>[x2]</b> เพื่อเพิ่มเรท)</span></div>
         <div class="perk-item"><span><b>3. หยอดเหรียญ & หมุน:</b> กดปุ่มหมุนหรือ <b>Spacebar</b> เพื่อลุ้นเปิดแคปซูล</span></div>
-        <div class="perk-item"><span><b>4. โหมดหน้าจอใหญ่ & Showtime:</b> เหมาะสำหรับฉายโปรเจกเตอร์หน้าชั้นเรียน</span></div>
+        <div class="perk-item"><span><b>4. คลังกิจกรรมครู & โหมดจอใหญ่:</b> ดึงชุดคำถามจากเพื่อนครูมาเล่นได้ทันที</span></div>
       </div>
       <button class="spin-btn" style="font-size:16px; padding:10px;" onclick="closeModal('guideModal')">เข้าใจแล้ว เริ่มใช้งานเลย!</button>
     </div>
@@ -403,7 +417,6 @@
       </h2>
       <p style="font-size:14px; color:#555; margin:4px 0;">ปลดล็อกฟีเจอร์จัดเต็มสำหรับครูและนักจัดกิจกรรมมืออาชีพ</p>
 
-      <!-- แสดงสถานะนับถอยหลังหากกำลังใช้สิทธิ์ชั่วคราวหรือทดลองใช้ -->
       <div id="activeCountdownBox" style="display:none; background:#eff6ff; border:1.5px solid #3b82f6; border-radius:14px; padding:10px; margin:10px 0; color:#1d4ed8; font-size:13px; font-weight:bold;">
         ⏳ สิทธิ์ VIP ชั่วคราวของคุณเหลือเวลาอีก: <span id="vipModalCountdownText">-</span>
       </div>
@@ -418,7 +431,6 @@
         </button>
       </div>
 
-      <!-- ช่องกรอกโค้ดเปิดใช้งาน VIP -->
       <div style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:16px; padding:10px 12px; margin:10px 0;">
         <div style="font-size:12px; font-weight:bold; color:#334155; margin-bottom:6px; text-align:left;">
           🎟️ มีโค้ดเปิดใช้งาน VIP หรือโค้ดกิจกรรม? กรอกที่นี่:
@@ -474,13 +486,16 @@
             👥 ผู้ใช้งาน (<span id="totalUsersCount">0</span>)
           </button>
           <button class="admin-tab-btn" id="tabPresetsBtn" onclick="switchAdminTab('presets')">
-            📁 ชุดรายการทั้งหมด (<span id="totalPresetsCount">0</span>)
+            📁 ชุดรายการ (<span id="totalPresetsCount">0</span>)
           </button>
           <button class="admin-tab-btn" id="tabCodesBtn" onclick="switchAdminTab('codes')">
-            🎟️ สร้าง & แจกโค้ด VIP (<span id="totalCodesCount">0</span>)
+            🎟️ โค้ด VIP (<span id="totalCodesCount">0</span>)
+          </button>
+          <button class="admin-tab-btn" id="tabCommBtn" onclick="switchAdminTab('community')">
+            🌐 คลังสาธารณะ (<span id="totalCommPostsCount">0</span>)
           </button>
           <button class="small-btn" style="margin-left:auto;" onclick="loadAdminData()">
-            <i data-lucide="refresh-cw" class="icon-xs"></i> รีเฟรชข้อมูล
+            <i data-lucide="refresh-cw" class="icon-xs"></i> รีเฟรช
           </button>
         </div>
 
@@ -574,11 +589,30 @@
             </table>
           </div>
         </div>
+
+        <!-- แท็บ 4: จัดการคลังกิจกรรมสาธารณะ -->
+        <div id="adminCommunitySection" style="display:none;">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ชื่อกิจกรรม / ผู้แชร์</th>
+                  <th>สิทธิ์</th>
+                  <th>สถิติ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminCommunityTableBody">
+                <tr><td colspan="4" style="text-align:center;">กำลังโหลดข้อมูล...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal 8.5: หน้าต่างแก้ไขสิทธิ์ผู้ใช้งานรายบุคคล (Admin) -->
+  <!-- Modal 8.5: แก้ไขสิทธิ์ผู้ใช้งานรายบุคคล (Admin) -->
   <div class="modal-overlay" id="editUserVipModal">
     <div class="modal-card" style="width: 400px; border-color: #2563eb;">
       <h2 class="modal-title" style="color:#1e40af;"><i data-lucide="user-cog" class="icon-md"></i> แก้ไขสิทธิ์ผู้ใช้งาน</h2>
@@ -640,11 +674,110 @@
     </div>
   </div>
 
+  <!-- Modal 10: Community Hub (คลังกิจกรรมแบ่งปัน) -->
+  <div class="modal-overlay" id="communityModal">
+    <div class="modal-card community-modal-card">
+      <div class="comm-header">
+        <div>
+          <h2 class="modal-title" style="margin:0;"><i data-lucide="globe" class="icon-md"></i> คลังกิจกรรมครู (Community Hub)</h2>
+          <p style="font-size:12.5px; color:#64748b; margin:3px 0 0;">ค้นหาชุดคำถามและกิจกรรมที่เพื่อนครูสร้างไว้ แล้วกดดึงไปเล่นได้ทันทีทั้งสายฟรีและ VIP</p>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="pill-btn active-mode" onclick="openPublishCommunityModal()">
+            <i data-lucide="plus-circle" class="icon-xs"></i> แชร์ชุดสุ่มของฉัน
+          </button>
+          <button class="small-btn" onclick="closeModal('communityModal')">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+
+      <div class="comm-toolbar">
+        <div class="comm-search-box">
+          <i data-lucide="search" class="icon-xs"></i>
+          <input type="text" id="commSearchInput" placeholder="ค้นหาชื่อกิจกรรม, วิชา หรือชื่อครู..." oninput="renderCommunityFeed()">
+        </div>
+
+        <select id="commSubjectFilter" onchange="renderCommunityFeed()" style="max-width:200px;">
+          <option value="all">📚 ทุกกลุ่มสาระวิชา</option>
+          <option value="pastel">ทั่วไป / กิจกรรมสันทนาการ</option>
+          <option value="thai">ภาษาไทย</option>
+          <option value="math">คณิตศาสตร์</option>
+          <option value="sci">วิทยาศาสตร์และเทคโนโลยี</option>
+          <option value="social">สังคมศึกษาฯ</option>
+          <option value="health">สุขศึกษาและพลศึกษา</option>
+          <option value="art">ศิลปะ</option>
+          <option value="career">การงานอาชีพ</option>
+          <option value="lang">ภาษาต่างประเทศ</option>
+        </select>
+
+        <select id="commSortSelect" onchange="renderCommunityFeed()" style="max-width:165px;">
+          <option value="popular">🔥 ยอดนิยมสูงสุด</option>
+          <option value="most_played">🎮 ถูกดึงไปเล่นมากสุด</option>
+          <option value="newest">🆕 อัปเดตล่าสุด</option>
+        </select>
+      </div>
+
+      <div class="comm-grid" id="communityFeedGrid">
+        <div style="grid-column:1/-1; text-align:center; padding:30px; color:#64748b;">กำลังโหลดคลังกิจกรรม...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 11: แชร์ชุดสุ่มขึ้นหน้าฟีด Community Hub -->
+  <div class="modal-overlay" id="publishCommunityModal">
+    <div class="modal-card">
+      <h2 class="modal-title"><i data-lucide="share-2" class="icon-md"></i> แชร์ชุดสุ่มขึ้นหน้าฟีด</h2>
+      <p style="font-size:13px; color:#666; margin:4px 0 12px;">แบ่งปันรายการในตู้กาชาปองปัจจุบันให้เพื่อนครูนำไปใช้สอนได้</p>
+
+      <div style="text-align:left; display:flex; flex-direction:column; gap:9px; margin-bottom:14px;">
+        <div>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:3px;">ชื่อชุดกิจกรรม *:</label>
+          <input type="text" id="pubTitleInput" placeholder="เช่น คำถามทบทวนวิทยาการคำนวณ ป.4" style="width:100%;">
+        </div>
+
+        <div>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:3px;">หมวดกลุ่มสาระวิชา:</label>
+          <select id="pubSubjectSelect" style="width:100%;">
+            <option value="pastel">ทั่วไป / กิจกรรมสันทนาการ</option>
+            <option value="thai">ภาษาไทย</option>
+            <option value="math">คณิตศาสตร์</option>
+            <option value="sci">วิทยาศาสตร์และเทคโนโลยี</option>
+            <option value="social">สังคมศึกษาฯ</option>
+            <option value="health">สุขศึกษาและพลศึกษา</option>
+            <option value="art">ศิลปะ</option>
+            <option value="career">การงานอาชีพ</option>
+            <option value="lang">ภาษาต่างประเทศ</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:3px;">คำอธิบายสั้นๆ (ไม่บังคับ):</label>
+          <input type="text" id="pubDescInput" placeholder="เช่น ใช้สุ่มตอบคำถามท้ายคาบ มีรางวัลโบนัส" style="width:100%;">
+        </div>
+
+        <div>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:3px;">สิทธิ์การนำรายการไปใช้:</label>
+          <select id="pubPermissionSelect" style="width:100%;">
+            <option value="editable">✏️ แก้ไขได้ (ผู้ที่ดึงไปเล่นสามารถเพิ่ม/ลบรายชื่อได้อิสระ)</option>
+            <option value="locked">🔒 ห้ามแก้ไข (ล็อกรายชื่อต้นฉบับไว้เล่นตามกติกา)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="spin-btn" style="font-size:15px; padding:10px;" onclick="submitCommunityPost()">
+          เผยแพร่ขึ้นคลังสาธารณะ
+        </button>
+        <button class="small-btn" onclick="closeModal('publishCommunityModal')">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
   <!-- โหลดโมดูลระบบ -->
   <script type="module" src="js/firebase.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/physics.js"></script>
   <script src="js/vip-features.js"></script>
+  <script src="js/community.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

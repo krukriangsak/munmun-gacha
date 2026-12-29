@@ -13,7 +13,6 @@ let bgmInterval = null;
 let isBgmPlaying = false;
 let countdownInterval = null;
 
-// ล้างค่าทดลองใช้เก่าที่เคยค้างใน localStorage ของเครื่องออก
 localStorage.removeItem('munmun_vip_trial_start');
 localStorage.removeItem('munmun_vip_trial_used');
 
@@ -96,7 +95,6 @@ function speakResult(text) {
   }
 }
 
-// ตรวจสอบเวลาหมดอายุของสิทธิ์ชั่วคราว (ผูกกับบัญชี Google ที่ล็อกอินเท่านั้น)
 window.getActiveTempExpiry = function() {
   if (!window.currentUser) return null;
   if (window.vipExpiresAt && window.vipExpiresAt > Date.now()) {
@@ -105,7 +103,6 @@ window.getActiveTempExpiry = function() {
   return null;
 };
 
-// ตรวจสอบสิทธิ์ VIP (ต้องล็อกอินบัญชีที่มีสิทธิ์เท่านั้น)
 window.isVipActive = function() {
   if (!window.currentUser) return false;
   if (window.isVIP) return true;
@@ -198,7 +195,6 @@ window.updateVipUI = function() {
   if (window.lucide) window.lucide.createIcons();
 };
 
-// อัปเดตตัวนับถอยหลังทุก 1 วินาที (เฉพาะเมื่อล็อกอินและมีสิทธิ์ชั่วคราว)
 setInterval(() => {
   if (window.currentUser && !window.isVIP && window.getActiveTempExpiry()) {
     window.updateVipUI();
@@ -597,6 +593,7 @@ window.copyShareLink = function() {
 };
 
 window.resetMachine = function() {
+  if (typeof window.unlockCommunityListMode === 'function') window.unlockCommunityListMode();
   document.getElementById('itemInput').value = '';
   document.getElementById('droppedCapsule1').style.display = 'none';
   document.getElementById('droppedCapsule2').style.display = 'none';
@@ -675,16 +672,21 @@ window.switchAdminTab = function(tabName) {
   const usersSec = document.getElementById('adminUsersSection');
   const presetsSec = document.getElementById('adminPresetsSection');
   const codesSec = document.getElementById('adminCodesSection');
+  const commSec = document.getElementById('adminCommunitySection');
   const tabUsers = document.getElementById('tabUsersBtn');
   const tabPresets = document.getElementById('tabPresetsBtn');
   const tabCodes = document.getElementById('tabCodesBtn');
+  const tabComm = document.getElementById('tabCommBtn');
 
   usersSec.style.display = 'none';
   presetsSec.style.display = 'none';
   codesSec.style.display = 'none';
+  if (commSec) commSec.style.display = 'none';
+
   tabUsers.classList.remove('active');
   tabPresets.classList.remove('active');
   tabCodes.classList.remove('active');
+  if (tabComm) tabComm.classList.remove('active');
 
   if (tabName === 'users') {
     usersSec.style.display = 'block';
@@ -695,6 +697,9 @@ window.switchAdminTab = function(tabName) {
   } else if (tabName === 'codes') {
     codesSec.style.display = 'block';
     tabCodes.classList.add('active');
+  } else if (tabName === 'community' && commSec) {
+    commSec.style.display = 'block';
+    tabComm.classList.add('active');
   }
 };
 

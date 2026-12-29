@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, addDoc, arrayUnion, arrayRemove, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyANpNgIYSxAAvMbwrqBOjrkws_ZcOkYZjs",
@@ -32,7 +32,7 @@ window.loginWithGoogle = async function() {
   }
 };
 
-// 2. ออกจากระบบจริง (ล้างสิทธิ์ทุกอย่างออกจากหน้าจอทันที)
+// 2. ออกจากระบบจริง
 window.logoutGoogle = async function() {
   try {
     if (window.currentUser) {
@@ -70,7 +70,6 @@ onAuthStateChanged(auth, async (user) => {
         window.vipExpiresAt = data.vipExpiresAt || null;
         window.hasUsedTrial = data.hasUsedTrial === true;
 
-        // ตรวจสอบว่าสิทธิ์ชั่วคราว/ทดลองหมดอายุหรือยัง
         if (!window.isVIP && window.vipExpiresAt && Date.now() >= window.vipExpiresAt) {
           window.vipExpiresAt = null;
           await updateDoc(userRef, { vipExpiresAt: null, vipType: 'free' });
@@ -120,7 +119,6 @@ onAuthStateChanged(auth, async (user) => {
   if (window.lucide) window.lucide.createIcons();
 });
 
-// บันทึกสิทธิ์ทดลองใช้ฟรี 3 วันลงบัญชี Google ใน Firestore
 window.syncTrialToCloud = async function(expiresAtMs) {
   if (!window.currentUser) return false;
   window.vipExpiresAt = expiresAtMs;
@@ -211,6 +209,7 @@ window.loadPreset = function() {
   const select = document.getElementById('presetSelect');
   const val = select.value;
   if (!val) return;
+  if (typeof window.unlockCommunityListMode === 'function') window.unlockCommunityListMode();
   if (window.currentUser) {
     const selectedOpt = select.options[select.selectedIndex];
     if (selectedOpt && selectedOpt.dataset.items !== undefined) {
@@ -243,7 +242,96 @@ window.deletePreset = async function() {
   }
 };
 
-// 5. ระบบกรอกโค้ด VIP
+// 5. ระบบ Community Hub (คลังกิจกรรมสาธารณะ: โพสต์, โหลดฟีด, กดหัวใจ, นับยอดเล่น)
+window.fetchCommunityPosts = async function() {
+  const grid = document.getElementById('communityFeedGrid');
+  if (grid) {
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:30px; color:#64748b;">กำลังโหลดคลังกิจกรรม...</div>`;
+  }
+  try {
+    const snap = await getDocs(collection(db, "community_posts"));
+    const items = [];
+    snap.forEach(d => {
+      const data = d.data();
+      items.push({
+        id: d.id,
+        ...data,
+        createdAtMs: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0
+      });
+    });
+    window.communityPosts = items;
+    if (typeof window.renderCommunityFeed === 'function') window.renderCommunityFeed();
+  } catch (e) {
+    console.error("Community Fetch Error:", e);
+    if (grid) grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#dc2626;">โหลดข้อมูลไม่สำเร็จ: ${e.message}</div>`;
+  }
+};
+
+window.createCommunityPostInFirestore = async function({ title, desc, subject, permission, items }) {
+  if (!window.currentUser) return false;
+  try {
+    await addDoc(collection(db, "community_posts"), {
+      title,
+      desc,
+      subject,
+      permission,
+      items,
+      authorUid: window.currentUser.uid,
+      authorName: window.currentUser.displayName || window.currentUser.email.split('@')[0],
+      authorEmail: window.currentUser.email,
+      likesCount: 0,
+      likedBy: [],
+      playsCount: 0,
+      createdAt: serverTimestamp()
+    });
+    return true;
+  } catch (e) {
+    alert('แชร์กิจกรรมไม่สำเร็จ: ' + e.message);
+    return false;
+  }
+};
+
+window.toggleLikeCommunityPost = async function(postId) {
+  if (!window.currentUser) return;
+  const uid = window.currentUser.uid;
+  const postIndex = window.communityPosts.findIndex(p => p.id === postId);
+  if (postIndex === -1) return;
+
+  const post = window.communityPosts[postIndex];
+  const likedBy = Array.isArray(post.likedBy) ? [...post.likedBy] : [];
+  const alreadyLiked = likedBy.includes(uid);
+
+  // อัปเดต UI ทันทีเพื่อความลื่นไหล
+  if (alreadyLiked) {
+    post.likedBy = likedBy.filter(id => id !== uid);
+    post.likesCount = Math.max(0, (post.likesCount || 1) - 1);
+  } else {
+    post.likedBy = [...likedBy, uid];
+    post.likesCount = (post.likesCount || 0) + 1;
+  }
+  if (typeof window.renderCommunityFeed === 'function') window.renderCommunityFeed();
+
+  try {
+    const postRef = doc(db, "community_posts", postId);
+    if (alreadyLiked) {
+      await updateDoc(postRef, { likedBy: arrayRemove(uid), likesCount: increment(-1) });
+    } else {
+      await updateDoc(postRef, { likedBy: arrayUnion(uid), likesCount: increment(1) });
+    }
+  } catch (e) {
+    console.error("Like Error:", e);
+  }
+};
+
+window.incrementCommunityPlayCount = async function(postId) {
+  try {
+    await updateDoc(doc(db, "community_posts", postId), {
+      playsCount: increment(1)
+    });
+  } catch (e) {}
+};
+
+// 6. ระบบกรอกโค้ด VIP
 window.redeemVipCode = async function() {
   const input = document.getElementById('vipCodeInput');
   if (!input) return;
@@ -264,11 +352,9 @@ window.redeemVipCode = async function() {
     }
 
     const cData = codeSnap.data();
-
     if (cData.codeExpiresAt && Date.now() > cData.codeExpiresAt) {
       return alert('โค้ดนี้หมดเขตการใช้งานแล้วครับ');
     }
-
     if ((cData.usedCount || 0) >= (cData.maxUses || 1)) {
       return alert('โค้ดนี้ถูกใช้งานครบตามจำนวนสิทธิ์ที่กำหนดแล้วครับ');
     }
@@ -327,15 +413,17 @@ window.formatRemainingTime = function(targetMs) {
   return `${mins} นาที`;
 };
 
-// 6. ระบบจัดการหลังบ้าน (Admin Panel)
+// 7. ระบบจัดการหลังบ้าน (Admin Panel)
 window.loadAdminData = async function() {
   const usersBody = document.getElementById('adminUsersTableBody');
   const presetsBody = document.getElementById('adminPresetsTableBody');
   const codesBody = document.getElementById('adminCodesTableBody');
+  const commBody = document.getElementById('adminCommunityTableBody');
 
   if (usersBody) usersBody.innerHTML = `<tr><td colspan="5" style="text-align:center;">กำลังโหลดรายชื่อผู้ใช้...</td></tr>`;
   if (presetsBody) presetsBody.innerHTML = `<tr><td colspan="4" style="text-align:center;">กำลังโหลดชุดรายการ...</td></tr>`;
   if (codesBody) codesBody.innerHTML = `<tr><td colspan="5" style="text-align:center;">กำลังโหลดโค้ด VIP...</td></tr>`;
+  if (commBody) commBody.innerHTML = `<tr><td colspan="4" style="text-align:center;">กำลังโหลดคลังสาธารณะ...</td></tr>`;
 
   try {
     const usersSnap = await getDocs(collection(db, "users"));
@@ -404,6 +492,7 @@ window.loadAdminData = async function() {
     if (presetsBody) presetsBody.innerHTML = presetRows || `<tr><td colspan="4" style="text-align:center;">ยังไม่มีชุดรายการในระบบ</td></tr>`;
     document.getElementById('totalPresetsCount').innerText = totalPresets;
 
+    // โหลดโค้ด VIP
     const codesSnap = await getDocs(collection(db, "promo_codes"));
     const totalCodesEl = document.getElementById('totalCodesCount');
     if (totalCodesEl) totalCodesEl.innerText = codesSnap.size;
@@ -437,9 +526,39 @@ window.loadAdminData = async function() {
       `;
     });
     if (codesBody) codesBody.innerHTML = codeRows || `<tr><td colspan="5" style="text-align:center;">ยังไม่มีโค้ด VIP ในระบบ</td></tr>`;
+
+    // โหลดคลังกิจกรรมสาธารณะใน Admin
+    const commSnap = await getDocs(collection(db, "community_posts"));
+    const totalCommEl = document.getElementById('totalCommPostsCount');
+    if (totalCommEl) totalCommEl.innerText = commSnap.size;
+    let commRows = '';
+    commSnap.forEach(cDoc => {
+      const cp = cDoc.data();
+      commRows += `
+        <tr>
+          <td><b>${cp.title || '-'}</b><br><span style="font-size:11px; color:#64748b;">โดย ${cp.authorName || cp.authorEmail || '-'}</span></td>
+          <td>${cp.permission === 'locked' ? '🔒 ห้ามแก้ไข' : '✏️ แก้ไขได้'}</td>
+          <td>♥ ${cp.likesCount || 0} | 🎮 ${cp.playsCount || 0}</td>
+          <td>
+            <button class="small-btn" style="background:#fee2e2; color:#dc2626;" onclick="deleteCommunityPostAdmin('${cDoc.id}')">ลบโพสต์</button>
+          </td>
+        </tr>
+      `;
+    });
+    if (commBody) commBody.innerHTML = commRows || `<tr><td colspan="4" style="text-align:center;">ยังไม่มีกิจกรรมสาธารณะ</td></tr>`;
   } catch (e) {
     console.error("Admin Load Error:", e);
     if (usersBody) usersBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#dc2626;">โหลดข้อมูลไม่สำเร็จ: ${e.message}</td></tr>`;
+  }
+};
+
+window.deleteCommunityPostAdmin = async function(postId) {
+  if (!confirm('ต้องการลบชุดกิจกรรมนี้ออกจากคลังสาธารณะใช่หรือไม่?')) return;
+  try {
+    await deleteDoc(doc(db, "community_posts", postId));
+    await window.loadAdminData();
+  } catch (e) {
+    alert('ลบไม่สำเร็จ: ' + e.message);
   }
 };
 
