@@ -618,19 +618,27 @@ window.verifyAdminLogin = function() {
 window.switchAdminTab = function(tabName) {
   const usersSec = document.getElementById('adminUsersSection');
   const presetsSec = document.getElementById('adminPresetsSection');
+  const codesSec = document.getElementById('adminCodesSection');
   const tabUsers = document.getElementById('tabUsersBtn');
   const tabPresets = document.getElementById('tabPresetsBtn');
+  const tabCodes = document.getElementById('tabCodesBtn');
+
+  usersSec.style.display = 'none';
+  presetsSec.style.display = 'none';
+  codesSec.style.display = 'none';
+  tabUsers.classList.remove('active');
+  tabPresets.classList.remove('active');
+  tabCodes.classList.remove('active');
 
   if (tabName === 'users') {
     usersSec.style.display = 'block';
-    presetsSec.style.display = 'none';
     tabUsers.classList.add('active');
-    tabPresets.classList.remove('active');
-  } else {
-    usersSec.style.display = 'none';
+  } else if (tabName === 'presets') {
     presetsSec.style.display = 'block';
-    tabUsers.classList.remove('active');
     tabPresets.classList.add('active');
+  } else if (tabName === 'codes') {
+    codesSec.style.display = 'block';
+    tabCodes.classList.add('active');
   }
 };
 
@@ -644,20 +652,12 @@ window.handleLoginClick = function() {
 };
 
 window.handleLogoutClick = async function() {
-  try {
-    if (typeof window.logoutGoogle === 'function') {
-      await window.logoutGoogle();
-    }
-  } catch (e) {
-    console.error(e);
+  if (typeof window.logoutGoogle === 'function') {
+    await window.logoutGoogle();
   }
-  window.currentUser = null;
-  window.isVIP = false;
-  syncAuthProfileUI();
-  window.updateVipUI();
 };
 
-function syncAuthProfileUI() {
+window.syncAuthProfileUI = function() {
   const loginBtn = document.getElementById('loginBtn');
   const userProfile = document.getElementById('userProfile');
   const userAvatar = document.getElementById('userAvatar');
@@ -687,7 +687,7 @@ function syncAuthProfileUI() {
     loginBtn.style.setProperty('display', 'inline-flex', 'important');
     userProfile.style.setProperty('display', 'none', 'important');
   }
-}
+};
 
 document.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') {
@@ -702,8 +702,7 @@ document.addEventListener('keydown', (e) => {
 window.renderThemeButtons();
 window.applyTheme(window.themes[0]);
 window.updateVipUI();
-syncAuthProfileUI();
-setInterval(syncAuthProfileUI, 800);
+window.syncAuthProfileUI();
 if (window.lucide) window.lucide.createIcons();
 
 const params = new URLSearchParams(window.location.search);

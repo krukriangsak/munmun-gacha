@@ -395,7 +395,7 @@
     </div>
   </div>
 
-  <!-- Modal 7: อัปเกรด VIP -->
+  <!-- Modal 7: อัปเกรด VIP + ช่องกรอกโค้ด VIP -->
   <div class="modal-overlay" id="vipModal">
     <div class="modal-card">
       <h2 class="modal-title" style="color: #e68a00;">
@@ -411,6 +411,19 @@
         <button class="pill-btn vip-trial" style="width:100%; justify-content:center; padding:8px;" onclick="activateFreeTrial()">
           <i data-lucide="sparkles" class="icon-xs"></i> เริ่มทดลองใช้ VIP ฟรี 3 วันทันที
         </button>
+      </div>
+
+      <!-- ช่องกรอกโค้ดเปิดใช้งาน VIP -->
+      <div style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:16px; padding:10px 12px; margin:10px 0;">
+        <div style="font-size:12px; font-weight:bold; color:#334155; margin-bottom:6px; text-align:left;">
+          🎟️ มีโค้ดเปิดใช้งาน VIP หรือโค้ดกิจกรรม? กรอกที่นี่:
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="vipCodeInput" placeholder="เช่น MUNMUN-VIP2026" style="flex:1; text-transform:uppercase; font-weight:bold;">
+          <button class="pill-btn active-mode" style="background:#16a34a; border-color:#16a34a;" onclick="redeemVipCode()">
+            ใช้โค้ด
+          </button>
+        </div>
       </div>
 
       <div class="vip-perks">
@@ -453,16 +466,20 @@
       <div id="adminDashboardContent" style="display:none;">
         <div class="admin-tabs">
           <button class="admin-tab-btn active" id="tabUsersBtn" onclick="switchAdminTab('users')">
-            👥 ผู้ใช้งาน & สถานะออนไลน์ (<span id="totalUsersCount">0</span>)
+            👥 ผู้ใช้งาน (<span id="totalUsersCount">0</span>)
           </button>
           <button class="admin-tab-btn" id="tabPresetsBtn" onclick="switchAdminTab('presets')">
-            📁 ชุดรายการทั้งหมดในระบบ (<span id="totalPresetsCount">0</span>)
+            📁 ชุดรายการทั้งหมด (<span id="totalPresetsCount">0</span>)
+          </button>
+          <button class="admin-tab-btn" id="tabCodesBtn" onclick="switchAdminTab('codes')">
+            🎟️ สร้าง & แจกโค้ด VIP (<span id="totalCodesCount">0</span>)
           </button>
           <button class="small-btn" style="margin-left:auto;" onclick="loadAdminData()">
             <i data-lucide="refresh-cw" class="icon-xs"></i> รีเฟรชข้อมูล
           </button>
         </div>
 
+        <!-- แท็บ 1: ผู้ใช้งาน -->
         <div id="adminUsersSection">
           <div class="admin-table-wrap">
             <table class="admin-table">
@@ -482,6 +499,7 @@
           </div>
         </div>
 
+        <!-- แท็บ 2: ชุดรายการ -->
         <div id="adminPresetsSection" style="display:none;">
           <div class="admin-table-wrap">
             <table class="admin-table">
@@ -494,6 +512,36 @@
                 </tr>
               </thead>
               <tbody id="adminPresetsTableBody">
+                <tr><td colspan="4" style="text-align:center;">กำลังโหลดข้อมูล...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- แท็บ 3: สร้าง & แจกโค้ด VIP -->
+        <div id="adminCodesSection" style="display:none;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; background:#eff6ff; padding:12px; border-radius:14px; border:1px solid #bfdbfe; align-items:center; margin-bottom:10px;">
+            <input type="text" id="newPromoCodeInput" placeholder="ตั้งชื่อโค้ด (เว้นว่างเพื่อสุ่มอัตโนมัติ)" style="flex:1; min-width:180px; text-transform:uppercase;">
+            <div style="display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:bold;">
+              <span>จำนวนสิทธิ์:</span>
+              <input type="number" id="newPromoMaxUsesInput" value="1" min="1" max="500" style="width:65px; text-align:center;">
+              <span>คน</span>
+            </div>
+            <button class="pill-btn active-mode" style="background:#2563eb; border-color:#2563eb;" onclick="createPromoCodeAdmin()">
+              + สร้างโค้ดแจก VIP
+            </button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>รหัสโค้ด VIP</th>
+                  <th>สถานะการใช้งาน</th>
+                  <th>ผู้ใช้ล่าสุด</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminCodesTableBody">
                 <tr><td colspan="4" style="text-align:center;">กำลังโหลดข้อมูล...</td></tr>
               </tbody>
             </table>
