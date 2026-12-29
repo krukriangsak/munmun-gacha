@@ -12,7 +12,8 @@ let bgmInterval = null;
 let isBgmPlaying = false;
 let countdownInterval = null;
 
-const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/test_14A6oH26c8hB3l0e0N0Fi00";
+// ลิงก์ชำระเงิน Stripe จริง (Live Payment Link)
+const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/28E7sE1m14469A6apdfMA00";
 
 function initAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -294,7 +295,7 @@ window.spinGacha = function() {
       window.syncBalls();
     }
 
-    // เช็กสถานะโหมด Battle Royale หรือเรทโอกาสออก (เฟส 1)
+    // เช็กสถานะโหมด Battle Royale หรือเรทโอกาสออก
     const brBadge = document.getElementById('brStatusBadge');
     const chosenWeight = chosenObj1.weight || 1;
     const totalBallsCount = weightedEntries.length;
@@ -567,12 +568,62 @@ window.openVipModal = function() {
 window.checkoutVIP = function() {
   if (!window.currentUser) {
     alert('กรุณากด "เข้าสู่ระบบ Google" ด้านบนก่อนอัปเกรด VIP นะครับ เพื่อให้ระบบผูกสิทธิ์ VIP กับบัญชีของคุณตลอดชีพ');
-    window.loginWithGoogle();
+    if (typeof window.loginWithGoogle === 'function') window.loginWithGoogle();
     return;
   }
-  const emailParam = encodeURIComponent(window.currentUser.email);
-  const uidParam = encodeURIComponent(window.currentUser.uid);
+  const emailParam = encodeURIComponent(window.currentUser.email || '');
+  const uidParam = encodeURIComponent(window.currentUser.uid || '');
   window.location.href = `${STRIPE_PAYMENT_LINK}?prefilled_email=${emailParam}&client_reference_id=${uidParam}`;
+};
+
+// ระบบจัดการหลังบ้าน (Admin Panel)
+window.openAdminModal = function() {
+  const modal = document.getElementById('adminModal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+
+  if (sessionStorage.getItem('munmun_admin_unlocked') === 'true') {
+    document.getElementById('adminLoginBox').style.display = 'none';
+    document.getElementById('adminDashboardContent').style.display = 'block';
+    if (typeof window.loadAdminData === 'function') window.loadAdminData();
+  } else {
+    document.getElementById('adminLoginBox').style.display = 'block';
+    document.getElementById('adminDashboardContent').style.display = 'none';
+  }
+  if (window.lucide) window.lucide.createIcons();
+};
+
+window.verifyAdminLogin = function() {
+  const passInput = document.getElementById('adminPassInput');
+  if (!passInput) return;
+  if (passInput.value === 'admin1234' || passInput.value === 'krukriangsak') {
+    sessionStorage.setItem('munmun_admin_unlocked', 'true');
+    document.getElementById('adminLoginBox').style.display = 'none';
+    document.getElementById('adminDashboardContent').style.display = 'block';
+    passInput.value = '';
+    if (typeof window.loadAdminData === 'function') window.loadAdminData();
+  } else {
+    alert('รหัสผ่านผู้ดูแลระบบไม่ถูกต้องครับ');
+  }
+};
+
+window.switchAdminTab = function(tabName) {
+  const usersSec = document.getElementById('adminUsersSection');
+  const presetsSec = document.getElementById('adminPresetsSection');
+  const tabUsers = document.getElementById('tabUsersBtn');
+  const tabPresets = document.getElementById('tabPresetsBtn');
+
+  if (tabName === 'users') {
+    usersSec.style.display = 'block';
+    presetsSec.style.display = 'none';
+    tabUsers.classList.add('active');
+    tabPresets.classList.remove('active');
+  } else {
+    usersSec.style.display = 'none';
+    presetsSec.style.display = 'block';
+    tabUsers.classList.remove('active');
+    tabPresets.classList.add('active');
+  }
 };
 
 document.addEventListener('keydown', (e) => {
@@ -590,6 +641,16 @@ window.applyTheme(window.themes[0]);
 window.updateVipUI();
 if (window.lucide) window.lucide.createIcons();
 
+window.addEventListener('load', () => {
+  const loginBtn = document.getElementById('loginBtn');
+  const userProfile = document.getElementById('userProfile');
+  if (!window.currentUser && loginBtn && userProfile) {
+    loginBtn.style.display = 'inline-flex';
+    userProfile.style.display = 'none';
+  }
+  if (window.lucide) window.lucide.createIcons();
+});
+
 const params = new URLSearchParams(window.location.search);
 if (params.get('list')) {
   try {
@@ -604,7 +665,6 @@ if (params.get('list')) {
   window.syncBalls();
 }
 
-// ล้างพารามิเตอร์ ?payment=success ออกจากแถบ URL อัตโนมัติ
 if (window.location.href.includes('payment=success')) {
   alert('ขอบคุณที่สนับสนุน MunMun Gacha ระบบกำลังปลดล็อก VIP ให้อัตโนมัติครับ');
   window.history.replaceState({}, document.title, window.location.pathname);
