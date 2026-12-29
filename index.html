@@ -29,7 +29,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px;
+      padding: 16px 16px 40px;
       margin: 0;
       min-height: 100vh;
       transition: background 0.3s ease;
@@ -43,7 +43,7 @@
     /* แถบด้านบน */
     .top-nav {
       width: 100%;
-      max-width: 980px;
+      max-width: 1040px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -58,12 +58,12 @@
       border: 2px solid rgba(255, 255, 255, 0.95);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { color: var(--text-title); margin: 0; font-size: 23px; text-shadow: 0 2px 0 rgba(0,0,0,0.05); }
-    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { color: var(--text-title); margin: 0; font-size: 22px; text-shadow: 0 2px 0 rgba(0,0,0,0.05); }
+    .nav-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .pill-btn {
       font-family: 'Mali', cursive;
-      font-size: 13px;
-      padding: 7px 13px;
+      font-size: 12.5px;
+      padding: 7px 12px;
       border-radius: 20px;
       border: 2px solid var(--border-color);
       background: white;
@@ -73,12 +73,13 @@
       transition: all 0.2s;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       box-shadow: 0 2px 5px rgba(0,0,0,0.04);
     }
     .pill-btn:hover { transform: translateY(-1px); background: var(--bg-card); }
     .pill-btn.active-mode { background: var(--accent-color); color: white; border-color: var(--accent-color); }
     .vip-badge { background: linear-gradient(135deg, #ffd700, #ff9800); color: white; border: none; box-shadow: 0 3px 8px rgba(255, 152, 0, 0.3); }
+    .vip-trial { background: linear-gradient(135deg, #3b82f6, #6366f1); color: white; border: none; box-shadow: 0 3px 8px rgba(99, 102, 241, 0.3); }
     .vip-active { background: linear-gradient(135deg, #00c853, #64dd17); color: white; border: none; box-shadow: 0 3px 8px rgba(0, 200, 83, 0.3); }
     .user-chip {
       display: none;
@@ -101,13 +102,13 @@
       padding: 2px;
     }
 
-    /* ตัวเลือกธีม 8 กลุ่มสาระฯ (ปลดล็อกฟรีทุกหมวด) */
+    /* ตัวเลือกธีม 8 กลุ่มสาระฯ */
     .theme-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 6px;
-      max-width: 920px;
+      max-width: 960px;
       margin: 6px 0 14px;
     }
     .theme-btn {
@@ -149,11 +150,10 @@
       align-items: flex-start;
       gap: 28px;
       width: 100%;
-      max-width: 980px;
-      transition: all 0.3s ease;
+      max-width: 1040px;
+      flex: 1;
     }
 
-    /* โหมดฉายโปรเจกเตอร์หน้าชั้นเรียน */
     body.present-mode .theme-bar { display: none; }
     body.present-mode .control-panel { display: none; }
     body.present-mode .history-panel { display: flex; }
@@ -170,7 +170,6 @@
       position: relative;
     }
 
-    /* ของตกแต่งประจำวิชาที่ลอยประดับรอบโหลแก้ว */
     .subject-ornament {
       position: absolute;
       background: white;
@@ -408,7 +407,7 @@
     .spin-btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .count-text { font-size: 13px; color: #666; margin-top: 10px; font-weight: 600; }
 
-    /* แผงควบคุมด้านขวา & แผงประวัติโหมดโปรเจกเตอร์ */
+    /* แผงควบคุมด้านขวา & แผงประวัติ */
     .control-panel, .history-panel {
       flex: 1;
       min-width: 310px;
@@ -459,7 +458,7 @@
     }
     .label-left { display: inline-flex; align-items: center; gap: 6px; }
     .preset-box { display: flex; gap: 6px; margin-bottom: 14px; }
-    select, input[type="text"], input[type="password"] {
+    select, input[type="text"], input[type="password"], input[type="number"] {
       font-family: 'Mali', cursive;
       padding: 8px 12px;
       border: 2px solid #eceff1;
@@ -485,7 +484,6 @@
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.03);
     }
 
-    /* แถบเครื่องมือ VIP ในแผงควบคุม */
     .vip-tools-bar {
       display: flex;
       flex-wrap: wrap;
@@ -580,25 +578,41 @@
     .timer-display.urgent { color: #ef4444; animation: pulseFast 0.5s infinite; }
     @keyframes pulseFast { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 
+    /* แถบเครดิตลิขสิทธิ์ด้านล่าง */
+    .site-footer {
+      margin-top: 28px;
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     /* ปุ่มแอดมินมุมขวาล่าง */
     .admin-trigger {
       position: fixed;
       bottom: 12px;
       right: 12px;
-      background: rgba(255,255,255,0.8);
+      background: rgba(255,255,255,0.85);
       border: 1px solid #e2e8f0;
-      color: #94a3b8;
+      color: #64748b;
       border-radius: 50%;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       transition: 0.2s;
       z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
-    .admin-trigger:hover { color: var(--text-title); border-color: var(--accent-color); }
+    .admin-trigger:hover { color: #2563eb; border-color: #2563eb; transform: scale(1.08); }
 
     /* ป๊อปอัป (Modal) */
     .modal-overlay {
@@ -610,17 +624,26 @@
       align-items: center;
       justify-content: center;
       z-index: 999;
+      padding: 16px;
     }
     .modal-card {
       background: white;
       border: 6px solid var(--accent-color);
       border-radius: 32px;
       padding: 26px;
-      max-width: 92%;
+      max-width: 100%;
       width: 450px;
       text-align: center;
       box-shadow: 0 20px 40px rgba(0,0,0,0.2);
       animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    /* หน้าต่างแอดมินขนาดใหญ่ */
+    .admin-modal-card {
+      width: 820px;
+      border-color: #2563eb;
+      text-align: left;
     }
     @keyframes popIn {
       0% { transform: scale(0.65); opacity: 0; }
@@ -685,6 +708,61 @@
       align-items: flex-start;
       gap: 8px;
     }
+
+    /* แท็บและตารางในระบบแอดมิน */
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .admin-tab-btn {
+      font-family: 'Mali', cursive;
+      padding: 7px 14px;
+      border-radius: 12px;
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .admin-tab-btn.active {
+      background: #2563eb;
+      color: white;
+    }
+    .admin-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      margin-top: 10px;
+    }
+    table.admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.admin-table th, table.admin-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    table.admin-table th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: bold;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    .dot-online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .dot-offline { background: #94a3b8; }
   </style>
 </head>
 <body>
@@ -708,6 +786,9 @@
       </button>
       <button class="pill-btn" id="presentBtn" onclick="togglePresentMode()" title="ซ่อนรายการเพื่อฉายขึ้นโปรเจกเตอร์หน้าชั้นเรียน">
         <i data-lucide="monitor-play" class="icon-sm"></i> โหมดหน้าชั้นเรียน <span class="vip-tag">VIP</span>
+      </button>
+      <button class="pill-btn" onclick="openRedeemModal()" title="กรอกโค้ดรับสิทธิ์ทดลองใช้หรือโค้ด VIP">
+        <i data-lucide="ticket" class="icon-sm"></i> ใส่โค้ด
       </button>
       <button class="pill-btn" onclick="openShareModal()">
         <i data-lucide="qr-code" class="icon-sm"></i> แชร์ตู้ / QR
@@ -734,7 +815,6 @@
   <div class="main-container">
     <!-- ตู้กาชาปอง 3D สมจริง พร้อมของตกแต่งประจำกลุ่มสาระฯ -->
     <div class="gacha-machine-3d">
-      <!-- ของตกแต่ง 4 มุมรอบโหลแก้ว เปลี่ยนตามรายวิชา -->
       <div class="subject-ornament orn-tl" id="ornTL"></div>
       <div class="subject-ornament orn-tr" id="ornTR"></div>
       <div class="subject-ornament orn-bl" id="ornBL"></div>
@@ -846,6 +926,12 @@
     </div>
   </div>
 
+  <!-- แถบเครื่องหมายลิขสิทธิ์ด้านล่าง (แอดมินแก้ไขได้) -->
+  <footer class="site-footer" id="siteFooter">
+    <i data-lucide="copyright" class="icon-xs"></i>
+    <span id="footerCopyrightText">2026 MunMun Gacha | สร้างสรรค์และพัฒนาโดย KruKriangsak.</span>
+  </footer>
+
   <!-- ปุ่มเข้าสู่ระบบแอดมินมุมขวาล่าง -->
   <button class="admin-trigger" onclick="openAdminModal()" title="ระบบจัดการแอดมิน">
     <i data-lucide="shield-check" class="icon-sm"></i>
@@ -859,7 +945,6 @@
       <img id="modalResultImage" class="result-image" src="" alt="ภาพประกอบรางวัล">
       <div class="result-text" id="modalResultText">...</div>
 
-      <!-- ตัวจับเวลาตอบคำถามหน้าชั้นเรียน -->
       <div class="timer-box">
         <i data-lucide="timer" class="icon-sm" style="color:#64748b;"></i>
         <span class="timer-display" id="timerDisplay">00:30</span>
@@ -871,6 +956,37 @@
 
       <button class="spin-btn" style="padding: 11px 25px; font-size: 18px;" onclick="closeModal('resultModal')">
         <i data-lucide="check-circle-2" class="icon-md"></i> ตกลง / ไปต่อ
+      </button>
+    </div>
+  </div>
+
+  <!-- ป๊อปอัปต้อนรับบัญชีใหม่ & รับสิทธิ์ทดลองใช้ฟรี -->
+  <div class="modal-overlay" id="welcomeTrialModal" onclick="closeModal('welcomeTrialModal')">
+    <div class="modal-card" style="border-color: #6366f1;" onclick="event.stopPropagation()">
+      <div style="color: #6366f1; margin-bottom: 6px;">
+        <i data-lucide="gift" style="width: 48px; height: 48px; stroke-width: 2.2;"></i>
+      </div>
+      <h3 style="margin: 4px 0; color: #4f46e5;">ยินดีต้อนรับสมาชิกใหม่!</h3>
+      <p style="font-size: 13.5px; color: #555; line-height: 1.6;">
+        คุณได้รับสิทธิ์พิเศษในการทดลองใช้งานเครื่องมือ <b>MunMun Gacha VIP</b> ครบทุกฟังก์ชันฟรีทันที
+      </p>
+      <div style="background:#eef2ff; border:2px dashed #a5b4fc; padding:12px; border-radius:16px; margin:12px 0; font-weight:bold; color:#4338ca;">
+        รับสิทธิ์ทดลองใช้ VIP ฟรี <span id="welcomeTrialDaysText">7</span> วัน
+      </div>
+      <button class="spin-btn" style="background: linear-gradient(135deg, #6366f1, #4f46e5); box-shadow: 0 4px 0 #3730a3; font-size: 16px;" onclick="claimFreeTrial()">
+        <i data-lucide="sparkles" class="icon-md"></i> กดรับสิทธิ์ทดลองใช้ฟรีเลย!
+      </button>
+    </div>
+  </div>
+
+  <!-- หน้าต่างใส่โค้ดโปรโมชัน (Redeem Code) -->
+  <div class="modal-overlay" id="redeemModal" onclick="closeModal('redeemModal')">
+    <div class="modal-card" style="border-color: #10b981;" onclick="event.stopPropagation()">
+      <h3 class="modal-title" style="color: #059669;"><i data-lucide="ticket" class="icon-md"></i> กรอกโค้ดรับสิทธิ์ VIP</h3>
+      <p style="font-size: 13px; color: #666; margin-top: 4px;">กรอกโค้ดที่ได้รับจากกิจกรรมหรือผู้ดูแลระบบเพื่อเปิดใช้งานสิทธิ์</p>
+      <input type="text" id="redeemCodeInput" placeholder="พิมพ์โค้ดที่นี่ (เช่น VIP2026)" style="width: 100%; margin: 12px 0; text-transform: uppercase; font-size: 16px; text-align: center; font-weight: bold;">
+      <button class="spin-btn" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 0 #047857; font-size: 16px; padding: 11px;" onclick="redeemUserCode()">
+        <i data-lucide="check-circle" class="icon-sm"></i> ยืนยันการใช้โค้ด
       </button>
     </div>
   </div>
@@ -901,14 +1017,14 @@
     </div>
   </div>
 
-  <!-- หน้าต่างอัปเกรด VIP & สนับสนุน -->
+  <!-- หน้าต่างอัปเกรด VIP & สนับสนุน (ป้องกันการซื้อซ้ำเมื่อเป็น VIP ถาวรแล้ว) -->
   <div class="modal-overlay" id="vipModal" onclick="closeModal('vipModal')">
     <div class="modal-card" style="border-color: #ffa500;" onclick="event.stopPropagation()">
       <div style="color: #f59e0b; margin-bottom: 4px;">
         <i data-lucide="crown" style="width: 44px; height: 44px; stroke-width: 2.2;"></i>
       </div>
       <h3 style="margin: 4px 0; color: #d97706;">MunMun Gacha VIP</h3>
-      <p style="font-size: 13px; color: #666; margin: 0;">ปลดล็อกเครื่องมือช่วยสอนระดับมืออาชีพครบชุด</p>
+      <p style="font-size: 13px; color: #666; margin: 0;" id="vipModalSubDesc">ปลดล็อกเครื่องมือช่วยสอนระดับมืออาชีพครบชุด</p>
       <div class="vip-perks">
         <div class="perk-item">
           <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
@@ -923,22 +1039,32 @@
           <span><b>นำเข้าไฟล์รายชื่อ Excel / CSV:</b> โยนรายชื่อนักเรียนทั้งห้องเข้าตู้ได้ในคลิกเดียว พร้อมซิงก์คลาวด์ไม่จำกัด</span>
         </div>
       </div>
-      <button class="spin-btn" style="background: linear-gradient(45deg, #ffd700, #ffa500); box-shadow: 0 4px 0 #cc8400; font-size: 16px; padding: 12px;" onclick="handlePaymentClick()">
+
+      <!-- ปุ่มรับสิทธิ์ทดลองใช้ฟรี (แสดงเฉพาะคนที่ไม่เคยรับสิทธิ์และยังไม่เป็น VIP ถาวร) -->
+      <button id="modalFreeTrialBtn" class="spin-btn" style="display:none; background: linear-gradient(135deg, #6366f1, #4f46e5); box-shadow: 0 4px 0 #3730a3; font-size: 15px; padding: 11px; margin-bottom: 10px;" onclick="claimFreeTrial()">
+        <i data-lucide="gift" class="icon-md"></i> ทดลองใช้ VIP ฟรี (<span id="btnTrialDays">7</span> วัน)
+      </button>
+
+      <!-- ปุ่มชำระเงิน (จะถูกล็อกหากเป็น VIP ถาวรแล้ว) -->
+      <button id="stripePayBtn" class="spin-btn" style="background: linear-gradient(45deg, #ffd700, #ffa500); box-shadow: 0 4px 0 #cc8400; font-size: 16px; padding: 12px;" onclick="handlePaymentClick()">
         <i data-lucide="credit-card" class="icon-md"></i> อัปเกรด VIP (99 บาท / ตลอดชีพ)
       </button>
-      <div style="margin-top: 10px; font-size: 12px; color: #888;">
+      <div style="margin-top: 10px; font-size: 12px; color: #888;" id="vipModalNote">
         *ชำระครั้งเดียว ปลดล็อกอัตโนมัติทันทีตลอดชีพ
       </div>
     </div>
   </div>
 
-  <!-- หน้าต่างระบบแอดมิน (Admin Dashboard) -->
+  <!-- หน้าต่างระบบแอดมินครบวงจร (Admin Dashboard) -->
   <div class="modal-overlay" id="adminModal" onclick="closeModal('adminModal')">
-    <div class="modal-card" style="border-color: #3b82f6;" onclick="event.stopPropagation()">
-      <h3 class="modal-title" style="color: #2563eb;"><i data-lucide="shield-check" class="icon-md"></i> ระบบจัดการแอดมิน</h3>
+    <div class="modal-card admin-modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="modal-title" style="color: #2563eb; margin:0;"><i data-lucide="shield-check" class="icon-md"></i> ระบบจัดการหลังบ้านแอดมิน</h3>
+        <button class="small-btn" onclick="closeModal('adminModal')">ปิดหน้าต่าง</button>
+      </div>
 
       <!-- ฟอร์มล็อกอินแอดมิน -->
-      <div id="adminLoginBox">
+      <div id="adminLoginBox" style="max-width:360px; margin:20px auto; text-align:center;">
         <p style="font-size: 13px; color: #666;">กรุณาเข้าสู่ระบบผู้ดูแลเว็บไซต์</p>
         <input type="text" id="adminUser" placeholder="ชื่อผู้ใช้ (Username)" style="width: 100%; margin-bottom: 8px;">
         <input type="password" id="adminPass" placeholder="รหัสผ่าน (Password)" style="width: 100%; margin-bottom: 12px;">
@@ -948,29 +1074,93 @@
       </div>
 
       <!-- แผงควบคุมหลังล็อกอินแอดมินสำเร็จ -->
-      <div id="adminControlBox" style="display:none; text-align:left; font-size:13px;">
-        <div style="background:#eff6ff; padding:12px; border-radius:14px; margin-bottom:12px;">
-          <b>สถานะบัญชีปัจจุบัน:</b> <span id="adminCurrentEmail">ไม่ได้ล็อกอิน Google</span><br>
-          <b>สิทธิ์ VIP ปัจจุบัน:</b> <span id="adminCurrentVipStatus">ทั่วไป</span>
+      <div id="adminControlBox" style="display:none; font-size:13px;">
+        <div class="admin-tabs">
+          <button class="admin-tab-btn active" onclick="switchAdminTab('users', this)">รายชื่อผู้ใช้งานในระบบ</button>
+          <button class="admin-tab-btn" onclick="switchAdminTab('codes', this)">สร้างโค้ด / แจกสิทธิ์</button>
+          <button class="admin-tab-btn" onclick="switchAdminTab('settings', this)">ตั้งค่าทดลองใช้ & ลิขสิทธิ์</button>
         </div>
 
-        <label style="font-weight:bold; display:block; margin-bottom:6px;">จัดการสิทธิ์ VIP ให้บัญชีนี้ทันที:</label>
-        <div style="display:flex; gap:8px; margin-bottom:14px;">
-          <button class="small-btn" style="flex:1; background:#16a34a; color:white; justify-content:center;" onclick="adminSetSelfVip(true)">
-            เปิดสิทธิ์ VIP
+        <!-- แท็บ 1: รายชื่อผู้ใช้งานทั้งหมด -->
+        <div id="adminTab-users">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span><b>จำนวนสมาชิกทั้งหมด:</b> <span id="totalUsersCount">0</span> คน</span>
+            <button class="small-btn" onclick="loadAllUsersForAdmin()"><i data-lucide="refresh-cw" class="icon-xs"></i> รีเฟรชรายชื่อ</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ผู้ใช้งาน / อีเมล</th>
+                  <th>สถานะออนไลน์</th>
+                  <th>สมัครเมื่อ / อายุใช้งาน</th>
+                  <th>สิทธิ์ปัจจุบัน</th>
+                  <th>จัดการสิทธิ์</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody">
+                <tr><td colspan="5" style="text-align:center;">กำลังโหลดข้อมูล...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- แท็บ 2: สร้างโค้ดแจกสิทธิ์ -->
+        <div id="adminTab-codes" style="display:none;">
+          <div style="background:#f8fafc; padding:14px; border-radius:16px; border:1px solid #e2e8f0; margin-bottom:12px;">
+            <div style="font-weight:bold; margin-bottom:8px; color:#1e293b;">สร้างโค้ดโปรโมชัน / แจกสิทธิ์ใหม่</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <input type="text" id="newCodeName" placeholder="ชื่อโค้ด (เช่น KRUBANK7)" style="flex:1; min-width:140px; text-transform:uppercase;">
+              <select id="newCodeType" onchange="toggleCodeDaysInput()" style="min-width:150px;">
+                <option value="trial">แจกสิทธิ์ทดลองใช้ (วัน)</option>
+                <option value="permanent">แจกสิทธิ์ VIP ถาวร</option>
+              </select>
+              <input type="number" id="newCodeDays" value="7" min="1" placeholder="จำนวนวัน" style="width:95px;" title="จำนวนวันที่ให้ทดลองใช้">
+              <input type="number" id="newCodeMaxUses" value="10" min="1" placeholder="จำนวนครั้ง" style="width:105px;" title="จำนวนคนสูงสุดที่ใช้โค้ดนี้ได้">
+              <button class="small-btn" style="background:#2563eb; color:white; padding:8px 14px;" onclick="createPromoCode()">สร้างโค้ด</button>
+            </div>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>รหัสโค้ด</th>
+                  <th>ประเภทสิทธิ์</th>
+                  <th>จำนวนการใช้งาน</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminCodesTableBody">
+                <tr><td colspan="4" style="text-align:center;">ยังไม่มีโค้ดในระบบ</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- แท็บ 3: ตั้งค่าระบบทดลองใช้ & แก้ไขลิขสิทธิ์ด้านล่าง -->
+        <div id="adminTab-settings" style="display:none;">
+          <div style="background:#f8fafc; padding:14px; border-radius:16px; border:1px solid #e2e8f0; margin-bottom:12px;">
+            <label style="font-weight:bold; display:block; margin-bottom:6px;">จำนวนวันทดลองใช้ฟรีสำหรับบัญชีใหม่ (วัน):</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="number" id="settingDefaultTrialDays" value="7" min="0" style="width:120px;">
+              <span style="font-size:12px; color:#64748b;">(ใส่ 0 หากต้องการปิดการแจกวันทดลองอัตโนมัติ)</span>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; padding:14px; border-radius:16px; border:1px solid #e2e8f0; margin-bottom:12px;">
+            <label style="font-weight:bold; display:block; margin-bottom:6px;">แก้ไขข้อความลิขสิทธิ์ด้านล่างเว็บไซต์:</label>
+            <input type="text" id="settingFooterText" style="width:100%;" value="2026 MunMun Gacha | สร้างสรรค์และพัฒนาโดย KruKriangsak.">
+          </div>
+
+          <button class="spin-btn" style="background:#16a34a; box-shadow:0 4px 0 #15803d; font-size:15px; padding:10px;" onclick="saveGlobalSettings()">
+            <i data-lucide="save" class="icon-sm"></i> บันทึกการตั้งค่าระบบทั้งหมด
           </button>
-          <button class="small-btn" style="flex:1; background:#ef4444; color:white; justify-content:center;" onclick="adminSetSelfVip(false)">
-            ปิดสิทธิ์ VIP
-          </button>
         </div>
 
-        <label style="font-weight:bold; display:block; margin-bottom:6px;">ปลดล็อก VIP ให้ลูกค้า (กรอก User UID จาก Firebase):</label>
-        <div style="display:flex; gap:6px; margin-bottom:12px;">
-          <input type="text" id="targetUidInput" placeholder="วาง UID ของลูกค้าที่นี่" style="flex:1;">
-          <button class="small-btn" style="background:#2563eb; color:white;" onclick="adminGrantVipByUid()">ปลดล็อก</button>
+        <div style="margin-top:14px; text-align:right;">
+          <button class="small-btn" style="color:#ef4444;" onclick="adminLogout()">ออกจากโหมดแอดมิน</button>
         </div>
-
-        <button class="small-btn" style="width:100%; justify-content:center;" onclick="adminLogout()">ออกจากโหมดแอดมิน</button>
       </div>
     </div>
   </div>
@@ -978,7 +1168,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, getDocs, collection, deleteDoc, onSnapshot, updateDoc, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyANpNgIYSxAAvMbwrqBOjrkws_ZcOkYZjs",
@@ -996,56 +1186,41 @@
     const provider = new GoogleAuthProvider();
 
     window.currentUser = null;
+    window.isPermanentVip = false;
+    window.trialExpiresAt = 0;
+    window.hasClaimedFreeTrial = false;
     window.isUserVip = false;
     window.cloudPresets = {};
+    window.globalConfig = {
+      defaultTrialDays: 7,
+      footerText: '2026 MunMun Gacha | สร้างสรรค์และพัฒนาโดย KruKriangsak.'
+    };
 
-    // 8 กลุ่มสาระฯ (ปลดล็อกฟรีทุกหมวด + ตกแต่งเอกลักษณ์เฉพาะวิชาทั้งในโหลและรอบโหล)
-    const themes = [
-      {
-        id: 'general', name: 'ทั่วไป', badge: 'โหมดทั่วไป: พาสเทลคลาสสิก', icon: 'sparkles', watermark: 'dots',
-        ornaments: ['★', '♥', '✦', '♪'],
-        bg: '#fff5f8', border: '#ffb3d1', accent: '#ff7eb3', shadow: '#d94e86', text: '#ff5299'
-      },
-      {
-        id: 'thai', name: 'ภาษาไทย', badge: 'กลุ่มสาระฯ ภาษาไทย', icon: 'feather', watermark: 'thai',
-        ornaments: ['ก', 'ข', 'ค', 'ฮ'],
-        bg: '#fff9eb', border: '#f5d076', accent: '#e6a82e', shadow: '#b88014', text: '#c98a12'
-      },
-      {
-        id: 'math', name: 'คณิตศาสตร์', badge: 'กลุ่มสาระฯ คณิตศาสตร์', icon: 'compass', watermark: 'math',
-        ornaments: ['π', '∑', '√x', '△'],
-        bg: '#eef7ff', border: '#90caf9', accent: '#42a5f5', shadow: '#1e88e5', text: '#1976d2'
-      },
-      {
-        id: 'sci', name: 'วิทย์และเทคโนโลยี', badge: 'กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี', icon: 'atom', watermark: 'sci',
-        ornaments: ['</>', '⚛', '01', '⚡'],
-        bg: '#f3efff', border: '#b39ddb', accent: '#7e57c2', shadow: '#5e35b1', text: '#673ab7'
-      },
-      {
-        id: 'social', name: 'สังคมศึกษาฯ', badge: 'กลุ่มสาระฯ สังคมศึกษาฯ', icon: 'globe-2', watermark: 'social',
-        ornaments: ['N', 'S', 'E', 'W'],
-        bg: '#fff3e6', border: '#ffcc80', accent: '#ffa726', shadow: '#fb8c00', text: '#ef6c00'
-      },
-      {
-        id: 'pe', name: 'สุขศึกษาและพลศึกษา', badge: 'กลุ่มสาระฯ สุขศึกษาและพลศึกษา', icon: 'heart-pulse', watermark: 'pe',
-        ornaments: ['♥', '✚', '★', '⚡'],
-        bg: '#edfaf1', border: '#a5d6a7', accent: '#66bb6a', shadow: '#43a047', text: '#2e7d32'
-      },
-      {
-        id: 'art', name: 'ศิลปะ', badge: 'กลุ่มสาระฯ ศิลปะ', icon: 'palette', watermark: 'art',
-        ornaments: ['♫', '♩', '✎', '✿'],
-        bg: '#fff0f3', border: '#f48fb1', accent: '#ec407a', shadow: '#d81b60', text: '#c2185b'
-      },
-      {
-        id: 'career', name: 'การงานอาชีพ', badge: 'กลุ่มสาระฯ การงานอาชีพ', icon: 'briefcase', watermark: 'career',
-        ornaments: ['⚙', '✂', '✿', '★'],
-        bg: '#f5f2eb', border: '#bcaaa4', accent: '#8d6e63', shadow: '#6d4c41', text: '#5d4037'
-      },
-      {
-        id: 'lang', name: 'ภาษาต่างประเทศ', badge: 'กลุ่มสาระฯ ภาษาต่างประเทศ', icon: 'languages', watermark: 'lang',
-        ornaments: ['A', 'Z', 'あ', '文'],
-        bg: '#e8f8f5', border: '#80cbc4', accent: '#26a69a', shadow: '#00897b', text: '#00796b'
+    // โหลดการตั้งค่าระบบส่วนกลาง (ข้อความลิขสิทธิ์ & จำนวนวันทดลองใช้)
+    onSnapshot(doc(db, 'system', 'settings'), (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.defaultTrialDays !== undefined) window.globalConfig.defaultTrialDays = Number(d.defaultTrialDays);
+        if (d.footerText) window.globalConfig.footerText = d.footerText;
       }
+      document.getElementById('footerCopyrightText').innerText = window.globalConfig.footerText;
+      document.getElementById('welcomeTrialDaysText').innerText = window.globalConfig.defaultTrialDays;
+      document.getElementById('btnTrialDays').innerText = window.globalConfig.defaultTrialDays;
+      document.getElementById('settingDefaultTrialDays').value = window.globalConfig.defaultTrialDays;
+      document.getElementById('settingFooterText').value = window.globalConfig.footerText;
+    });
+
+    // 8 กลุ่มสาระฯ (ปลดล็อกฟรีทุกหมวด + ตกแต่งเอกลักษณ์เฉพาะวิชา)
+    const themes = [
+      { id: 'general', name: 'ทั่วไป', badge: 'โหมดทั่วไป: พาสเทลคลาสสิก', icon: 'sparkles', watermark: 'dots', ornaments: ['★', '♥', '✦', '♪'], bg: '#fff5f8', border: '#ffb3d1', accent: '#ff7eb3', shadow: '#d94e86', text: '#ff5299' },
+      { id: 'thai', name: 'ภาษาไทย', badge: 'กลุ่มสาระฯ ภาษาไทย', icon: 'feather', watermark: 'thai', ornaments: ['ก', 'ข', 'ค', 'ฮ'], bg: '#fff9eb', border: '#f5d076', accent: '#e6a82e', shadow: '#b88014', text: '#c98a12' },
+      { id: 'math', name: 'คณิตศาสตร์', badge: 'กลุ่มสาระฯ คณิตศาสตร์', icon: 'compass', watermark: 'math', ornaments: ['π', '∑', '√x', '△'], bg: '#eef7ff', border: '#90caf9', accent: '#42a5f5', shadow: '#1e88e5', text: '#1976d2' },
+      { id: 'sci', name: 'วิทย์และเทคโนโลยี', badge: 'กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี', icon: 'atom', watermark: 'sci', ornaments: ['</>', '⚛', '01', '⚡'], bg: '#f3efff', border: '#b39ddb', accent: '#7e57c2', shadow: '#5e35b1', text: '#673ab7' },
+      { id: 'social', name: 'สังคมศึกษาฯ', badge: 'กลุ่มสาระฯ สังคมศึกษาฯ', icon: 'globe-2', watermark: 'social', ornaments: ['N', 'S', 'E', 'W'], bg: '#fff3e6', border: '#ffcc80', accent: '#ffa726', shadow: '#fb8c00', text: '#ef6c00' },
+      { id: 'pe', name: 'สุขศึกษาและพลศึกษา', badge: 'กลุ่มสาระฯ สุขศึกษาและพลศึกษา', icon: 'heart-pulse', watermark: 'pe', ornaments: ['♥', '✚', '★', '⚡'], bg: '#edfaf1', border: '#a5d6a7', accent: '#66bb6a', shadow: '#43a047', text: '#2e7d32' },
+      { id: 'art', name: 'ศิลปะ', badge: 'กลุ่มสาระฯ ศิลปะ', icon: 'palette', watermark: 'art', ornaments: ['♫', '♩', '✎', '✿'], bg: '#fff0f3', border: '#f48fb1', accent: '#ec407a', shadow: '#d81b60', text: '#c2185b' },
+      { id: 'career', name: 'การงานอาชีพ', badge: 'กลุ่มสาระฯ การงานอาชีพ', icon: 'briefcase', watermark: 'career', ornaments: ['⚙', '✂', '✿', '★'], bg: '#f5f2eb', border: '#bcaaa4', accent: '#8d6e63', shadow: '#6d4c41', text: '#5d4037' },
+      { id: 'lang', name: 'ภาษาต่างประเทศ', badge: 'กลุ่มสาระฯ ภาษาต่างประเทศ', icon: 'languages', watermark: 'lang', ornaments: ['A', 'Z', 'あ', '文'], bg: '#e8f8f5', border: '#80cbc4', accent: '#26a69a', shadow: '#00897b', text: '#00796b' }
     ];
 
     const ballColors = ['#ff8fa3', '#ffb347', '#ffd166', '#6ede8a', '#4cc9f0', '#72efdd', '#b5179e', '#9d4edd'];
@@ -1058,12 +1233,13 @@
     let isPairMode = false;
     let spinHistory = [];
     let countdownInterval = null;
+    let heartbeatInterval = null;
 
     function refreshIcons() {
       if (window.lucide) window.lucide.createIcons();
     }
 
-    // ================= ระบบเสียงดนตรี BGM คลอหน้าเว็บ (Synthesizer วนลูปน่ารัก) =================
+    // ================= ระบบเสียงดนตรี BGM คลอหน้าเว็บ =================
     let bgmInterval = null;
     let isBgmPlaying = false;
     let bgmStep = 0;
@@ -1132,17 +1308,12 @@
       ctx.textBaseline = 'middle';
 
       if (currentWatermark === 'thai') {
-        // ลายเส้นบรรทัด 5 เส้น + ตัวอักษรไทยจางๆ ในโหล
         for (let y = 32; y < canvas.height; y += 28) {
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
         }
         ctx.font = 'bold 28px Mali, sans-serif';
-        ctx.fillText('ก', 85, 90);
-        ctx.fillText('ข', 225, 95);
-        ctx.fillText('ค', 95, 220);
-        ctx.fillText('ฮ', 220, 215);
+        ctx.fillText('ก', 85, 90); ctx.fillText('ข', 225, 95); ctx.fillText('ค', 95, 220); ctx.fillText('ฮ', 220, 215);
       } else if (currentWatermark === 'math') {
-        // กระดาษกราฟ + สัญลักษณ์คณิตศาสตร์
         for (let x = 22; x < canvas.width; x += 22) {
           ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
         }
@@ -1150,41 +1321,29 @@
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
         }
         ctx.font = 'bold 24px sans-serif';
-        ctx.fillText('π', 85, 85);
-        ctx.fillText('∑', 225, 90);
-        ctx.fillText('√x', 90, 225);
-        ctx.fillText('∞', 220, 220);
+        ctx.fillText('π', 85, 85); ctx.fillText('∑', 225, 90); ctx.fillText('√x', 90, 225); ctx.fillText('∞', 220, 220);
       } else if (currentWatermark === 'sci') {
-        // วงโคจรอะตอมและโค้ดไซเบอร์
         ctx.beginPath(); ctx.arc(center, center, 105, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(center, center, 115, 42, Math.PI / 4, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(center, center, 115, 42, -Math.PI / 4, 0, Math.PI * 2); ctx.stroke();
         ctx.font = 'bold 18px monospace';
-        ctx.fillText('</>', center, 52);
-        ctx.fillText('0101', center, 262);
+        ctx.fillText('</>', center, 52); ctx.fillText('0101', center, 262);
       } else if (currentWatermark === 'social') {
-        // เส้นรุ้งเส้นแวงลูกโลก
         ctx.beginPath(); ctx.arc(center, center, 112, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(center, center, 56, 112, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(center, center, 112, 48, 0, 0, Math.PI * 2); ctx.stroke();
       } else if (currentWatermark === 'pe') {
-        // คลื่นชีพจร
         ctx.beginPath();
-        ctx.moveTo(20, center); ctx.lineTo(95, center);
-        ctx.lineTo(118, center - 48); ctx.lineTo(145, center + 58);
+        ctx.moveTo(20, center); ctx.lineTo(95, center); ctx.lineTo(118, center - 48); ctx.lineTo(145, center + 58);
         ctx.lineTo(172, center - 35); ctx.lineTo(192, center); ctx.lineTo(294, center);
         ctx.lineWidth = 2.8; ctx.stroke();
       } else if (currentWatermark === 'art') {
-        // วงกลมสีซ้อนกัน
         for (let r = 35; r <= 140; r += 35) {
           ctx.beginPath(); ctx.arc(center, center, r, 0, Math.PI * 2); ctx.stroke();
         }
       } else if (currentWatermark === 'lang') {
         ctx.font = 'bold 20px Mali, sans-serif';
-        ctx.fillText('Hello', 85, 85);
-        ctx.fillText('Hola', 225, 95);
-        ctx.fillText('你好', 90, 220);
-        ctx.fillText('Bonjour', 215, 220);
+        ctx.fillText('Hello', 85, 85); ctx.fillText('Hola', 225, 95); ctx.fillText('你好', 90, 220); ctx.fillText('Bonjour', 215, 220);
       } else {
         for (let x = 30; x < canvas.width; x += 36) {
           for (let y = 30; y < canvas.height; y += 36) {
@@ -1226,11 +1385,8 @@
         ctx.fill();
 
         ctx.beginPath();
-        ctx.moveTo(-r, 0);
-        ctx.lineTo(r, 0);
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.15)';
-        ctx.stroke();
+        ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0, 0, 0, 0.15)'; ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -1329,7 +1485,7 @@
       });
     }
 
-    // ================= UI ธีม 8 กลุ่มสาระฯ (ปลดล็อกฟรีทุกหมวด) =================
+    // ================= UI ธีม 8 กลุ่มสาระฯ =================
     window.renderThemeButtons = function() {
       const themeBar = document.getElementById('themeBar');
       themeBar.innerHTML = '';
@@ -1358,7 +1514,6 @@
       document.documentElement.style.setProperty('--text-title', t.text);
       document.getElementById('themeBadge').innerHTML = `<i data-lucide="${t.icon}" class="icon-xs"></i> ${t.badge}`;
 
-      // อัปเดตของตกแต่ง 4 มุมรอบโหลแก้ว
       const orns = t.ornaments || ['★', '♥', '✦', '♪'];
       document.getElementById('ornTL').innerText = orns[0];
       document.getElementById('ornTR').innerText = orns[1];
@@ -1370,12 +1525,146 @@
       syncBalls();
     };
 
-    // ================= ฟังก์ชัน VIP =================
-    window.togglePresentMode = function() {
-      if (!window.isUserVip) {
-        openVipModal();
+    // ================= ฟังก์ชัน VIP & สิทธิ์ทดลองใช้ & แลกโค้ด =================
+    function evaluateVipStatus() {
+      const now = Date.now();
+      const hasValidTrial = window.trialExpiresAt && window.trialExpiresAt > now;
+      window.isUserVip = window.isPermanentVip || hasValidTrial;
+
+      const vipBtn = document.getElementById('vipBtn');
+      const stripePayBtn = document.getElementById('stripePayBtn');
+      const modalTrialBtn = document.getElementById('modalFreeTrialBtn');
+      const vipSubDesc = document.getElementById('vipModalSubDesc');
+      const vipNote = document.getElementById('vipModalNote');
+
+      if (window.isPermanentVip) {
+        vipBtn.innerHTML = `<i data-lucide="crown" class="icon-sm"></i> สมาชิก VIP ถาวร`;
+        vipBtn.className = 'pill-btn vip-active';
+
+        // ล็อกปุ่มชำระเงินหากเป็น VIP ถาวรแล้ว
+        stripePayBtn.disabled = true;
+        stripePayBtn.style.background = '#94a3b8';
+        stripePayBtn.style.boxShadow = 'none';
+        stripePayBtn.innerHTML = `<i data-lucide="check-circle-2" class="icon-md"></i> คุณเป็นสมาชิก VIP ถาวรแล้ว`;
+        modalTrialBtn.style.display = 'none';
+        vipSubDesc.innerText = 'บัญชีของคุณได้รับสิทธิ์ VIP ถาวรเรียบร้อยแล้ว';
+        vipNote.innerText = '*คุณปลดล็อกฟีเจอร์ทั้งหมดครบถ้วนแล้ว ไม่จำเป็นต้องชำระเงินซ้ำ';
+      } else if (hasValidTrial) {
+        const daysLeft = Math.ceil((window.trialExpiresAt - now) / (1000 * 60 * 60 * 24));
+        vipBtn.innerHTML = `<i data-lucide="clock" class="icon-sm"></i> ทดลอง VIP (${daysLeft} วัน)`;
+        vipBtn.className = 'pill-btn vip-trial';
+
+        stripePayBtn.disabled = false;
+        stripePayBtn.style.background = 'linear-gradient(45deg, #ffd700, #ffa500)';
+        stripePayBtn.style.boxShadow = '0 4px 0 #cc8400';
+        stripePayBtn.innerHTML = `<i data-lucide="credit-card" class="icon-md"></i> อัปเกรดเป็น VIP ถาวร (99 บาท)`;
+        modalTrialBtn.style.display = 'none';
+        vipSubDesc.innerText = `กำลังใช้งานสิทธิ์ทดลองฟรี (เหลือเวลาอีก ${daysLeft} วัน)`;
+        vipNote.innerText = '*อัปเกรดเป็น VIP ถาวรได้ทุกเมื่อเพื่อใช้งานตลอดชีพ';
+      } else {
+        vipBtn.innerHTML = `<i data-lucide="crown" class="icon-sm"></i> อัปเกรด VIP`;
+        vipBtn.className = 'pill-btn vip-badge';
+
+        stripePayBtn.disabled = false;
+        stripePayBtn.style.background = 'linear-gradient(45deg, #ffd700, #ffa500)';
+        stripePayBtn.style.boxShadow = '0 4px 0 #cc8400';
+        stripePayBtn.innerHTML = `<i data-lucide="credit-card" class="icon-md"></i> อัปเกรด VIP (99 บาท / ตลอดชีพ)`;
+        vipSubDesc.innerText = 'ปลดล็อกเครื่องมือช่วยสอนระดับมืออาชีพครบชุด';
+        vipNote.innerText = '*ชำระครั้งเดียว ปลดล็อกอัตโนมัติทันทีตลอดชีพ';
+
+        if (window.currentUser && !window.hasClaimedFreeTrial && window.globalConfig.defaultTrialDays > 0) {
+          modalTrialBtn.style.display = 'inline-flex';
+        } else {
+          modalTrialBtn.style.display = 'none';
+        }
+      }
+      refreshIcons();
+    }
+
+    window.claimFreeTrial = async function() {
+      if (!window.currentUser) {
+        alert('กรุณาเข้าสู่ระบบ Google ก่อนรับสิทธิ์ทดลองใช้ฟรีครับ');
+        closeModal('welcomeTrialModal');
+        closeModal('vipModal');
+        loginWithGoogle();
         return;
       }
+      if (window.hasClaimedFreeTrial || window.isPermanentVip) {
+        alert('บัญชีนี้เคยรับสิทธิ์ทดลองใช้ฟรีไปแล้วครับ');
+        closeModal('welcomeTrialModal');
+        return;
+      }
+      const days = window.globalConfig.defaultTrialDays || 7;
+      const expireTime = Date.now() + (days * 24 * 60 * 60 * 1000);
+      await setDoc(doc(db, 'users', window.currentUser.uid), {
+        trialExpiresAt: expireTime,
+        hasClaimedFreeTrial: true
+      }, { merge: true });
+
+      closeModal('welcomeTrialModal');
+      closeModal('vipModal');
+      alert(`ยินดีด้วย! คุณได้รับสิทธิ์ทดลองใช้ VIP ฟรี ${days} วันเรียบร้อยแล้วครับ`);
+    };
+
+    window.openRedeemModal = function() {
+      document.getElementById('redeemCodeInput').value = '';
+      document.getElementById('redeemModal').style.display = 'flex';
+    };
+
+    window.redeemUserCode = async function() {
+      if (!window.currentUser) {
+        alert('กรุณากดปุ่ม "เข้าสู่ระบบ Google" ก่อนกรอกโค้ดรับสิทธิ์ครับ');
+        closeModal('redeemModal');
+        loginWithGoogle();
+        return;
+      }
+      const codeStr = document.getElementById('redeemCodeInput').value.trim().toUpperCase();
+      if (!codeStr) {
+        alert('กรุณากรอกรหัสโค้ดครับ');
+        return;
+      }
+      try {
+        const codeRef = doc(db, 'promo_codes', codeStr);
+        const codeSnap = await getDoc(codeRef);
+        if (!codeSnap.exists()) {
+          alert('ไม่พบโค้ดนี้ในระบบ หรือโค้ดหมดอายุแล้วครับ');
+          return;
+        }
+        const cData = codeSnap.data();
+        const usedBy = cData.usedBy || [];
+        if (usedBy.includes(window.currentUser.uid)) {
+          alert('บัญชีของคุณเคยใช้โค้ดนี้ไปแล้วครับ');
+          return;
+        }
+        if ((cData.usedCount || 0) >= (cData.maxUses || 1)) {
+          alert('โค้ดนี้ถูกใช้งานครบตามจำนวนสิทธิ์ที่กำหนดแล้วครับ');
+          return;
+        }
+
+        const userRef = doc(db, 'users', window.currentUser.uid);
+        if (cData.type === 'permanent') {
+          await setDoc(userRef, { isVip: true }, { merge: true });
+          alert('สำเร็จ! โค้ดนี้ปลดล็อกสิทธิ์ VIP ถาวรให้บัญชีของคุณเรียบร้อยแล้วครับ');
+        } else {
+          const days = Number(cData.days || 7);
+          const baseTime = Math.max(Date.now(), window.trialExpiresAt || 0);
+          const newExpire = baseTime + (days * 24 * 60 * 60 * 1000);
+          await setDoc(userRef, { trialExpiresAt: newExpire }, { merge: true });
+          alert(`สำเร็จ! คุณได้รับสิทธิ์ VIP เพิ่มอีก ${days} วันเรียบร้อยแล้วครับ`);
+        }
+
+        await updateDoc(codeRef, {
+          usedCount: increment(1),
+          usedBy: arrayUnion(window.currentUser.uid)
+        });
+        closeModal('redeemModal');
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการใช้โค้ด: ' + err.message);
+      }
+    };
+
+    window.togglePresentMode = function() {
+      if (!window.isUserVip) { openVipModal(); return; }
       document.body.classList.toggle('present-mode');
       const isPresent = document.body.classList.contains('present-mode');
       const btn = document.getElementById('presentBtn');
@@ -1390,10 +1679,7 @@
     };
 
     window.togglePairMode = function() {
-      if (!window.isUserVip) {
-        openVipModal();
-        return;
-      }
+      if (!window.isUserVip) { openVipModal(); return; }
       isPairMode = !isPairMode;
       const btn = document.getElementById('pairModeBtn');
       btn.classList.toggle('active', isPairMode);
@@ -1404,20 +1690,14 @@
     };
 
     window.openImageModal = function() {
-      if (!window.isUserVip) {
-        openVipModal();
-        return;
-      }
+      if (!window.isUserVip) { openVipModal(); return; }
       document.getElementById('imageModal').style.display = 'flex';
     };
 
     window.addImageBall = function() {
       const title = document.getElementById('imgBallTitle').value.trim();
       const url = document.getElementById('imgBallUrl').value.trim();
-      if (!title || !url) {
-        alert('กรุณากรอกทั้งชื่อรายการและลิงก์รูปภาพครับ');
-        return;
-      }
+      if (!title || !url) { alert('กรุณากรอกทั้งชื่อรายการและลิงก์รูปภาพครับ'); return; }
       const textarea = document.getElementById('itemInput');
       const currentText = textarea.value.trim();
       textarea.value = (currentText ? currentText + '\n' : '') + `${title} | ${url}`;
@@ -1428,10 +1708,7 @@
     };
 
     window.triggerCsvUpload = function() {
-      if (!window.isUserVip) {
-        openVipModal();
-        return;
-      }
+      if (!window.isUserVip) { openVipModal(); return; }
       document.getElementById('csvFileInput').click();
     };
 
@@ -1440,10 +1717,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
-        const lines = e.target.result
-          .split(/\r?\n/)
-          .map(line => line.split(',')[0].trim())
-          .filter(line => line !== '');
+        const lines = e.target.result.split(/\r?\n/).map(line => line.split(',')[0].trim()).filter(line => line !== '');
         if (lines.length > 0) {
           document.getElementById('itemInput').value = lines.join('\n');
           backupItems = lines.join('\n');
@@ -1455,7 +1729,7 @@
       event.target.value = '';
     };
 
-    // ================= ตัวจับเวลาตอบคำถามในหน้าต่างเฉลย =================
+    // ================= ตัวจับเวลาตอบคำถาม =================
     window.startCountdown = function(seconds) {
       clearInterval(countdownInterval);
       let remaining = seconds;
@@ -1471,18 +1745,13 @@
 
       countdownInterval = setInterval(() => {
         remaining--;
-        if (remaining <= 5 && remaining > 0) {
-          display.classList.add('urgent');
-          playSound('crank');
-        }
+        if (remaining <= 5 && remaining > 0) { display.classList.add('urgent'); playSound('crank'); }
         if (remaining <= 0) {
           clearInterval(countdownInterval);
           display.innerText = 'หมดเวลา!';
           display.classList.add('urgent');
           playSound('win');
-        } else {
-          updateText();
-        }
+        } else { updateText(); }
       }, 1000);
     };
 
@@ -1519,33 +1788,159 @@
     function showAdminControls() {
       document.getElementById('adminLoginBox').style.display = 'none';
       document.getElementById('adminControlBox').style.display = 'block';
-      document.getElementById('adminCurrentEmail').innerText = window.currentUser ? `${window.currentUser.email} (UID: ${window.currentUser.uid})` : 'โหมดผู้เยี่ยมชม (ไม่ได้ล็อกอิน Google)';
-      document.getElementById('adminCurrentVipStatus').innerText = window.isUserVip ? 'สมาชิก VIP' : 'ผู้ใช้ทั่วไป';
+      loadAllUsersForAdmin();
+      loadPromoCodesForAdmin();
     }
 
-    window.adminSetSelfVip = async function(status) {
-      window.isUserVip = status;
-      updateVipUI();
-      if (window.currentUser) {
-        await setDoc(doc(db, 'users', window.currentUser.uid), { isVip: status }, { merge: true });
-      }
-      showAdminControls();
-      alert(status ? 'เปิดสิทธิ์ VIP เรียบร้อยแล้ว!' : 'ปิดสิทธิ์ VIP เรียบร้อยแล้ว!');
+    window.switchAdminTab = function(tabName, btnEl) {
+      document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('adminTab-users').style.display = tabName === 'users' ? 'block' : 'none';
+      document.getElementById('adminTab-codes').style.display = tabName === 'codes' ? 'block' : 'none';
+      document.getElementById('adminTab-settings').style.display = tabName === 'settings' ? 'block' : 'none';
     };
 
-    window.adminGrantVipByUid = async function() {
-      const targetUid = document.getElementById('targetUidInput').value.trim();
-      if (!targetUid) {
-        alert('กรุณาวาง UID ของลูกค้าก่อนครับ');
+    function formatThaiDate(ts) {
+      if (!ts) return 'ไม่ระบุ';
+      const d = new Date(ts);
+      return d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: '2-digit' });
+    }
+
+    function formatDaysAgo(ts) {
+      if (!ts) return 'ไม่ทราบ';
+      const diffMs = Date.now() - ts;
+      const diffMins = Math.floor(diffMs / 60000);
+      if (diffMins < 5) return '<span class="status-dot dot-online"></span>ออนไลน์อยู่';
+      const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+      if (diffHours < 24) return `<span class="status-dot dot-offline"></span>ออฟไลน์ ${diffHours} ชม.`;
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      return `<span class="status-dot dot-offline"></span>ออฟไลน์ ${diffDays} วัน`;
+    }
+
+    window.loadAllUsersForAdmin = async function() {
+      const tbody = document.getElementById('adminUsersTableBody');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">กำลังโหลดรายชื่อสมาชิก...</td></tr>';
+      try {
+        const snap = await getDocs(collection(db, 'users'));
+        document.getElementById('totalUsersCount').innerText = snap.size;
+        if (snap.empty) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">ยังไม่มีผู้ใช้งานในระบบ</td></tr>';
+          return;
+        }
+        tbody.innerHTML = '';
+        snap.forEach((docSnap) => {
+          const u = docSnap.data();
+          const uid = docSnap.id;
+          const created = u.createdAt || Date.now();
+          const ageDays = Math.max(1, Math.floor((Date.now() - created) / (1000 * 60 * 60 * 24)));
+
+          let statusHtml = '<span style="color:#64748b;">ผู้ใช้ทั่วไป</span>';
+          if (u.isVip) {
+            statusHtml = '<span style="color:#16a34a; font-weight:bold;">VIP ถาวร</span>';
+          } else if (u.trialExpiresAt && u.trialExpiresAt > Date.now()) {
+            const left = Math.ceil((u.trialExpiresAt - Date.now()) / (1000 * 60 * 60 * 24));
+            statusHtml = `<span style="color:#4f46e5; font-weight:bold;">ทดลอง (${left} วัน)</span>`;
+          }
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <b>${u.displayName || 'ผู้ใช้งาน'}</b><br>
+              <span style="font-size:11px; color:#64748b;">${u.email || uid}</span>
+            </td>
+            <td>${formatDaysAgo(u.lastActive)}</td>
+            <td>${formatThaiDate(created)}<br><span style="font-size:11px; color:#64748b;">(ใช้มา ${ageDays} วัน)</span></td>
+            <td>${statusHtml}</td>
+            <td>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button class="small-btn" style="background:#16a34a; color:white; padding:4px 8px;" onclick="adminUpdateUser('${uid}', 'vip')">ให้ VIP</button>
+                <button class="small-btn" style="background:#4f46e5; color:white; padding:4px 8px;" onclick="adminUpdateUser('${uid}', 'trial7')">+7 วัน</button>
+                <button class="small-btn" style="background:#ef4444; color:white; padding:4px 8px;" onclick="adminUpdateUser('${uid}', 'revoke')">ถอดสิทธิ์</button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:red;">โหลดข้อมูลไม่สำเร็จ: ${err.message}</td></tr>`;
+      }
+    };
+
+    window.adminUpdateUser = async function(uid, action) {
+      const userRef = doc(db, 'users', uid);
+      if (action === 'vip') {
+        await setDoc(userRef, { isVip: true }, { merge: true });
+      } else if (action === 'trial7') {
+        const next7 = Date.now() + (7 * 24 * 60 * 60 * 1000);
+        await setDoc(userRef, { trialExpiresAt: next7 }, { merge: true });
+      } else if (action === 'revoke') {
+        await setDoc(userRef, { isVip: false, trialExpiresAt: 0 }, { merge: true });
+      }
+      loadAllUsersForAdmin();
+    };
+
+    window.toggleCodeDaysInput = function() {
+      const type = document.getElementById('newCodeType').value;
+      document.getElementById('newCodeDays').style.display = type === 'trial' ? 'inline-block' : 'none';
+    };
+
+    window.createPromoCode = async function() {
+      const code = document.getElementById('newCodeName').value.trim().toUpperCase();
+      const type = document.getElementById('newCodeType').value;
+      const days = Number(document.getElementById('newCodeDays').value || 7);
+      const maxUses = Number(document.getElementById('newCodeMaxUses').value || 1);
+
+      if (!code) { alert('กรุณาตั้งชื่อโค้ดครับ'); return; }
+      await setDoc(doc(db, 'promo_codes', code), {
+        type,
+        days: type === 'trial' ? days : 0,
+        maxUses,
+        usedCount: 0,
+        usedBy: [],
+        createdAt: Date.now()
+      });
+      document.getElementById('newCodeName').value = '';
+      loadPromoCodesForAdmin();
+      alert(`สร้างโค้ด "${code}" เรียบร้อยแล้ว!`);
+    };
+
+    window.loadPromoCodesForAdmin = async function() {
+      const tbody = document.getElementById('adminCodesTableBody');
+      const snap = await getDocs(collection(db, 'promo_codes'));
+      if (snap.empty) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">ยังไม่มีโค้ดในระบบ</td></tr>';
         return;
       }
-      try {
-        await setDoc(doc(db, 'users', targetUid), { isVip: true }, { merge: true });
-        alert(`ปลดล็อก VIP ให้รหัสลูกค้า ${targetUid} เรียบร้อยแล้ว!`);
-        document.getElementById('targetUidInput').value = '';
-      } catch (err) {
-        alert('เกิดข้อผิดพลาด: ' + err.message);
-      }
+      tbody.innerHTML = '';
+      snap.forEach((docSnap) => {
+        const c = docSnap.data();
+        const codeId = docSnap.id;
+        const typeLabel = c.type === 'permanent' ? 'VIP ถาวร' : `ทดลองใช้ ${c.days} วัน`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><b>${codeId}</b></td>
+          <td>${typeLabel}</td>
+          <td>ใช้แล้ว ${c.usedCount || 0} / ${c.maxUses} ครั้ง</td>
+          <td><button class="small-btn" style="background:#ef4444; color:white; padding:4px 8px;" onclick="deletePromoCode('${codeId}')">ลบโค้ด</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    };
+
+    window.deletePromoCode = async function(codeId) {
+      if (!confirm(`ต้องการลบโค้ด "${codeId}" ใช่ไหมครับ?`)) return;
+      await deleteDoc(doc(db, 'promo_codes', codeId));
+      loadPromoCodesForAdmin();
+    };
+
+    window.saveGlobalSettings = async function() {
+      const defaultTrialDays = Number(document.getElementById('settingDefaultTrialDays').value || 0);
+      const footerText = document.getElementById('settingFooterText').value.trim();
+      await setDoc(doc(db, 'system', 'settings'), {
+        defaultTrialDays,
+        footerText
+      }, { merge: true });
+      alert('บันทึกการตั้งค่าระบบและข้อความลิขสิทธิ์เรียบร้อยแล้ว!');
     };
 
     window.adminLogout = function() {
@@ -1576,10 +1971,15 @@
       catch (error) { alert('ไม่สามารถเข้าสู่ระบบได้: ' + error.message); }
     };
 
-    window.logoutUser = async function() { await signOut(auth); };
+    window.logoutUser = async function() {
+      clearInterval(heartbeatInterval);
+      await signOut(auth);
+    };
 
     onAuthStateChanged(auth, async (user) => {
       window.currentUser = user;
+      clearInterval(heartbeatInterval);
+
       if (user) {
         document.getElementById('loginBtn').style.display = 'none';
         document.getElementById('userChip').style.display = 'flex';
@@ -1588,41 +1988,58 @@
         document.getElementById('syncStatus').innerHTML = `<i data-lucide="cloud-check" class="icon-xs" style="color:#16a34a;"></i> ซิงก์ข้อมูลบนคลาวด์แล้ว (${user.email})`;
 
         const userRef = doc(db, 'users', user.uid);
+        // อัปเดตสถานะออนไลน์ทุก 2 นาที
+        const updatePresence = () => setDoc(userRef, {
+          email: user.email,
+          displayName: user.displayName || 'ผู้ใช้งาน',
+          lastActive: Date.now()
+        }, { merge: true });
+        updatePresence();
+        heartbeatInterval = setInterval(updatePresence, 120000);
+
         onSnapshot(userRef, async (docSnap) => {
           if (docSnap.exists()) {
             const data = docSnap.data();
-            window.isUserVip = data.isVip === true;
+            if (!data.createdAt) {
+              await setDoc(userRef, { createdAt: Date.now() }, { merge: true });
+            }
+            window.isPermanentVip = data.isVip === true;
+            window.trialExpiresAt = Number(data.trialExpiresAt || 0);
+            window.hasClaimedFreeTrial = data.hasClaimedFreeTrial === true;
             window.cloudPresets = data.presets || {};
+            evaluateVipStatus();
+            refreshPresetDropdown();
+
+            // แสดงป๊อปอัปต้อนรับบัญชีใหม่ให้รับสิทธิ์ทดลองฟรี (ถ้ายังไม่เคยรับและยังไม่เป็น VIP)
+            if (!window.isPermanentVip && !window.hasClaimedFreeTrial && window.globalConfig.defaultTrialDays > 0 && !sessionStorage.getItem('welcomed_' + user.uid)) {
+              sessionStorage.setItem('welcomed_' + user.uid, 'true');
+              document.getElementById('welcomeTrialModal').style.display = 'flex';
+            }
           } else {
-            await setDoc(userRef, { email: user.email, isVip: false, presets: {} });
-            window.isUserVip = false;
-            window.cloudPresets = {};
+            await setDoc(userRef, {
+              email: user.email,
+              displayName: user.displayName || 'ผู้ใช้งาน',
+              createdAt: Date.now(),
+              lastActive: Date.now(),
+              isVip: false,
+              trialExpiresAt: 0,
+              hasClaimedFreeTrial: false,
+              presets: {}
+            });
           }
-          updateVipUI();
-          refreshPresetDropdown();
         });
       } else {
         document.getElementById('loginBtn').style.display = 'inline-flex';
         document.getElementById('userChip').style.display = 'none';
         document.getElementById('syncStatus').innerHTML = `<i data-lucide="hard-drive" class="icon-xs"></i> โหมดผู้เยี่ยมชม (บันทึกในเครื่องนี้)`;
-        window.isUserVip = false;
-        updateVipUI();
+        window.isPermanentVip = false;
+        window.trialExpiresAt = 0;
+        window.hasClaimedFreeTrial = false;
+        evaluateVipStatus();
         refreshPresetDropdown();
       }
       refreshIcons();
     });
-
-    function updateVipUI() {
-      const vipBtn = document.getElementById('vipBtn');
-      if (window.isUserVip) {
-        vipBtn.innerHTML = `<i data-lucide="crown" class="icon-sm"></i> สมาชิก VIP`;
-        vipBtn.classList.add('vip-active');
-      } else {
-        vipBtn.innerHTML = `<i data-lucide="crown" class="icon-sm"></i> อัปเกรด VIP`;
-        vipBtn.classList.remove('vip-active');
-      }
-      refreshIcons();
-    }
 
     window.refreshPresetDropdown = function() {
       const presets = window.currentUser ? window.cloudPresets : JSON.parse(localStorage.getItem('munmun_presets') || '{}');
@@ -1840,9 +2257,16 @@
       if (id === 'resultModal') stopCountdown();
       document.getElementById(id).style.display = 'none';
     };
-    window.openVipModal = function() { document.getElementById('vipModal').style.display = 'flex'; };
+    window.openVipModal = function() {
+      evaluateVipStatus();
+      document.getElementById('vipModal').style.display = 'flex';
+    };
 
     window.handlePaymentClick = function() {
+      if (window.isPermanentVip) {
+        alert('บัญชีของคุณเป็นสมาชิก VIP ถาวรแล้ว ไม่จำเป็นต้องชำระเงินซ้ำครับ');
+        return;
+      }
       if (!window.currentUser) {
         alert('กรุณากดปุ่ม "เข้าสู่ระบบ Google" มุมขวาบนก่อนชำระเงิน เพื่อให้ระบบผูกสิทธิ์ VIP เข้ากับบัญชีของคุณอัตโนมัติครับ');
         closeModal('vipModal');
