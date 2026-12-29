@@ -557,6 +557,37 @@
       gap: 6px;
     }
 
+    /* กล่องอัปโหลดรูปภาพจากเครื่อง */
+    .upload-dropzone {
+      border: 2px dashed var(--border-color);
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-title);
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .upload-dropzone:hover {
+      border-color: var(--accent-color);
+      transform: translateY(-1px);
+    }
+    .upload-preview {
+      max-width: 100%;
+      max-height: 140px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      margin: 8px auto;
+      display: none;
+      object-fit: contain;
+    }
+
     /* ตัวจับเวลาในหน้าต่างแสดงผล */
     .timer-box {
       display: flex;
@@ -639,7 +670,6 @@
       max-height: 90vh;
       overflow-y: auto;
     }
-    /* หน้าต่างแอดมินขนาดใหญ่ */
     .admin-modal-card {
       width: 820px;
       border-color: #2563eb;
@@ -809,11 +839,11 @@
     </div>
   </div>
 
-  <!-- ปุ่มเลือกธีม 8 กลุ่มสาระฯ (ปลดล็อกฟรีทุกหมวด) -->
+  <!-- ปุ่มเลือกธีม 8 กลุ่มสาระฯ -->
   <div class="theme-bar" id="themeBar"></div>
 
   <div class="main-container">
-    <!-- ตู้กาชาปอง 3D สมจริง พร้อมของตกแต่งประจำกลุ่มสาระฯ -->
+    <!-- ตู้กาชาปอง 3D สมจริง -->
     <div class="gacha-machine-3d">
       <div class="subject-ornament orn-tl" id="ornTL"></div>
       <div class="subject-ornament orn-tr" id="ornTR"></div>
@@ -884,7 +914,7 @@
 
       <div class="section-label">
         <span class="label-left"><i data-lucide="list-plus" class="icon-sm"></i> รายการในลูกบอล (บรรทัดละ 1 ลูก):</span>
-        <span style="font-size:11px; color:#888; font-weight:normal;">ใส่รูปภาพได้: ข้อความ | ลิงก์รูป</span>
+        <span style="font-size:11px; color:#888; font-weight:normal;">รองรับข้อความและรูปภาพ</span>
       </div>
       <textarea id="itemInput" oninput="syncBalls()">ตัวแทนกลุ่มที่ 1
 ตัวแทนกลุ่มที่ 2
@@ -926,7 +956,7 @@
     </div>
   </div>
 
-  <!-- แถบเครื่องหมายลิขสิทธิ์ด้านล่าง (แอดมินแก้ไขได้) -->
+  <!-- แถบเครื่องหมายลิขสิทธิ์ด้านล่าง -->
   <footer class="site-footer" id="siteFooter">
     <i data-lucide="copyright" class="icon-xs"></i>
     <span id="footerCopyrightText">2026 MunMun Gacha | สร้างสรรค์และพัฒนาโดย KruKriangsak.</span>
@@ -991,13 +1021,25 @@
     </div>
   </div>
 
-  <!-- หน้าต่างเพิ่มลูกบอลรูปภาพ (VIP) -->
+  <!-- หน้าต่างเพิ่มลูกบอลรูปภาพ (อัปโหลดจากเครื่อง + วางลิงก์ URL) -->
   <div class="modal-overlay" id="imageModal" onclick="closeModal('imageModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3 class="modal-title"><i data-lucide="image-plus" class="icon-md"></i> เพิ่มลูกบอลการ์ดรูปภาพ</h3>
-      <p style="font-size: 13px; color: #666; margin-top: 4px;">ใส่ชื่อรายการและลิงก์รูปภาพ เพื่อแสดงภาพประกอบขนาดใหญ่เมื่อเปิดแคปซูล</p>
+      <p style="font-size: 13px; color: #666; margin-top: 4px;">เลือกรูปภาพจากเครื่องของคุณหรือวางลิงก์รูปภาพ เพื่อแสดงเมื่อเปิดแคปซูล</p>
+
       <input type="text" id="imgBallTitle" placeholder="ชื่อรายการ (เช่น การ์ดโจทย์ข้อที่ 1)" style="width: 100%; margin: 10px 0 8px;">
-      <input type="text" id="imgBallUrl" placeholder="วางลิงก์รูปภาพ https://...jpg/png" style="width: 100%; margin-bottom: 14px;">
+
+      <!-- ปุ่มอัปโหลดรูปภาพจากเครื่อง -->
+      <div class="upload-dropzone" onclick="document.getElementById('localImageInput').click()">
+        <i data-lucide="upload-cloud" class="icon-md"></i>
+        <span id="uploadLabelText">คลิกเพื่อเลือกรูปภาพจากเครื่อง (JPG, PNG, WEBP)</span>
+      </div>
+      <input type="file" id="localImageInput" accept="image/*" style="display:none;" onchange="handleLocalImageSelect(event)">
+      <img id="localImagePreview" class="upload-preview" src="" alt="ตัวอย่างรูปภาพ">
+
+      <div style="font-size:11px; color:#999; margin: 6px 0;">— หรือวางลิงก์รูปภาพจากอินเทอร์เน็ต —</div>
+      <input type="text" id="imgBallUrl" placeholder="วางลิงก์รูปภาพ https://...jpg/png" style="width: 100%; margin-bottom: 14px;" oninput="clearLocalImageSelection()">
+
       <button class="spin-btn" style="padding: 10px; font-size: 16px;" onclick="addImageBall()">
         <i data-lucide="plus-circle" class="icon-sm"></i> ใส่ลงในตู้กาชาปอง
       </button>
@@ -1017,7 +1059,7 @@
     </div>
   </div>
 
-  <!-- หน้าต่างอัปเกรด VIP & สนับสนุน (ป้องกันการซื้อซ้ำเมื่อเป็น VIP ถาวรแล้ว) -->
+  <!-- หน้าต่างอัปเกรด VIP & สนับสนุน -->
   <div class="modal-overlay" id="vipModal" onclick="closeModal('vipModal')">
     <div class="modal-card" style="border-color: #ffa500;" onclick="event.stopPropagation()">
       <div style="color: #f59e0b; margin-bottom: 4px;">
@@ -1032,7 +1074,7 @@
         </div>
         <div class="perk-item">
           <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
-          <span><b>สุ่มจับคู่ 1–2 คน & ลูกบอลรูปภาพ:</b> ออกลูกบอลทีละ 2 ใบพร้อมกัน และโชว์การ์ดรูปภาพเมื่อเปิดแคปซูล</span>
+          <span><b>สุ่มจับคู่ 1–2 คน & ลูกบอลรูปภาพ:</b> ออกลูกบอลทีละ 2 ใบพร้อมกัน และอัปโหลดรูปภาพจากเครื่องใส่แคปซูล</span>
         </div>
         <div class="perk-item">
           <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
@@ -1040,12 +1082,10 @@
         </div>
       </div>
 
-      <!-- ปุ่มรับสิทธิ์ทดลองใช้ฟรี (แสดงเฉพาะคนที่ไม่เคยรับสิทธิ์และยังไม่เป็น VIP ถาวร) -->
       <button id="modalFreeTrialBtn" class="spin-btn" style="display:none; background: linear-gradient(135deg, #6366f1, #4f46e5); box-shadow: 0 4px 0 #3730a3; font-size: 15px; padding: 11px; margin-bottom: 10px;" onclick="claimFreeTrial()">
         <i data-lucide="gift" class="icon-md"></i> ทดลองใช้ VIP ฟรี (<span id="btnTrialDays">7</span> วัน)
       </button>
 
-      <!-- ปุ่มชำระเงิน (จะถูกล็อกหากเป็น VIP ถาวรแล้ว) -->
       <button id="stripePayBtn" class="spin-btn" style="background: linear-gradient(45deg, #ffd700, #ffa500); box-shadow: 0 4px 0 #cc8400; font-size: 16px; padding: 12px;" onclick="handlePaymentClick()">
         <i data-lucide="credit-card" class="icon-md"></i> อัปเกรด VIP (99 บาท / ตลอดชีพ)
       </button>
@@ -1063,7 +1103,6 @@
         <button class="small-btn" onclick="closeModal('adminModal')">ปิดหน้าต่าง</button>
       </div>
 
-      <!-- ฟอร์มล็อกอินแอดมิน -->
       <div id="adminLoginBox" style="max-width:360px; margin:20px auto; text-align:center;">
         <p style="font-size: 13px; color: #666;">กรุณาเข้าสู่ระบบผู้ดูแลเว็บไซต์</p>
         <input type="text" id="adminUser" placeholder="ชื่อผู้ใช้ (Username)" style="width: 100%; margin-bottom: 8px;">
@@ -1073,7 +1112,6 @@
         </button>
       </div>
 
-      <!-- แผงควบคุมหลังล็อกอินแอดมินสำเร็จ -->
       <div id="adminControlBox" style="display:none; font-size:13px;">
         <div class="admin-tabs">
           <button class="admin-tab-btn active" onclick="switchAdminTab('users', this)">รายชื่อผู้ใช้งานในระบบ</button>
@@ -1081,7 +1119,6 @@
           <button class="admin-tab-btn" onclick="switchAdminTab('settings', this)">ตั้งค่าทดลองใช้ & ลิขสิทธิ์</button>
         </div>
 
-        <!-- แท็บ 1: รายชื่อผู้ใช้งานทั้งหมด -->
         <div id="adminTab-users">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <span><b>จำนวนสมาชิกทั้งหมด:</b> <span id="totalUsersCount">0</span> คน</span>
@@ -1105,7 +1142,6 @@
           </div>
         </div>
 
-        <!-- แท็บ 2: สร้างโค้ดแจกสิทธิ์ -->
         <div id="adminTab-codes" style="display:none;">
           <div style="background:#f8fafc; padding:14px; border-radius:16px; border:1px solid #e2e8f0; margin-bottom:12px;">
             <div style="font-weight:bold; margin-bottom:8px; color:#1e293b;">สร้างโค้ดโปรโมชัน / แจกสิทธิ์ใหม่</div>
@@ -1138,7 +1174,6 @@
           </div>
         </div>
 
-        <!-- แท็บ 3: ตั้งค่าระบบทดลองใช้ & แก้ไขลิขสิทธิ์ด้านล่าง -->
         <div id="adminTab-settings" style="display:none;">
           <div style="background:#f8fafc; padding:14px; border-radius:16px; border:1px solid #e2e8f0; margin-bottom:12px;">
             <label style="font-weight:bold; display:block; margin-bottom:6px;">จำนวนวันทดลองใช้ฟรีสำหรับบัญชีใหม่ (วัน):</label>
@@ -1191,12 +1226,15 @@
     window.hasClaimedFreeTrial = false;
     window.isUserVip = false;
     window.cloudPresets = {};
+    window.localImageStore = {}; // เก็บรูปภาพที่อัปโหลดจากเครื่องคู่กับรหัส [IMG:x]
+    window.imageCounter = 1;
+    let pendingCompressedBase64 = '';
+
     window.globalConfig = {
       defaultTrialDays: 7,
       footerText: '2026 MunMun Gacha | สร้างสรรค์และพัฒนาโดย KruKriangsak.'
     };
 
-    // โหลดการตั้งค่าระบบส่วนกลาง (ข้อความลิขสิทธิ์ & จำนวนวันทดลองใช้)
     onSnapshot(doc(db, 'system', 'settings'), (snap) => {
       if (snap.exists()) {
         const d = snap.data();
@@ -1210,7 +1248,6 @@
       document.getElementById('settingFooterText').value = window.globalConfig.footerText;
     });
 
-    // 8 กลุ่มสาระฯ (ปลดล็อกฟรีทุกหมวด + ตกแต่งเอกลักษณ์เฉพาะวิชา)
     const themes = [
       { id: 'general', name: 'ทั่วไป', badge: 'โหมดทั่วไป: พาสเทลคลาสสิก', icon: 'sparkles', watermark: 'dots', ornaments: ['★', '♥', '✦', '♪'], bg: '#fff5f8', border: '#ffb3d1', accent: '#ff7eb3', shadow: '#d94e86', text: '#ff5299' },
       { id: 'thai', name: 'ภาษาไทย', badge: 'กลุ่มสาระฯ ภาษาไทย', icon: 'feather', watermark: 'thai', ornaments: ['ก', 'ข', 'ค', 'ฮ'], bg: '#fff9eb', border: '#f5d076', accent: '#e6a82e', shadow: '#b88014', text: '#c98a12' },
@@ -1238,6 +1275,87 @@
     function refreshIcons() {
       if (window.lucide) window.lucide.createIcons();
     }
+
+    // ================= ระบบอัปโหลดและบีบอัดรูปภาพจากเครื่อง =================
+    window.handleLocalImageSelect = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // ย่อขนาดภาพให้กว้างไม่เกิน 480px เพื่อประหยัดพื้นที่และบันทึกขึ้น Cloud ได้ไว
+          const maxW = 480;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = w;
+          tempCanvas.height = h;
+          const tCtx = tempCanvas.getContext('2d');
+          tCtx.drawImage(img, 0, 0, w, h);
+
+          pendingCompressedBase64 = tempCanvas.toDataURL('image/jpeg', 0.78);
+          const previewEl = document.getElementById('localImagePreview');
+          previewEl.src = pendingCompressedBase64;
+          previewEl.style.display = 'block';
+          document.getElementById('uploadLabelText').innerText = `เลือกไฟล์แล้ว: ${file.name}`;
+          document.getElementById('imgBallUrl').value = '';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearLocalImageSelection = function() {
+      pendingCompressedBase64 = '';
+      document.getElementById('localImagePreview').style.display = 'none';
+      document.getElementById('uploadLabelText').innerText = 'คลิกเพื่อเลือกรูปภาพจากเครื่อง (JPG, PNG, WEBP)';
+      document.getElementById('localImageInput').value = '';
+    };
+
+    window.openImageModal = function() {
+      if (!window.isUserVip) { openVipModal(); return; }
+      clearLocalImageSelection();
+      document.getElementById('imgBallTitle').value = '';
+      document.getElementById('imgBallUrl').value = '';
+      document.getElementById('imageModal').style.display = 'flex';
+    };
+
+    window.addImageBall = function() {
+      const title = document.getElementById('imgBallTitle').value.trim();
+      const url = document.getElementById('imgBallUrl').value.trim();
+
+      if (!title) {
+        alert('กรุณากรอกชื่อรายการก่อนครับ');
+        return;
+      }
+      if (!pendingCompressedBase64 && !url) {
+        alert('กรุณาเลือกรูปภาพจากเครื่อง หรือวางลิงก์รูปภาพอย่างใดอย่างหนึ่งครับ');
+        return;
+      }
+
+      const textarea = document.getElementById('itemInput');
+      const currentText = textarea.value.trim();
+
+      if (pendingCompressedBase64) {
+        const imgId = 'IMG' + (window.imageCounter++);
+        window.localImageStore[imgId] = pendingCompressedBase64;
+        textarea.value = (currentText ? currentText + '\n' : '') + `${title} [${imgId}]`;
+      } else {
+        textarea.value = (currentText ? currentText + '\n' : '') + `${title} | ${url}`;
+      }
+
+      clearLocalImageSelection();
+      document.getElementById('imgBallTitle').value = '';
+      document.getElementById('imgBallUrl').value = '';
+      closeModal('imageModal');
+      syncBalls();
+    };
 
     // ================= ระบบเสียงดนตรี BGM คลอหน้าเว็บ =================
     let bgmInterval = null;
@@ -1433,6 +1551,18 @@
     renderPhysicsLoop();
 
     function parseLineItem(rawLine) {
+      // ตรวจสอบรูปแบบอัปโหลดจากเครื่อง: ชื่อรายการ [IMG1]
+      const localMatch = rawLine.match(/^(.*?)\s*\[(IMG\d+)\]$/);
+      if (localMatch) {
+        const cleanTitle = localMatch[1].trim();
+        const imgKey = localMatch[2];
+        return {
+          raw: rawLine,
+          text: cleanTitle,
+          imageUrl: window.localImageStore[imgKey] || ''
+        };
+      }
+      // ตรวจสอบรูปแบบลิงก์ URL: ชื่อรายการ | https://...
       const parts = rawLine.split('|');
       return {
         raw: rawLine,
@@ -1541,7 +1671,6 @@
         vipBtn.innerHTML = `<i data-lucide="crown" class="icon-sm"></i> สมาชิก VIP ถาวร`;
         vipBtn.className = 'pill-btn vip-active';
 
-        // ล็อกปุ่มชำระเงินหากเป็น VIP ถาวรแล้ว
         stripePayBtn.disabled = true;
         stripePayBtn.style.background = '#94a3b8';
         stripePayBtn.style.boxShadow = 'none';
@@ -1687,24 +1816,6 @@
         ? `<i data-lucide="users" class="icon-xs"></i> โหมดจับคู่: เปิดอยู่`
         : `<i data-lucide="users" class="icon-xs"></i> สุ่มจับคู่ (2 ลูก)`;
       refreshIcons();
-    };
-
-    window.openImageModal = function() {
-      if (!window.isUserVip) { openVipModal(); return; }
-      document.getElementById('imageModal').style.display = 'flex';
-    };
-
-    window.addImageBall = function() {
-      const title = document.getElementById('imgBallTitle').value.trim();
-      const url = document.getElementById('imgBallUrl').value.trim();
-      if (!title || !url) { alert('กรุณากรอกทั้งชื่อรายการและลิงก์รูปภาพครับ'); return; }
-      const textarea = document.getElementById('itemInput');
-      const currentText = textarea.value.trim();
-      textarea.value = (currentText ? currentText + '\n' : '') + `${title} | ${url}`;
-      document.getElementById('imgBallTitle').value = '';
-      document.getElementById('imgBallUrl').value = '';
-      closeModal('imageModal');
-      syncBalls();
     };
 
     window.triggerCsvUpload = function() {
@@ -1948,7 +2059,7 @@
       closeModal('adminModal');
     };
 
-    // ================= ระบบบัญชี Google และบันทึกชุดรายการ =================
+    // ================= ระบบบัญชี Google และบันทึกชุดรายการ (รองรับรูปภาพจากเครื่อง) =================
     function addToHistory(text) {
       spinHistory.unshift(text);
       const list = document.getElementById('historyList');
@@ -1988,7 +2099,6 @@
         document.getElementById('syncStatus').innerHTML = `<i data-lucide="cloud-check" class="icon-xs" style="color:#16a34a;"></i> ซิงก์ข้อมูลบนคลาวด์แล้ว (${user.email})`;
 
         const userRef = doc(db, 'users', user.uid);
-        // อัปเดตสถานะออนไลน์ทุก 2 นาที
         const updatePresence = () => setDoc(userRef, {
           email: user.email,
           displayName: user.displayName || 'ผู้ใช้งาน',
@@ -2010,7 +2120,6 @@
             evaluateVipStatus();
             refreshPresetDropdown();
 
-            // แสดงป๊อปอัปต้อนรับบัญชีใหม่ให้รับสิทธิ์ทดลองฟรี (ถ้ายังไม่เคยรับและยังไม่เป็น VIP)
             if (!window.isPermanentVip && !window.hasClaimedFreeTrial && window.globalConfig.defaultTrialDays > 0 && !sessionStorage.getItem('welcomed_' + user.uid)) {
               sessionStorage.setItem('welcomed_' + user.uid, 'true');
               document.getElementById('welcomeTrialModal').style.display = 'flex';
@@ -2056,7 +2165,11 @@
     window.saveNewPreset = async function() {
       const name = prompt('ตั้งชื่อชุดรายการนี้ (เช่น รายชื่อนักเรียน ป.4/1):');
       if (!name || !name.trim()) return;
-      const newEntry = { theme: currentThemeId, text: document.getElementById('itemInput').value };
+      const newEntry = {
+        theme: currentThemeId,
+        text: document.getElementById('itemInput').value,
+        images: window.localImageStore
+      };
 
       if (window.currentUser) {
         window.cloudPresets[name.trim()] = newEntry;
@@ -2076,6 +2189,7 @@
       if (name === 'default') return;
       const presets = window.currentUser ? window.cloudPresets : JSON.parse(localStorage.getItem('munmun_presets') || '{}');
       if (presets[name]) {
+        window.localImageStore = presets[name].images || {};
         document.getElementById('itemInput').value = presets[name].text;
         backupItems = presets[name].text;
         const foundTheme = themes.find(t => t.id === presets[name].theme);
