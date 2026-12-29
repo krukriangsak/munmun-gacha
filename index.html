@@ -674,7 +674,7 @@
         return;
       }
       // แนบรหัส UID ของผู้ใช้ไปกับลิงก์ Stripe เพื่อให้ระบบรู้ว่าใครเป็นคนจ่าย
-      const stripeUrl = `https://buy.stripe.com/ใส่รหัสลิงก์จริงของคุณตรงนี้?client_reference_id=${window.currentUser.uid}&prefilled_email=${encodeURIComponent(window.currentUser.email)}`;
+      const stripeUrl = `https://buy.stripe.com/28E7sE1m14469A6apdfMA00?client_reference_id=${window.currentUser.uid}&prefilled_email=${encodeURIComponent(window.currentUser.email)}`;
       window.location.href = stripeUrl;
     };
 
