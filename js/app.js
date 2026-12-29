@@ -1,6 +1,6 @@
 window.isVIP = false;
 window.isTrialVIP = false;
-window.trialDaysLeft = 0;
+window.vipExpiresAt = null;
 window.isPairMode = false;
 window.isPresentMode = false;
 window.spinHistory = [];
@@ -91,18 +91,26 @@ function speakResult(text) {
   }
 }
 
-// ตรวจสอบสิทธิ์ VIP (รวมทั้งแบบถาวรและทดลองใช้ 3 วัน)
-window.isVipActive = function() {
-  if (window.isVIP) return true;
+// หาเวลาหมดอายุของสิทธิ์ชั่วคราว (รวมทั้งจาก Cloud และจากปุ่มทดลองใช้ในเครื่อง)
+window.getActiveTempExpiry = function() {
+  if (window.vipExpiresAt && window.vipExpiresAt > Date.now()) {
+    return window.vipExpiresAt;
+  }
   const trialStart = localStorage.getItem('munmun_vip_trial_start');
   if (trialStart) {
-    const elapsed = Date.now() - parseInt(trialStart, 10);
-    const threeDays = 3 * 24 * 60 * 60 * 1000;
-    if (elapsed < threeDays) {
-      window.isTrialVIP = true;
-      window.trialDaysLeft = Math.ceil((threeDays - elapsed) / (24 * 60 * 60 * 1000));
-      return true;
-    }
+    const exp = parseInt(trialStart, 10) + (3 * 24 * 60 * 60 * 1000);
+    if (exp > Date.now()) return exp;
+  }
+  return null;
+};
+
+// ตรวจสอบสิทธิ์ VIP (รวมทั้งแบบถาวรและชั่วคราว/ทดลองใช้)
+window.isVipActive = function() {
+  if (window.isVIP) return true;
+  const exp = window.getActiveTempExpiry();
+  if (exp && exp > Date.now()) {
+    window.isTrialVIP = true;
+    return true;
   }
   window.isTrialVIP = false;
   return false;
@@ -115,39 +123,82 @@ window.checkVipAccess = function(featureName) {
   return false;
 };
 
-window.activateFreeTrial = function() {
+window.activateFreeTrial = async function() {
   if (localStorage.getItem('munmun_vip_trial_used')) {
     alert('บัญชีหรืออุปกรณ์นี้ได้ใช้สิทธิ์ทดลองใช้ฟรี 3 วันไปแล้วครับ');
     return;
   }
-  localStorage.setItem('munmun_vip_trial_start', Date.now().toString());
+  const now = Date.now();
+  const expiresAtMs = now + (3 * 24 * 60 * 60 * 1000);
+  localStorage.setItem('munmun_vip_trial_start', now.toString());
   localStorage.setItem('munmun_vip_trial_used', 'true');
+  if (typeof window.syncTrialToCloud === 'function') {
+    await window.syncTrialToCloud(expiresAtMs);
+  }
   window.updateVipUI();
   closeModal('vipModal');
   if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 60 });
   alert('ยินดีด้วย! คุณได้รับสิทธิ์ทดลองใช้ VIP ฟรี 3 วันเรียบร้อยแล้วครับ');
 };
 
+function formatCountdownShort(ms) {
+  const diff = ms - Date.now();
+  if (diff <= 0) return 'หมดเวลา';
+  const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const m = Math.floor((diff / (1000 * 60)) % 60);
+  const s = Math.floor((diff / 1000) % 60);
+  if (d > 0) return `${d}วัน ${h}ชม.`;
+  if (h > 0) return `${h}ชม. ${m}น.`;
+  return `${m}น. ${s}วิ`;
+}
+
 window.updateVipUI = function() {
   const vipBtn = document.getElementById('vipStatusBtn');
   const trialBanner = document.getElementById('trialBanner');
+  const countdownBox = document.getElementById('activeCountdownBox');
+  const countdownText = document.getElementById('vipModalCountdownText');
+  if (!vipBtn) return;
+
   if (window.isVIP) {
     vipBtn.innerHTML = `<i data-lucide="crown" class="icon-xs"></i> สมาชิก VIP ถาวร`;
     vipBtn.className = 'pill-btn vip-active';
     if (trialBanner) trialBanner.style.display = 'none';
-  } else if (window.isVipActive()) {
-    vipBtn.innerHTML = `<i data-lucide="sparkles" class="icon-xs"></i> VIP ทดลอง (${window.trialDaysLeft} วัน)`;
-    vipBtn.className = 'pill-btn vip-trial';
-    if (trialBanner) trialBanner.style.display = 'none';
+    if (countdownBox) countdownBox.style.display = 'none';
   } else {
-    vipBtn.innerHTML = `<i data-lucide="crown" class="icon-xs"></i> อัปเกรด VIP`;
-    vipBtn.className = 'pill-btn vip-badge';
-    if (trialBanner && localStorage.getItem('munmun_vip_trial_used')) {
-      trialBanner.style.display = 'none';
+    const tempExp = window.getActiveTempExpiry();
+    if (tempExp) {
+      const shortStr = formatCountdownShort(tempExp);
+      vipBtn.innerHTML = `<i data-lucide="sparkles" class="icon-xs"></i> VIP (${shortStr})`;
+      vipBtn.className = 'pill-btn vip-trial';
+      if (trialBanner) trialBanner.style.display = 'none';
+      if (countdownBox && countdownText) {
+        countdownBox.style.display = 'block';
+        const diff = tempExp - Date.now();
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / (1000 * 60)) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+        countdownText.innerText = `${d} วัน ${h} ชั่วโมง ${m} นาที ${s} วินาที`;
+      }
+    } else {
+      vipBtn.innerHTML = `<i data-lucide="crown" class="icon-xs"></i> อัปเกรด VIP`;
+      vipBtn.className = 'pill-btn vip-badge';
+      if (countdownBox) countdownBox.style.display = 'none';
+      if (trialBanner) {
+        trialBanner.style.display = localStorage.getItem('munmun_vip_trial_used') ? 'none' : 'block';
+      }
     }
   }
   if (window.lucide) window.lucide.createIcons();
 };
+
+// อัปเดตตัวนับถอยหลังทุก 1 วินาที
+setInterval(() => {
+  if (!window.isVIP && window.getActiveTempExpiry()) {
+    window.updateVipUI();
+  }
+}, 1000);
 
 window.handleTtsToggle = function(checkbox) {
   if (checkbox.checked && !window.checkVipAccess('เสียงพากย์อ่านผลลัพธ์อัตโนมัติ')) {

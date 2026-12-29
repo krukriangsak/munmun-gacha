@@ -2,7 +2,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebas
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-// ⚠️ นำค่า firebaseConfig เดิมจากไฟล์ js/firebase.js ของครูแบงค์มาวางแทนที่ตรงนี้ครับ
 const firebaseConfig = {
   apiKey: "AIzaSyANpNgIYSxAAvMbwrqBOjrkws_ZcOkYZjs",
   authDomain: "munmun-gacha.firebaseapp.com",
@@ -20,6 +19,7 @@ const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: 'select_account' });
 
 window.currentUser = null;
+window.vipExpiresAt = null; // เก็บ Timestamp (ms) ของสิทธิ์ชั่วคราว/ทดลองใช้
 
 // 1. เข้าสู่ระบบ Google
 window.loginWithGoogle = async function() {
@@ -31,14 +31,17 @@ window.loginWithGoogle = async function() {
   }
 };
 
-// 2. ออกจากระบบจริง (ล้าง Session ทั้ง Firebase และ LocalStorage)
+// 2. ออกจากระบบจริง
 window.logoutGoogle = async function() {
   try {
+    if (window.currentUser) {
+      await updateDoc(doc(db, "users", window.currentUser.uid), { isOnline: false }).catch(() => {});
+    }
     await signOut(auth);
     window.currentUser = null;
     window.isVIP = false;
     window.isTrialVIP = false;
-    localStorage.removeItem('munmun_vip_cached');
+    window.vipExpiresAt = null;
     if (typeof window.syncAuthProfileUI === 'function') window.syncAuthProfileUI();
     if (typeof window.updateVipUI === 'function') window.updateVipUI();
     window.loadLocalPresets();
@@ -62,6 +65,14 @@ onAuthStateChanged(auth, async (user) => {
       if (snap.exists()) {
         const data = snap.data();
         window.isVIP = data.isVIP === true;
+        window.vipExpiresAt = data.vipExpiresAt || null;
+
+        // ตรวจสอบว่าสิทธิ์ชั่วคราวหมดอายุหรือยัง
+        if (!window.isVIP && window.vipExpiresAt && Date.now() >= window.vipExpiresAt) {
+          window.vipExpiresAt = null;
+          await updateDoc(userRef, { vipExpiresAt: null, vipType: 'free' });
+        }
+
         await updateDoc(userRef, {
           email: user.email,
           displayName: user.displayName || user.email.split('@')[0],
@@ -71,12 +82,15 @@ onAuthStateChanged(auth, async (user) => {
         });
       } else {
         window.isVIP = false;
+        window.vipExpiresAt = null;
         await setDoc(userRef, {
           uid: user.uid,
           email: user.email,
           displayName: user.displayName || user.email.split('@')[0],
           photoURL: user.photoURL || '',
           isVIP: false,
+          vipType: 'free',
+          vipExpiresAt: null,
           createdAt: serverTimestamp(),
           lastActive: serverTimestamp(),
           isOnline: true
@@ -88,6 +102,7 @@ onAuthStateChanged(auth, async (user) => {
     }
   } else {
     window.isVIP = false;
+    window.vipExpiresAt = null;
     if (syncStatus) {
       syncStatus.innerHTML = `<i data-lucide="lock" class="icon-xs"></i> โหมดผู้เยี่ยมชม (บันทึกในเครื่องนี้)`;
     }
@@ -98,6 +113,19 @@ onAuthStateChanged(auth, async (user) => {
   if (typeof window.updateVipUI === 'function') window.updateVipUI();
   if (window.lucide) window.lucide.createIcons();
 });
+
+// บันทึกสิทธิ์ทดลองใช้ฟรี 3 วันลงคลาวด์ด้วย (หากล็อกอินอยู่)
+window.syncTrialToCloud = async function(expiresAtMs) {
+  window.vipExpiresAt = expiresAtMs;
+  if (window.currentUser) {
+    try {
+      await updateDoc(doc(db, "users", window.currentUser.uid), {
+        vipType: 'trial',
+        vipExpiresAt: expiresAtMs
+      });
+    } catch (e) {}
+  }
+};
 
 // 4. ระบบบันทึก/โหลดชุดรายการ (Cloud & Local)
 window.loadLocalPresets = function() {
@@ -204,7 +232,7 @@ window.deletePreset = async function() {
   }
 };
 
-// 5. ระบบกรอกโค้ด VIP (Redeem Code) สำหรับผู้ใช้งาน
+// 5. ระบบกรอกโค้ด VIP (รองรับทั้งแบบถาวร, แบบจำกัดวัน, จำกัดจำนวนคน, และวันหมดอายุของโค้ด)
 window.redeemVipCode = async function() {
   const input = document.getElementById('vipCodeInput');
   if (!input) return;
@@ -212,7 +240,7 @@ window.redeemVipCode = async function() {
   if (!code) return alert('กรุณากรอกโค้ด VIP ก่อนกดยืนยันครับ');
 
   if (!window.currentUser) {
-    alert('กรุณากด "เข้าสู่ระบบ Google" ด้านบนก่อนใช้โค้ด VIP นะครับ เพื่อให้ระบบบันทึกสิทธิ์ VIP ให้บัญชีของคุณ');
+    alert('กรุณากด "เข้าสู่ระบบ Google" ด้านบนก่อนใช้โค้ด VIP นะครับ เพื่อให้ระบบบันทึกสิทธิ์ให้บัญชีของคุณ');
     if (typeof window.handleLoginClick === 'function') window.handleLoginClick();
     return;
   }
@@ -223,10 +251,21 @@ window.redeemVipCode = async function() {
     if (!codeSnap.exists()) {
       return alert('ไม่พบโค้ดนี้ในระบบ หรือพิมพ์โค้ดไม่ถูกต้องครับ');
     }
+
     const cData = codeSnap.data();
-    if (cData.usedCount >= (cData.maxUses || 1)) {
+
+    // เช็กวันหมดอายุของตัวโค้ด
+    if (cData.codeExpiresAt && Date.now() > cData.codeExpiresAt) {
+      return alert('โค้ดนี้หมดเขตการใช้งานแล้วครับ');
+    }
+
+    // เช็กจำนวนสิทธิ์การใช้โค้ด
+    if ((cData.usedCount || 0) >= (cData.maxUses || 1)) {
       return alert('โค้ดนี้ถูกใช้งานครบตามจำนวนสิทธิ์ที่กำหนดแล้วครับ');
     }
+
+    const grantType = cData.grantType || 'lifetime'; // 'lifetime' หรือ 'days'
+    const grantDays = parseInt(cData.grantDays, 10) || 3;
 
     await updateDoc(codeRef, {
       usedCount: (cData.usedCount || 0) + 1,
@@ -234,23 +273,53 @@ window.redeemVipCode = async function() {
       lastUsedAt: serverTimestamp()
     });
 
-    await updateDoc(doc(db, "users", window.currentUser.uid), {
-      isVIP: true,
-      vipActivatedByCode: code
-    });
+    if (grantType === 'lifetime') {
+      await updateDoc(doc(db, "users", window.currentUser.uid), {
+        isVIP: true,
+        vipType: 'lifetime',
+        vipExpiresAt: null,
+        vipActivatedByCode: code
+      });
+      window.isVIP = true;
+      window.vipExpiresAt = null;
+      alert(`ยินดีด้วย! เปิดใช้งานสิทธิ์ VIP ถาวร (ตลอดชีพ) ด้วยโค้ด "${code}" สำเร็จแล้วครับ`);
+    } else {
+      const baseTime = (window.vipExpiresAt && window.vipExpiresAt > Date.now()) ? window.vipExpiresAt : Date.now();
+      const newExpiresAt = baseTime + (grantDays * 24 * 60 * 60 * 1000);
+      await updateDoc(doc(db, "users", window.currentUser.uid), {
+        isVIP: false,
+        vipType: 'temp',
+        vipExpiresAt: newExpiresAt,
+        vipActivatedByCode: code
+      });
+      window.isVIP = false;
+      window.vipExpiresAt = newExpiresAt;
+      alert(`ยินดีด้วย! เปิดใช้งานสิทธิ์ VIP ชั่วคราว (${grantDays} วัน) ด้วยโค้ด "${code}" สำเร็จแล้วครับ`);
+    }
 
-    window.isVIP = true;
     input.value = '';
     if (typeof window.updateVipUI === 'function') window.updateVipUI();
     window.closeModal('vipModal');
     if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80 });
-    alert(`ยินดีด้วย! เปิดใช้งานสิทธิ์ VIP ถาวรด้วยโค้ด "${code}" สำเร็จแล้วครับ`);
   } catch (e) {
     alert('ไม่สามารถตรวจสอบโค้ดได้: ' + e.message);
   }
 };
 
-// 6. ระบบจัดการหลังบ้าน (Admin Panel: ผู้ใช้งาน, ชุดรายการ, สร้าง/แจกโค้ด VIP)
+// ฟังก์ชันช่วยแปลงเวลาที่เหลือเป็นข้อความนับถอยหลัง
+window.formatRemainingTime = function(targetMs) {
+  if (!targetMs) return '';
+  const diff = targetMs - Date.now();
+  if (diff <= 0) return 'หมดอายุแล้ว';
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const mins = Math.floor((diff / (1000 * 60)) % 60);
+  if (days > 0) return `${days} วัน ${hours} ชม.`;
+  if (hours > 0) return `${hours} ชม. ${mins} นาที`;
+  return `${mins} นาที`;
+};
+
+// 6. ระบบจัดการหลังบ้าน (Admin Panel: แก้ไขสิทธิ์, ลบผู้ใช้, สร้างโค้ดแบบเลือกประเภท/วัน/จำนวน/หมดอายุ)
 window.loadAdminData = async function() {
   const usersBody = document.getElementById('adminUsersTableBody');
   const presetsBody = document.getElementById('adminPresetsTableBody');
@@ -258,10 +327,9 @@ window.loadAdminData = async function() {
 
   if (usersBody) usersBody.innerHTML = `<tr><td colspan="5" style="text-align:center;">กำลังโหลดรายชื่อผู้ใช้...</td></tr>`;
   if (presetsBody) presetsBody.innerHTML = `<tr><td colspan="4" style="text-align:center;">กำลังโหลดชุดรายการ...</td></tr>`;
-  if (codesBody) codesBody.innerHTML = `<tr><td colspan="4" style="text-align:center;">กำลังโหลดโค้ด VIP...</td></tr>`;
+  if (codesBody) codesBody.innerHTML = `<tr><td colspan="5" style="text-align:center;">กำลังโหลดโค้ด VIP...</td></tr>`;
 
   try {
-    // 6.1 โหลดผู้ใช้งานทั้งหมด
     const usersSnap = await getDocs(collection(db, "users"));
     document.getElementById('totalUsersCount').innerText = usersSnap.size;
     let userRows = '';
@@ -272,18 +340,35 @@ window.loadAdminData = async function() {
       const u = uDoc.data();
       const uid = uDoc.id;
       const lastDate = u.lastActive?.toDate ? u.lastActive.toDate().toLocaleString('th-TH') : '-';
-      const isVipUser = u.isVIP === true;
+      const isVipPermanent = u.isVIP === true;
+      const hasTempVip = !isVipPermanent && u.vipExpiresAt && u.vipExpiresAt > Date.now();
+
+      let roleBadge = `<span style="color:#64748b;">ผู้ใช้ทั่วไป</span>`;
+      if (isVipPermanent) {
+        roleBadge = `<span style="color:#16a34a; font-weight:bold;">👑 VIP ถาวร</span>`;
+      } else if (hasTempVip) {
+        const expDateStr = new Date(u.vipExpiresAt).toLocaleDateString('th-TH');
+        const leftStr = window.formatRemainingTime(u.vipExpiresAt);
+        roleBadge = `<span style="color:#2563eb; font-weight:bold;">⏳ VIP ชั่วคราว</span><br><span style="font-size:11px; color:#3b82f6;">เหลือ ${leftStr} (หมด ${expDateStr})</span>`;
+      }
+
+      const safeName = (u.displayName || u.email || uid).replace(/'/g, "\\'");
 
       userRows += `
         <tr>
           <td><span class="status-dot ${u.isOnline ? 'dot-online' : 'dot-offline'}"></span>${u.isOnline ? 'ออนไลน์' : 'ออฟไลน์'}</td>
           <td><b>${u.displayName || '-'}</b><br><span style="font-size:11px; color:#64748b;">${u.email || uid}</span></td>
-          <td>${isVipUser ? '<span style="color:#16a34a; font-weight:bold;">👑 VIP ถาวร</span>' : '<span style="color:#64748b;">ผู้ใช้ทั่วไป</span>'}</td>
+          <td>${roleBadge}</td>
           <td style="font-size:11.5px;">${lastDate}</td>
           <td>
-            <button class="small-btn" style="background:${isVipUser ? '#fee2e2' : '#dcfce7'}; color:${isVipUser ? '#dc2626' : '#15803d'};" onclick="toggleUserVipAdmin('${uid}', ${!isVipUser})">
-              ${isVipUser ? 'ปลด VIP' : 'ให้สิทธิ์ VIP'}
-            </button>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button class="small-btn" style="background:#dbeafe; color:#1d4ed8; border-color:#93c5fd;" onclick="openEditUserVipModal('${uid}', '${safeName}', ${isVipPermanent})">
+                ✏️ แก้ไขสิทธิ์
+              </button>
+              <button class="small-btn" style="background:#fee2e2; color:#dc2626; border-color:#fca5a5;" onclick="deleteUserAdmin('${uid}', '${safeName}')">
+                🗑️ ลบผู้ใช้
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -311,7 +396,7 @@ window.loadAdminData = async function() {
     if (presetsBody) presetsBody.innerHTML = presetRows || `<tr><td colspan="4" style="text-align:center;">ยังไม่มีชุดรายการในระบบ</td></tr>`;
     document.getElementById('totalPresetsCount').innerText = totalPresets;
 
-    // 6.2 โหลดโค้ด VIP ทั้งหมด
+    // โหลดโค้ด VIP ทั้งหมด
     const codesSnap = await getDocs(collection(db, "promo_codes"));
     const totalCodesEl = document.getElementById('totalCodesCount');
     if (totalCodesEl) totalCodesEl.innerText = codesSnap.size;
@@ -321,11 +406,22 @@ window.loadAdminData = async function() {
       const maxU = c.maxUses || 1;
       const usedU = c.usedCount || 0;
       const isFull = usedU >= maxU;
+      const isCodeExpired = c.codeExpiresAt && Date.now() > c.codeExpiresAt;
+
+      const typeLabel = (c.grantType === 'days')
+        ? `<span style="color:#2563eb; font-weight:bold;">⏳ VIP ชั่วคราว (${c.grantDays || 3} วัน)</span>`
+        : `<span style="color:#16a34a; font-weight:bold;">👑 VIP ถาวร</span>`;
+
+      const expLabel = c.codeExpiresAt
+        ? new Date(c.codeExpiresAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) + (isCodeExpired ? ' <span style="color:#dc2626;">(หมดเขต)</span>' : '')
+        : 'ไม่มีวันหมดอายุ';
+
       codeRows += `
         <tr>
-          <td><b style="color:#2563eb; font-size:13.5px;">${cDoc.id}</b></td>
-          <td>${usedU} / ${maxU} ครั้ง ${isFull ? '<span style="color:#dc2626;">(เต็มแล้ว)</span>' : '<span style="color:#16a34a;">(พร้อมใช้)</span>'}</td>
-          <td style="font-size:11.5px;">${c.lastUsedBy || '-'}</td>
+          <td><b style="color:#1e40af; font-size:13.5px;">${cDoc.id}</b></td>
+          <td>${typeLabel}</td>
+          <td>${usedU} / ${maxU} คน ${isFull ? '<span style="color:#dc2626;">(เต็ม)</span>' : '<span style="color:#16a34a;">(ว่าง)</span>'}</td>
+          <td style="font-size:11.5px;">${expLabel}</td>
           <td style="display:flex; gap:4px;">
             <button class="small-btn" onclick="navigator.clipboard.writeText('${cDoc.id}'); alert('คัดลอกโค้ด ${cDoc.id} แล้ว!')">คัดลอก</button>
             <button class="small-btn" style="background:#fee2e2; color:#dc2626;" onclick="deletePromoCodeAdmin('${cDoc.id}')">ลบ</button>
@@ -333,23 +429,74 @@ window.loadAdminData = async function() {
         </tr>
       `;
     });
-    if (codesBody) codesBody.innerHTML = codeRows || `<tr><td colspan="4" style="text-align:center;">ยังไม่มีโค้ด VIP ในระบบ</td></tr>`;
+    if (codesBody) codesBody.innerHTML = codeRows || `<tr><td colspan="5" style="text-align:center;">ยังไม่มีโค้ด VIP ในระบบ</td></tr>`;
   } catch (e) {
     console.error("Admin Load Error:", e);
     if (usersBody) usersBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#dc2626;">โหลดข้อมูลไม่สำเร็จ: ${e.message}</td></tr>`;
   }
 };
 
-window.toggleUserVipAdmin = async function(uid, newStatus) {
+// เปิดหน้าต่างแก้ไขสิทธิ์ผู้ใช้งานรายบุคคล
+window.openEditUserVipModal = function(uid, displayName, isVipPermanent) {
+  document.getElementById('editTargetUid').value = uid;
+  document.getElementById('editTargetUserName').innerText = displayName;
+  const typeSelect = document.getElementById('editUserVipType');
+  typeSelect.value = isVipPermanent ? 'lifetime' : 'days';
+  window.toggleEditVipDaysBox();
+  window.openModal('editUserVipModal');
+};
+
+window.toggleEditVipDaysBox = function() {
+  const val = document.getElementById('editUserVipType').value;
+  document.getElementById('editUserDaysWrap').style.display = (val === 'days') ? 'flex' : 'none';
+};
+
+window.saveUserVipEdit = async function() {
+  const uid = document.getElementById('editTargetUid').value;
+  const type = document.getElementById('editUserVipType').value;
+  const days = parseInt(document.getElementById('editUserVipDays').value, 10) || 3;
+
   try {
-    await updateDoc(doc(db, "users", uid), { isVIP: newStatus });
+    let updateData = {};
+    if (type === 'lifetime') {
+      updateData = { isVIP: true, vipType: 'lifetime', vipExpiresAt: null };
+    } else if (type === 'days') {
+      const expMs = Date.now() + (days * 24 * 60 * 60 * 1000);
+      updateData = { isVIP: false, vipType: 'temp', vipExpiresAt: expMs };
+    } else {
+      updateData = { isVIP: false, vipType: 'free', vipExpiresAt: null };
+    }
+
+    await updateDoc(doc(db, "users", uid), updateData);
+
+    // ถ้าแก้ไขบัญชีตัวเองที่กำลังล็อกอินอยู่ ให้อัปเดตหน้าจอทันที
     if (window.currentUser && window.currentUser.uid === uid) {
-      window.isVIP = newStatus;
+      window.isVIP = updateData.isVIP;
+      window.vipExpiresAt = updateData.vipExpiresAt;
       if (typeof window.updateVipUI === 'function') window.updateVipUI();
     }
+
+    window.closeModal('editUserVipModal');
     await window.loadAdminData();
+    alert('บันทึกการแก้ไขสิทธิ์ผู้ใช้งานเรียบร้อยแล้วครับ!');
   } catch (e) {
-    alert('อัปเดตสิทธิ์ไม่สำเร็จ: ' + e.message);
+    alert('เกิดข้อผิดพลาด: ' + e.message);
+  }
+};
+
+// ลบผู้ใช้งานและชุดรายการของผู้ใช้คนนั้นออกจากระบบ
+window.deleteUserAdmin = async function(uid, displayName) {
+  if (!confirm(`⚠️ ยืนยันการลบผู้ใช้งาน "${displayName}" ออกจากระบบใช่หรือไม่?\n(ข้อมูลบัญชีและชุดรายการที่บันทึกไว้จะถูกลบทั้งหมด)`)) return;
+  try {
+    const pSnap = await getDocs(collection(db, "users", uid, "presets"));
+    for (const pDoc of pSnap.docs) {
+      await deleteDoc(doc(db, "users", uid, "presets", pDoc.id));
+    }
+    await deleteDoc(doc(db, "users", uid));
+    await window.loadAdminData();
+    alert(`ลบผู้ใช้งาน "${displayName}" เรียบร้อยแล้วครับ`);
+  } catch (e) {
+    alert('ลบผู้ใช้งานไม่สำเร็จ: ' + e.message);
   }
 };
 
@@ -363,25 +510,39 @@ window.deletePresetAdmin = async function(uid, presetId) {
   }
 };
 
+// สร้างโค้ด VIP แบบกำหนดประเภท (ถาวร / กี่วัน), จำกัดกี่คน, วันหมดอายุของโค้ด
 window.createPromoCodeAdmin = async function() {
   const codeInp = document.getElementById('newPromoCodeInput');
+  const typeInp = document.getElementById('newPromoTypeSelect');
+  const daysInp = document.getElementById('newPromoDaysInput');
   const maxInp = document.getElementById('newPromoMaxUsesInput');
+  const expInp = document.getElementById('newPromoExpireDateInput');
+
   let code = (codeInp.value || '').trim().toUpperCase();
   if (!code) {
     code = 'MUNMUN-' + Math.random().toString(36).substring(2, 7).toUpperCase();
   }
+
+  const grantType = typeInp.value; // 'lifetime' หรือ 'days'
+  const grantDays = parseInt(daysInp.value, 10) || 3;
   const maxUses = parseInt(maxInp.value, 10) || 1;
+  const codeExpiresAt = expInp.value ? new Date(expInp.value).getTime() : null;
 
   try {
     await setDoc(doc(db, "promo_codes", code), {
       code,
+      grantType,
+      grantDays: grantType === 'days' ? grantDays : null,
       maxUses,
       usedCount: 0,
+      codeExpiresAt,
       createdAt: serverTimestamp()
     });
     codeInp.value = '';
+    expInp.value = '';
     await window.loadAdminData();
-    alert(`สร้างโค้ด VIP "${code}" (ใช้ได้ ${maxUses} ครั้ง) เรียบร้อยแล้วครับ!`);
+    const desc = grantType === 'lifetime' ? 'VIP ถาวร' : `VIP ชั่วคราว ${grantDays} วัน`;
+    alert(`สร้างโค้ด "${code}" (${desc} | จำกัด ${maxUses} คน) เรียบร้อยแล้วครับ!`);
   } catch (e) {
     alert('สร้างโค้ดไม่สำเร็จ: ' + e.message);
   }

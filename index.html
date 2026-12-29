@@ -403,6 +403,11 @@
       </h2>
       <p style="font-size:14px; color:#555; margin:4px 0;">ปลดล็อกฟีเจอร์จัดเต็มสำหรับครูและนักจัดกิจกรรมมืออาชีพ</p>
 
+      <!-- แสดงสถานะนับถอยหลังหากกำลังใช้สิทธิ์ชั่วคราวหรือทดลองใช้ -->
+      <div id="activeCountdownBox" style="display:none; background:#eff6ff; border:1.5px solid #3b82f6; border-radius:14px; padding:10px; margin:10px 0; color:#1d4ed8; font-size:13px; font-weight:bold;">
+        ⏳ สิทธิ์ VIP ชั่วคราวของคุณเหลือเวลาอีก: <span id="vipModalCountdownText">-</span>
+      </div>
+
       <div id="trialBanner" style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:16px; padding:12px; margin:12px 0;">
         <div style="font-weight:bold; color:#1d4ed8; font-size:14px; margin-bottom:4px;">
           🎁 สิทธิพิเศษ! ทดลองใช้ VIP ฟรี 3 วัน
@@ -489,7 +494,7 @@
                   <th>ชื่อผู้ใช้ / อีเมล</th>
                   <th>สิทธิ์การใช้งาน</th>
                   <th>ใช้งานล่าสุด</th>
-                  <th>จัดการสิทธิ์</th>
+                  <th>จัดการผู้ใช้</th>
                 </tr>
               </thead>
               <tbody id="adminUsersTableBody">
@@ -520,33 +525,88 @@
 
         <!-- แท็บ 3: สร้าง & แจกโค้ด VIP -->
         <div id="adminCodesSection" style="display:none;">
-          <div style="display:flex; flex-wrap:wrap; gap:8px; background:#eff6ff; padding:12px; border-radius:14px; border:1px solid #bfdbfe; align-items:center; margin-bottom:10px;">
-            <input type="text" id="newPromoCodeInput" placeholder="ตั้งชื่อโค้ด (เว้นว่างเพื่อสุ่มอัตโนมัติ)" style="flex:1; min-width:180px; text-transform:uppercase;">
-            <div style="display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:bold;">
-              <span>จำนวนสิทธิ์:</span>
-              <input type="number" id="newPromoMaxUsesInput" value="1" min="1" max="500" style="width:65px; text-align:center;">
-              <span>คน</span>
+          <div style="background:#eff6ff; padding:14px; border-radius:16px; border:1px solid #bfdbfe; margin-bottom:12px;">
+            <div style="font-size:13px; font-weight:bold; color:#1e40af; margin-bottom:8px;">✨ สร้างโค้ด VIP ใหม่</div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap:8px; align-items:end;">
+              <div>
+                <label style="font-size:11px; font-weight:bold; color:#334155; display:block; margin-bottom:3px;">รหัสโค้ด (เว้นว่าง=สุ่ม):</label>
+                <input type="text" id="newPromoCodeInput" placeholder="เช่น VIP2026" style="width:100%; text-transform:uppercase;">
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:bold; color:#334155; display:block; margin-bottom:3px;">ประเภทสิทธิ์:</label>
+                <select id="newPromoTypeSelect" style="width:100%;" onchange="document.getElementById('newPromoDaysWrap').style.display = this.value === 'days' ? 'block' : 'none'">
+                  <option value="lifetime">👑 VIP ถาวร (ตลอดชีพ)</option>
+                  <option value="days">⏳ VIP ชั่วคราว (กำหนดวัน)</option>
+                </select>
+              </div>
+              <div id="newPromoDaysWrap" style="display:none;">
+                <label style="font-size:11px; font-weight:bold; color:#334155; display:block; margin-bottom:3px;">ระยะเวลาใช้งาน (วัน):</label>
+                <input type="number" id="newPromoDaysInput" value="7" min="1" max="365" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:bold; color:#334155; display:block; margin-bottom:3px;">จำกัดจำนวนผู้ใช้ (คน):</label>
+                <input type="number" id="newPromoMaxUsesInput" value="1" min="1" max="1000" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:bold; color:#334155; display:block; margin-bottom:3px;">โค้ดหมดอายุวันที่ (ไม่บังคับ):</label>
+                <input type="datetime-local" id="newPromoExpireDateInput" style="width:100%; font-family:'Mali',cursive; padding:7px; border:2px solid #eceff1; border-radius:14px; font-size:12px;">
+              </div>
             </div>
-            <button class="pill-btn active-mode" style="background:#2563eb; border-color:#2563eb;" onclick="createPromoCodeAdmin()">
-              + สร้างโค้ดแจก VIP
+            <button class="pill-btn active-mode" style="background:#2563eb; border-color:#2563eb; margin-top:10px; width:100%; justify-content:center;" onclick="createPromoCodeAdmin()">
+              + สร้างโค้ดแจก VIP ทันที
             </button>
           </div>
+
           <div class="admin-table-wrap">
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>รหัสโค้ด VIP</th>
-                  <th>สถานะการใช้งาน</th>
-                  <th>ผู้ใช้ล่าสุด</th>
+                  <th>รหัสโค้ด</th>
+                  <th>ประเภทโค้ด</th>
+                  <th>จำนวนสิทธิ์</th>
+                  <th>วันหมดอายุโค้ด</th>
                   <th>จัดการ</th>
                 </tr>
               </thead>
               <tbody id="adminCodesTableBody">
-                <tr><td colspan="4" style="text-align:center;">กำลังโหลดข้อมูล...</td></tr>
+                <tr><td colspan="5" style="text-align:center;">กำลังโหลดข้อมูล...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8.5: หน้าต่างแก้ไขสิทธิ์ผู้ใช้งานรายบุคคล (Admin) -->
+  <div class="modal-overlay" id="editUserVipModal">
+    <div class="modal-card" style="width: 400px; border-color: #2563eb;">
+      <h2 class="modal-title" style="color:#1e40af;"><i data-lucide="user-cog" class="icon-md"></i> แก้ไขสิทธิ์ผู้ใช้งาน</h2>
+      <p style="font-size:13px; color:#475569; margin:4px 0 12px;">บัญชี: <b id="editTargetUserName">-</b></p>
+      <input type="hidden" id="editTargetUid">
+
+      <div style="text-align:left; display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+        <div>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">เลือกระดับสิทธิ์:</label>
+          <select id="editUserVipType" style="width:100%;" onchange="toggleEditVipDaysBox()">
+            <option value="lifetime">👑 ให้สิทธิ์ VIP ถาวร (ตลอดชีพ)</option>
+            <option value="days">⏳ ให้สิทธิ์ VIP ชั่วคราว (กำหนดจำนวนวัน)</option>
+            <option value="free">👤 ปรับกลับเป็นผู้ใช้ทั่วไป (ปลด VIP)</option>
+          </select>
+        </div>
+
+        <div id="editUserDaysWrap" style="display:flex; align-items:center; gap:8px; background:#eff6ff; padding:10px; border-radius:12px;">
+          <span style="font-size:12.5px; font-weight:bold;">จำนวนวันใช้งาน:</span>
+          <input type="number" id="editUserVipDays" value="7" min="1" max="365" style="width:75px; text-align:center; font-weight:bold;">
+          <span style="font-size:12.5px;">วัน (นับถอยหลังอัตโนมัติ)</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="spin-btn" style="background:#2563eb; box-shadow:0 4px 0 #1d4ed8; font-size:15px; padding:10px;" onclick="saveUserVipEdit()">
+          บันทึกสิทธิ์
+        </button>
+        <button class="small-btn" onclick="closeModal('editUserVipModal')">ยกเลิก</button>
       </div>
     </div>
   </div>
