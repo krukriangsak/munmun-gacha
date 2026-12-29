@@ -1,220 +1,277 @@
 window.vipShowtime = {
   mysteryMode: false,
   battleRoyaleMode: false,
-  eliminatedList: []
+  scoreboardOpen: false,
+  scores: JSON.parse(localStorage.getItem('munmun_vip_scores') || '[]'),
+  brand: JSON.parse(localStorage.getItem('munmun_vip_brand') || '{"title":"MunMun Gacha","sub":"ARCADE","left":"★ 100% LUCKY","right":"SPIN ME! ✦"}')
 };
 
-window.vipScoreboard = [];
+// 1. แปลงรายชื่อพร้อมระบบถ่วงน้ำหนัก [xN]
+window.parseWeightedEntries = function() {
+  const raw = document.getElementById('itemInput').value;
+  const lines = raw.split('\n').map(s => s.trim()).filter(s => s !== '');
+  const entries = [];
+  const allowWeight = window.isVipActive ? window.isVipActive() : false;
 
-// สลับโหมดลูกบอลปริศนา (?)
+  lines.forEach(line => {
+    let weight = 1;
+    let label = line;
+    const match = line.match(/^(.*?)\s*\[x(\d+)\]$/i);
+    if (match) {
+      label = match[1].trim();
+      if (allowWeight) {
+        weight = Math.min(Math.max(parseInt(match[2], 10) || 1, 1), 15);
+      }
+    }
+    if (label !== '') {
+      for (let i = 0; i < weight; i++) {
+        entries.push({ label, weight });
+      }
+    }
+  });
+  return entries;
+};
+
+// ปุ่มช่วยใส่แท็ก [x2] ท้ายบรรทัดที่เลือก
+window.insertWeightTag = function() {
+  if (!window.checkVipAccess('ระบบถ่วงน้ำหนักโอกาสออก [xN]')) return;
+  const ta = document.getElementById('itemInput');
+  const start = ta.selectionStart;
+  const text = ta.value;
+  const lineEnd = text.indexOf('\n', start);
+  const insertPos = lineEnd === -1 ? text.length : lineEnd;
+  const before = text.substring(0, insertPos);
+  const after = text.substring(insertPos);
+
+  if (/\s*\[x\d+\]$/i.test(before)) {
+    ta.value = before.replace(/\[x(\d+)\]$/i, (_, n) => `[x${Math.min(parseInt(n, 10) + 1, 10)}]`) + after;
+  } else {
+    ta.value = before + ' [x2]' + after;
+  }
+  window.syncBalls();
+};
+
+// 2. โหมดลูกบอลปริศนา (?)
 window.toggleMysteryMode = function() {
-  if (typeof window.checkVipAccess === 'function' && !window.checkVipAccess('โหมดลูกบอลปริศนา (?)')) return;
+  if (!window.checkVipAccess('โหมดลูกบอลปริศนา (?)')) return;
   window.vipShowtime.mysteryMode = !window.vipShowtime.mysteryMode;
-
   const btn = document.getElementById('btnMysteryMode');
   if (btn) btn.classList.toggle('active', window.vipShowtime.mysteryMode);
-
-  if (typeof window.syncBalls === 'function') window.syncBalls();
-  if (typeof window.playBeep === 'function') window.playBeep(720, 0.08, 'sine');
+  window.syncBalls();
 };
 
-// สลับโหมดคัดออกผู้ชนะคนสุดท้าย (Battle Royale)
+// 3. โหมดคัดออกผู้ชนะคนสุดท้าย (Battle Royale)
 window.toggleBattleRoyale = function() {
-  if (typeof window.checkVipAccess === 'function' && !window.checkVipAccess('โหมดคัดออกหาแชมป์ (Battle Royale)')) return;
+  if (!window.checkVipAccess('โหมดคัดออกผู้ชนะคนสุดท้าย (Battle Royale)')) return;
   window.vipShowtime.battleRoyaleMode = !window.vipShowtime.battleRoyaleMode;
-  window.vipShowtime.eliminatedList = [];
-
   const btn = document.getElementById('btnBattleRoyale');
   const banner = document.getElementById('showtimeBanner');
-  if (btn) btn.classList.toggle('active', window.vipShowtime.battleRoyaleMode);
-  if (banner) banner.classList.toggle('active', window.vipShowtime.battleRoyaleMode);
-
   const removeChk = document.getElementById('removeAfterSpin');
+
+  if (btn) btn.classList.toggle('active', window.vipShowtime.battleRoyaleMode);
+  if (banner) banner.style.display = window.vipShowtime.battleRoyaleMode ? 'flex' : 'none';
   if (window.vipShowtime.battleRoyaleMode && removeChk) {
     removeChk.checked = true;
   }
-
   window.updateBattleRoyaleStatus();
-  if (typeof window.playBeep === 'function') window.playBeep(620, 0.1, 'triangle');
 };
 
 window.updateBattleRoyaleStatus = function() {
-  const statusEl = document.getElementById('brRemainingText');
-  if (!statusEl) return;
-  const entries = window.parseWeightedEntries ? window.parseWeightedEntries() : [];
+  const bannerText = document.getElementById('brRemainingText');
+  if (!bannerText) return;
+  const entries = window.parseWeightedEntries();
   const uniqueNames = [...new Set(entries.map(e => e.label))];
-  statusEl.innerText = `ผู้รอดชีวิต: ${uniqueNames.length} คน`;
+  bannerText.innerText = `ผู้รอดชีวิต: ${uniqueNames.length} คน`;
 };
 
-// แปลงข้อความที่มี [xจำนวน] เช่น "รางวัลใหญ่ [x3]"
-window.parseWeightedEntries = function() {
-  const inputEl = document.getElementById('itemInput');
-  if (!inputEl) return [];
-  const rawLines = inputEl.value.split('\n').map(s => s.trim()).filter(s => s !== '');
-  const expanded = [];
-
-  rawLines.forEach(line => {
-    const match = line.match(/^(.*?)\s*\[x(\d+)\]$/i);
-    if (match) {
-      const cleanLabel = match[1].trim();
-      let weight = parseInt(match[2], 10);
-      if (isNaN(weight) || weight < 1) weight = 1;
-      if (weight > 30) weight = 30;
-
-      const isVip = window.isVipActive ? window.isVipActive() : false;
-      const effectiveWeight = isVip ? weight : 1;
-
-      for (let i = 0; i < effectiveWeight; i++) {
-        expanded.push({
-          raw: line,
-          label: cleanLabel,
-          weight: effectiveWeight,
-          totalLines: rawLines.length
-        });
-      }
-    } else {
-      expanded.push({
-        raw: line,
-        label: line,
-        weight: 1,
-        totalLines: rawLines.length
-      });
-    }
-  });
-
-  return expanded;
-};
-
-// แทรก [x2] ต่อท้ายบรรทัดปัจจุบันอย่างรวดเร็ว
-window.insertWeightTag = function() {
-  if (typeof window.checkVipAccess === 'function' && !window.checkVipAccess('ระบบตั้งเรทโอกาสออก [xN]')) return;
-  const textarea = document.getElementById('itemInput');
-  if (!textarea) return;
-  const start = textarea.selectionStart;
-  const val = textarea.value;
-  const lineEnd = val.indexOf('\n', start);
-  const insertPos = lineEnd === -1 ? val.length : lineEnd;
-
-  const before = val.slice(0, insertPos);
-  const after = val.slice(insertPos);
-  if (!before.endsWith(']')) {
-    textarea.value = before + ' [x2]' + after;
-    if (typeof window.syncBalls === 'function') window.syncBalls();
-  }
-  textarea.focus();
-};
-
-// ================= เฟส 2: เปลี่ยนป้ายชื่อตู้ & สติกเกอร์ (VIP Customization) =================
-window.openCustomBrandModal = function() {
-  if (typeof window.checkVipAccess === 'function' && !window.checkVipAccess('ตกแต่งป้ายชื่อตู้และสติกเกอร์')) return;
-  const saved = JSON.parse(localStorage.getItem('munmun_custom_brand') || '{}');
-  document.getElementById('customTitleInput').value = saved.title || 'MunMun Gacha';
-  document.getElementById('customSubInput').value = saved.sub || 'ARCADE';
-  document.getElementById('customStickerLeftInput').value = saved.stickerLeft || '★ 100% LUCKY';
-  document.getElementById('customStickerRightInput').value = saved.stickerRight || 'SPIN ME! ✦';
-  document.getElementById('customBrandModal').style.display = 'flex';
-};
-
-window.saveCustomBrand = function() {
-  const data = {
-    title: document.getElementById('customTitleInput').value.trim() || 'MunMun Gacha',
-    sub: document.getElementById('customSubInput').value.trim() || 'ARCADE',
-    stickerLeft: document.getElementById('customStickerLeftInput').value.trim() || '★ 100% LUCKY',
-    stickerRight: document.getElementById('customStickerRightInput').value.trim() || 'SPIN ME! ✦'
-  };
-  localStorage.setItem('munmun_custom_brand', JSON.stringify(data));
-  window.applyCustomBrand();
-  if (typeof window.closeModal === 'function') window.closeModal('customBrandModal');
-  if (typeof window.playBeep === 'function') window.playBeep(880, 0.12, 'triangle');
-};
-
-window.resetCustomBrand = function() {
-  localStorage.removeItem('munmun_custom_brand');
-  window.applyCustomBrand();
-  if (typeof window.closeModal === 'function') window.closeModal('customBrandModal');
-};
-
-window.applyCustomBrand = function() {
-  const saved = JSON.parse(localStorage.getItem('munmun_custom_brand') || '{}');
-  const titleEl = document.getElementById('brandTitleText');
-  const subEl = document.getElementById('brandSubText');
-  const leftEl = document.getElementById('stickerLeftText');
-  const rightEl = document.getElementById('stickerRightText');
-
-  if (titleEl) titleEl.innerText = saved.title || 'MunMun Gacha';
-  if (subEl) subEl.innerText = saved.sub || 'ARCADE';
-  if (leftEl) leftEl.innerText = saved.stickerLeft || '★ 100% LUCKY';
-  if (rightEl) rightEl.innerText = saved.stickerRight || 'SPIN ME! ✦';
-};
-
-// ================= เฟส 2: กระดานนับคะแนนในตัว (VIP Scoreboard) =================
+// 4. กระดานนับคะแนนทีม/บุคคล (VIP Scoreboard)
 window.toggleScoreboardWidget = function() {
-  if (typeof window.checkVipAccess === 'function' && !window.checkVipAccess('กระดานนับคะแนนทีม/บุคคลในตัว')) return;
+  if (!window.checkVipAccess('กระดานนับคะแนนในตัว')) return;
   const widget = document.getElementById('vipScoreboardWidget');
   const btn = document.getElementById('btnScoreboardToggle');
   if (!widget) return;
 
-  const isOpen = widget.classList.toggle('active');
-  if (btn) btn.classList.toggle('active', isOpen);
-  if (isOpen && window.vipScoreboard.length === 0) {
-    window.vipScoreboard = [
-      { name: 'ทีมที่ 1', score: 0 },
-      { name: 'ทีมที่ 2', score: 0 }
-    ];
-    window.renderScoreboard();
-  }
+  window.vipShowtime.scoreboardOpen = !window.vipShowtime.scoreboardOpen;
+  widget.style.display = window.vipShowtime.scoreboardOpen ? 'flex' : 'none';
+  if (btn) btn.classList.toggle('active', window.vipShowtime.scoreboardOpen);
+  if (window.vipShowtime.scoreboardOpen) window.renderScoreboard();
 };
 
 window.addScoreboardTeam = function() {
-  const input = document.getElementById('sbNewNameInput');
-  if (!input) return;
-  const name = input.value.trim();
+  const inp = document.getElementById('sbNewNameInput');
+  if (!inp) return;
+  const name = inp.value.trim();
   if (!name) return;
-  window.vipScoreboard.push({ name, score: 0 });
-  input.value = '';
-  window.renderScoreboard();
+  window.vipShowtime.scores.push({ name, points: 0 });
+  inp.value = '';
+  saveAndRenderScores();
 };
 
-window.changeScore = function(idx, delta) {
-  if (!window.vipScoreboard[idx]) return;
-  window.vipScoreboard[idx].score += delta;
-  window.renderScoreboard();
-  if (typeof window.playBeep === 'function') {
-    window.playBeep(delta > 0 ? 780 : 420, 0.07, 'sine');
+window.changeTeamScore = function(idx, delta) {
+  if (window.vipShowtime.scores[idx]) {
+    window.vipShowtime.scores[idx].points += delta;
+    if (window.playBeep) window.playBeep(delta > 0 ? 784 : 330, 0.08, 'triangle');
+    saveAndRenderScores();
   }
 };
 
-window.removeScoreboardTeam = function(idx) {
-  window.vipScoreboard.splice(idx, 1);
-  window.renderScoreboard();
+window.removeScoreTeam = function(idx) {
+  window.vipShowtime.scores.splice(idx, 1);
+  saveAndRenderScores();
 };
 
 window.resetAllScores = function() {
-  window.vipScoreboard.forEach(item => item.score = 0);
-  window.renderScoreboard();
+  window.vipShowtime.scores.forEach(t => t.points = 0);
+  saveAndRenderScores();
 };
 
+function saveAndRenderScores() {
+  localStorage.setItem('munmun_vip_scores', JSON.stringify(window.vipShowtime.scores));
+  window.renderScoreboard();
+}
+
 window.renderScoreboard = function() {
-  const listEl = document.getElementById('sbListContainer');
-  if (!listEl) return;
-  if (window.vipScoreboard.length === 0) {
-    listEl.innerHTML = `<div style="text-align:center; font-size:12px; color:#94a3b8; padding:10px;">เพิ่มชื่อทีมหรือนักเรียนด้านบน</div>`;
+  const list = document.getElementById('sbListContainer');
+  if (!list) return;
+  if (window.vipShowtime.scores.length === 0) {
+    list.innerHTML = `<div style="text-align:center; color:#999; font-size:12px; padding:14px 0;">ยังไม่มีรายชื่อทีม กดเพิ่มด้านบนได้เลย</div>`;
     return;
   }
-  listEl.innerHTML = window.vipScoreboard.map((item, idx) => `
-    <div class="sb-row">
-      <span class="sb-name" title="${item.name}">${item.name}</span>
+  list.innerHTML = window.vipShowtime.scores.map((t, i) => `
+    <div class="sb-item">
+      <span class="sb-name" title="${t.name}">${t.name}</span>
       <div class="sb-controls">
-        <button class="sb-btn sb-minus" onclick="changeScore(${idx}, -1)">-1</button>
-        <span class="sb-score-val">${item.score}</span>
-        <button class="sb-btn sb-plus" onclick="changeScore(${idx}, 1)">+1</button>
-        <button class="sb-btn sb-del" onclick="removeScoreboardTeam(${idx})" title="ลบ">✕</button>
+        <button class="sb-step-btn sb-minus" onclick="changeTeamScore(${i}, -1)">-</button>
+        <span class="sb-score">${t.points}</span>
+        <button class="sb-step-btn sb-plus" onclick="changeTeamScore(${i}, 1)">+</button>
+        <button class="sb-del-btn" onclick="removeScoreTeam(${i})" title="ลบทีม">×</button>
       </div>
     </div>
   `).join('');
 };
 
-// โหลดการตั้งค่าชื่อตู้เมื่อเปิดหน้าเว็บ
-window.addEventListener('DOMContentLoaded', () => {
+// 5. ตกแต่งป้ายชื่อตู้ & สติกเกอร์ (Custom Branding)
+window.openCustomBrandModal = function() {
+  if (!window.checkVipAccess('ตกแต่งป้ายชื่อตู้ & สติกเกอร์')) return;
+  const b = window.vipShowtime.brand;
+  document.getElementById('customTitleInput').value = b.title;
+  document.getElementById('customSubInput').value = b.sub;
+  document.getElementById('customStickerLeftInput').value = b.left;
+  document.getElementById('customStickerRightInput').value = b.right;
+  window.openModal('customBrandModal');
+};
+
+window.saveCustomBrand = function() {
+  window.vipShowtime.brand = {
+    title: document.getElementById('customTitleInput').value.trim() || 'MunMun Gacha',
+    sub: document.getElementById('customSubInput').value.trim() || 'ARCADE',
+    left: document.getElementById('customStickerLeftInput').value.trim() || '★ 100% LUCKY',
+    right: document.getElementById('customStickerRightInput').value.trim() || 'SPIN ME! ✦'
+  };
+  localStorage.setItem('munmun_vip_brand', JSON.stringify(window.vipShowtime.brand));
   window.applyCustomBrand();
-});
+  window.closeModal('customBrandModal');
+};
+
+window.resetCustomBrand = function() {
+  window.vipShowtime.brand = { title: 'MunMun Gacha', sub: 'ARCADE', left: '★ 100% LUCKY', right: 'SPIN ME! ✦' };
+  localStorage.setItem('munmun_vip_brand', JSON.stringify(window.vipShowtime.brand));
+  window.applyCustomBrand();
+  window.closeModal('customBrandModal');
+};
+
+window.applyCustomBrand = function() {
+  const b = window.vipShowtime.brand;
+  const tEl = document.getElementById('brandTitleText');
+  const sEl = document.getElementById('brandSubText');
+  const lEl = document.getElementById('stickerLeftText');
+  const rEl = document.getElementById('stickerRightText');
+  if (tEl) tEl.innerText = b.title;
+  if (sEl) sEl.innerText = b.sub;
+  if (lEl) lEl.innerText = b.left;
+  if (rEl) rEl.innerText = b.right;
+};
+
+// 6. VIP QR Live: สร้าง QR Code การ์ดรางวัล / โจทย์ให้ผู้เล่นสแกนรับบนมือถือ
+window.openLiveResultQrModal = function() {
+  if (!window.checkVipAccess('VIP QR Live สร้างการ์ดรางวัลบนมือถือ')) return;
+  if (!window.lastSpunResults || window.lastSpunResults.length === 0) {
+    alert('ยังไม่มีผลลัพธ์การหมุนในรอบนี้ครับ');
+    return;
+  }
+
+  const p1 = window.lastSpunResults[0];
+  const p2 = window.lastSpunResults[1] || null;
+  const finalString = p2 ? `${p1.text} & ${p2.text}` : p1.text;
+  const isJackpot = p1.isJackpot || (p2 && p2.isJackpot);
+  const brandTitle = window.vipShowtime.brand.title || 'MunMun Gacha';
+  const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+  const payload = JSON.stringify({
+    t: finalString,
+    j: isJackpot ? 1 : 0,
+    b: brandTitle,
+    tm: timeStr
+  });
+
+  const encoded = btoa(encodeURIComponent(payload));
+  const baseUrl = window.location.origin + window.location.pathname;
+  const liveCardUrl = `${baseUrl}?prize=${encoded}`;
+
+  document.getElementById('liveQrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(liveCardUrl)}`;
+  document.getElementById('livePrizePreviewText').innerText = finalString;
+  document.getElementById('liveCardLinkInput').value = liveCardUrl;
+
+  window.openModal('liveResultQrModal');
+};
+
+window.copyLiveCardLink = function() {
+  const inp = document.getElementById('liveCardLinkInput');
+  if (!inp) return;
+  inp.select();
+  navigator.clipboard.writeText(inp.value);
+  alert('คัดลอกลิงก์การ์ดรางวัลเรียบร้อยแล้วครับ!');
+};
+
+// ตรวจสอบหากผู้เล่นเปิดลิงก์จากการสแกน QR การ์ดรางวัลบนมือถือ (?prize=...)
+window.checkIncomingPrizeCard = function() {
+  const params = new URLSearchParams(window.location.search);
+  const prizeParam = params.get('prize');
+  if (!prizeParam) return false;
+
+  try {
+    const rawJson = decodeURIComponent(atob(prizeParam));
+    const data = JSON.parse(rawJson);
+
+    document.getElementById('mobileCardBrand').innerText = data.b || 'MunMun Gacha';
+    document.getElementById('mobileCardText').innerText = data.t || 'รางวัลพิเศษ';
+    document.getElementById('mobileCardTime').innerText = `บันทึกเมื่อเวลา ${data.tm || '-'} น.`;
+
+    const badge = document.getElementById('mobileCardJackpotBadge');
+    if (badge) badge.style.display = data.j === 1 ? 'inline-block' : 'none';
+
+    const overlay = document.getElementById('mobilePrizeCardOverlay');
+    if (overlay) overlay.style.display = 'flex';
+
+    if (typeof confetti === 'function') {
+      setTimeout(() => confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } }), 300);
+    }
+    if (window.lucide) window.lucide.createIcons();
+    return true;
+  } catch (e) {
+    console.error("Invalid prize card:", e);
+    return false;
+  }
+};
+
+window.closeMobilePrizeCard = function() {
+  const overlay = document.getElementById('mobilePrizeCardOverlay');
+  if (overlay) overlay.style.display = 'none';
+  window.history.replaceState({}, document.title, window.location.pathname);
+};
+
+// โหลดค่าเริ่มต้น
+setTimeout(() => {
+  window.applyCustomBrand();
+  window.checkIncomingPrizeCard();
+}, 100);

@@ -1,20 +1,22 @@
-const CACHE_NAME = 'munmun-gacha-v3';
+const CACHE_NAME = 'munmun-gacha-v4-complete';
 const ASSETS = [
   './',
   './index.html',
-  './logo.svg',
   './manifest.json',
   './css/style.css',
+  './css/vip-features.css',
+  './css/community.css',
   './js/themes.js',
   './js/physics.js',
-  './js/firebase.js',
+  './js/vip-features.js',
+  './js/community.js',
   './js/app.js'
 ];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
 });
 
@@ -27,6 +29,7 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
   e.respondWith(
     fetch(e.request).catch(() => caches.match(e.request))
   );
