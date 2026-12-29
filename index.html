@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MunMun Gacha - ตู้กาชาปองอัจฉริยะ 8 กลุ่มสาระฯ</title>
-  <!-- เชื่อมไฟล์ตั้งค่าแอป (PWA Manifest) -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#ff7eb3">
   <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
@@ -33,17 +32,17 @@
     /* แถบด้านบน */
     .top-nav {
       width: 100%;
-      max-width: 850px;
+      max-width: 880px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5px;
+      margin-bottom: 8px;
       flex-wrap: wrap;
       gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 8px; }
     .brand h1 { color: var(--text-title); margin: 0; font-size: 26px; }
-    .nav-actions { display: flex; gap: 8px; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
       font-family: 'Mali', cursive;
       font-size: 13px;
@@ -55,9 +54,24 @@
       font-weight: bold;
       cursor: pointer;
       transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .pill-btn:hover { background: var(--bg-card); }
     .vip-badge { background: linear-gradient(45deg, #ffd700, #ffa500); color: white; border: none; }
+    .vip-active { background: linear-gradient(45deg, #00c853, #64dd17); color: white; border: none; }
+    .user-chip {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #f8f9fa;
+      padding: 4px 12px 4px 6px;
+      border-radius: 20px;
+      border: 1px solid #e9ecef;
+      font-size: 13px;
+    }
+    .user-chip img { width: 24px; height: 24px; border-radius: 50%; }
 
     /* ตัวเลือกธีม 8 กลุ่มสาระฯ */
     .theme-bar {
@@ -65,7 +79,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 6px;
-      max-width: 750px;
+      max-width: 780px;
       margin: 10px 0;
     }
     .theme-btn {
@@ -84,6 +98,7 @@
       color: var(--text-title);
       font-weight: bold;
     }
+    .theme-btn.locked { opacity: 0.75; }
 
     /* โครงสร้างหลัก */
     .main-container {
@@ -92,7 +107,7 @@
       justify-content: center;
       gap: 25px;
       width: 100%;
-      max-width: 850px;
+      max-width: 880px;
       margin-top: 10px;
     }
 
@@ -167,17 +182,13 @@
     .control-panel {
       flex: 1;
       min-width: 300px;
-      max-width: 440px;
+      max-width: 460px;
       background: #ffffff;
       border: 3px solid #f0f0f0;
       border-radius: 25px;
       padding: 20px;
     }
-    .preset-box {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .preset-box { display: flex; gap: 6px; margin-bottom: 12px; }
     select, input[type="text"] {
       font-family: 'Mali', cursive;
       padding: 8px 12px;
@@ -190,7 +201,7 @@
     textarea {
       font-family: 'Mali', cursive;
       width: 100%;
-      height: 145px;
+      height: 150px;
       border: 2px solid var(--border-color);
       border-radius: 15px;
       padding: 12px;
@@ -216,6 +227,7 @@
       font-size: 13px;
     }
     .small-btn:hover { background: #e2e6ea; }
+    .sync-status { font-size: 12px; color: #888; margin-bottom: 8px; }
 
     /* ป๊อปอัป (Modal) */
     .modal-overlay {
@@ -232,8 +244,8 @@
       border: 5px solid var(--accent-color);
       border-radius: 30px;
       padding: 25px;
-      max-width: 90%;
-      width: 400px;
+      max-width: 92%;
+      width: 420px;
       text-align: center;
       animation: popIn 0.3s ease;
     }
@@ -248,6 +260,15 @@
       margin: 18px 0;
       word-break: break-word;
     }
+    .vip-perks {
+      text-align: left;
+      background: #fff9e6;
+      padding: 15px;
+      border-radius: 15px;
+      font-size: 14px;
+      margin: 15px 0;
+      line-height: 1.7;
+    }
   </style>
 </head>
 <body>
@@ -259,7 +280,13 @@
     </div>
     <div class="nav-actions">
       <button class="pill-btn" onclick="openShareModal()">📤 แชร์ตู้ / QR</button>
-      <button class="pill-btn vip-badge" onclick="alert('เร็วๆ นี้ในบทที่ 5: ระบบปลดล็อก VIP อัตโนมัติด้วย PromptPay!')">👑 ปลดล็อก VIP</button>
+      <button class="pill-btn vip-badge" id="vipBtn" onclick="openVipModal()">👑 อัปเกรด VIP</button>
+      <button class="pill-btn" id="loginBtn" onclick="loginWithGoogle()">🔑 เข้าสู่ระบบ Google</button>
+      <div class="user-chip" id="userChip">
+        <img id="userAvatar" src="" alt="avatar">
+        <span id="userName">ครูแบงค์</span>
+        <button onclick="logoutUser()" style="border:none; background:none; color:#ff4d4f; cursor:pointer; font-family:'Mali'; font-size:12px;">ออก</button>
+      </div>
     </div>
   </div>
 
@@ -277,6 +304,7 @@
 
     <!-- แผงจัดการชุดรายการ -->
     <div class="control-panel">
+      <div class="sync-status" id="syncStatus">☁️ โหมดผู้เยี่ยมชม (บันทึกในเครื่องนี้)</div>
       <div style="font-weight: bold; margin-bottom: 6px; font-size: 14px;">📂 ชุดรายการที่บันทึกไว้:</div>
       <div class="preset-box">
         <select id="presetSelect" onchange="loadPreset()">
@@ -327,17 +355,64 @@
     </div>
   </div>
 
-  <script>
+  <!-- หน้าต่างอัปเกรด VIP & สนับสนุน -->
+  <div class="modal-overlay" id="vipModal" onclick="closeModal('vipModal')">
+    <div class="modal-card" style="border-color: #ffa500;" onclick="event.stopPropagation()">
+      <div style="font-size: 42px;">👑</div>
+      <h3 style="margin: 5px 0; color: #e68a00;">MunMun Gacha VIP</h3>
+      <p style="font-size: 13px; color: #666; margin: 0;">ปลดล็อกฟีเจอร์ครบครันสำหรับคุณครูยุคดิจิทัล</p>
+      <div class="vip-perks">
+        ✅ ปลดล็อกธีมตู้กาชาครบทั้ง <b>8 กลุ่มสาระการเรียนรู้</b><br>
+        ✅ บันทึกชุดรายการบน Cloud ซิงก์ข้ามอุปกรณ์ไม่จำกัด<br>
+        ✅ สนับสนุนการพัฒนาสื่อการเรียนรู้ฟรีสำหรับครูไทย
+      </div>
+      <!-- ปุ่มลิงก์ชำระเงิน Stripe Payment Link (นำลิงก์มาใส่ในบทถัดไป) -->
+      <button class="spin-btn" style="background: linear-gradient(45deg, #ffd700, #ffa500); box-shadow: 0 4px 0 #cc8400; font-size: 17px; padding: 12px;" onclick="handlePaymentClick()">
+        💳 สนับสนุน & ปลดล็อก VIP (99 บาท / ตลอดชีพ)
+      </button>
+      <div style="margin-top: 12px; font-size: 12px; color: #888;">
+        *ระบบจะตรวจสอบยอดและปลดล็อกให้อัตโนมัติหลังชำระเงิน
+      </div>
+    </div>
+  </div>
+
+  <!-- เชื่อมต่อ Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyANpNgIYSxAAvMbwrqBOjrkws_ZcOkYZjs",
+      authDomain: "munmun-gacha.firebaseapp.com",
+      projectId: "munmun-gacha",
+      storageBucket: "munmun-gacha.firebasestorage.app",
+      messagingSenderId: "889609374105",
+      appId: "1:889609374105:web:d2ad92efc1ca59889a6b08",
+      measurementId: "G-5MVNMMG9CT"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    // ตัวแปรสถานะผู้ใช้ปัจจุบัน
+    window.currentUser = null;
+    window.isUserVip = false;
+    window.cloudPresets = {};
+
+    // 4 ธีมแรกเปิดให้ใช้ฟรี อีก 5 ธีมเป็น VIP
     const themes = [
-      { id: 'general', name: '🌸 ทั่วไป', badge: '🌸 โหมดทั่วไป: พาสเทลคลาสสิก', icon: '🔮', bg: '#fff5f8', border: '#ffb3d1', accent: '#ff7eb3', shadow: '#e05a92', text: '#ff65a3' },
-      { id: 'thai', name: '🇹🇭 ภาษาไทย', badge: '📜 กลุ่มสาระฯ ภาษาไทย', icon: '🪶', bg: '#fff9eb', border: '#f5d076', accent: '#e6a82e', shadow: '#b88014', text: '#c98a12' },
-      { id: 'math', name: '📐 คณิตศาสตร์', badge: '🔢 กลุ่มสาระฯ คณิตศาสตร์', icon: '🧊', bg: '#eef7ff', border: '#90caf9', accent: '#42a5f5', shadow: '#1e88e5', text: '#1976d2' },
-      { id: 'sci', name: '💻 วิทย์และเทคโนโลยี', badge: '🚀 กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี', icon: '🧬', bg: '#f3efff', border: '#b39ddb', accent: '#7e57c2', shadow: '#5e35b1', text: '#673ab7' },
-      { id: 'social', name: '🌏 สังคมศึกษาฯ', badge: '🏛️ กลุ่มสาระฯ สังคมศึกษาฯ', icon: '🧭', bg: '#fff3e6', border: '#ffcc80', accent: '#ffa726', shadow: '#fb8c00', text: '#ef6c00' },
-      { id: 'pe', name: '⚽ สุขศึกษาและพลศึกษา', badge: '🏅 กลุ่มสาระฯ สุขศึกษาและพลศึกษา', icon: '⚡', bg: '#edfaf1', border: '#a5d6a7', accent: '#66bb6a', shadow: '#43a047', text: '#2e7d32' },
-      { id: 'art', name: '🎨 ศิลปะ', badge: '🖌️ กลุ่มสาระฯ ศิลปะ', icon: '🎵', bg: '#fff0f3', border: '#f48fb1', accent: '#ec407a', shadow: '#d81b60', text: '#c2185b' },
-      { id: 'career', name: '🍳 การงานอาชีพ', badge: '🌱 กลุ่มสาระฯ การงานอาชีพ', icon: '🧰', bg: '#f5f2eb', border: '#bcaaa4', accent: '#8d6e63', shadow: '#6d4c41', text: '#5d4037' },
-      { id: 'lang', name: '✈️ ภาษาต่างประเทศ', badge: '🌍 กลุ่มสาระฯ ภาษาต่างประเทศ', icon: '📮', bg: '#e8f8f5', border: '#80cbc4', accent: '#26a69a', shadow: '#00897b', text: '#00796b' }
+      { id: 'general', vip: false, name: '🌸 ทั่วไป', badge: '🌸 โหมดทั่วไป: พาสเทลคลาสสิก', icon: '🔮', bg: '#fff5f8', border: '#ffb3d1', accent: '#ff7eb3', shadow: '#e05a92', text: '#ff65a3' },
+      { id: 'thai', vip: false, name: '🇹🇭 ภาษาไทย', badge: '📜 กลุ่มสาระฯ ภาษาไทย', icon: '🪶', bg: '#fff9eb', border: '#f5d076', accent: '#e6a82e', shadow: '#b88014', text: '#c98a12' },
+      { id: 'math', vip: false, name: '📐 คณิตศาสตร์', badge: '🔢 กลุ่มสาระฯ คณิตศาสตร์', icon: '🧊', bg: '#eef7ff', border: '#90caf9', accent: '#42a5f5', shadow: '#1e88e5', text: '#1976d2' },
+      { id: 'sci', vip: false, name: '💻 วิทย์และเทคโนโลยี', badge: '🚀 กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี', icon: '🧬', bg: '#f3efff', border: '#b39ddb', accent: '#7e57c2', shadow: '#5e35b1', text: '#673ab7' },
+      { id: 'social', vip: true, name: '🌏 สังคมศึกษาฯ', badge: '🏛️ กลุ่มสาระฯ สังคมศึกษาฯ', icon: '🧭', bg: '#fff3e6', border: '#ffcc80', accent: '#ffa726', shadow: '#fb8c00', text: '#ef6c00' },
+      { id: 'pe', vip: true, name: '⚽ สุขศึกษาและพลศึกษา', badge: '🏅 กลุ่มสาระฯ สุขศึกษาและพลศึกษา', icon: '⚡', bg: '#edfaf1', border: '#a5d6a7', accent: '#66bb6a', shadow: '#43a047', text: '#2e7d32' },
+      { id: 'art', vip: true, name: '🎨 ศิลปะ', badge: '🖌️ กลุ่มสาระฯ ศิลปะ', icon: '🎵', bg: '#fff0f3', border: '#f48fb1', accent: '#ec407a', shadow: '#d81b60', text: '#c2185b' },
+      { id: 'career', vip: true, name: '🍳 การงานอาชีพ', badge: '🌱 กลุ่มสาระฯ การงานอาชีพ', icon: '🧰', bg: '#f5f2eb', border: '#bcaaa4', accent: '#8d6e63', shadow: '#6d4c41', text: '#5d4037' },
+      { id: 'lang', vip: true, name: '✈️ ภาษาต่างประเทศ', badge: '🌍 กลุ่มสาระฯ ภาษาต่างประเทศ', icon: '📮', bg: '#e8f8f5', border: '#80cbc4', accent: '#26a69a', shadow: '#00897b', text: '#00796b' }
     ];
 
     const ballColors = ['#ffadad', '#ffd6a5', '#fdffb6', '#caffbf', '#9bf6ff', '#a0c4ff', '#bdb2ff', '#ffc6ff'];
@@ -345,21 +420,32 @@
     let currentThemeId = 'general';
     let backupItems = '';
 
-    // สร้างปุ่มธีม
-    const themeBar = document.getElementById('themeBar');
-    themes.forEach((t, index) => {
-      const btn = document.createElement('button');
-      btn.className = 'theme-btn' + (index === 0 ? ' active' : '');
-      btn.id = 'btn-' + t.id;
-      btn.innerText = t.name;
-      btn.onclick = () => applyTheme(t);
-      themeBar.appendChild(btn);
-    });
+    // สร้างปุ่มธีมพร้อมเช็กแม่กุญแจ VIP
+    window.renderThemeButtons = function() {
+      const themeBar = document.getElementById('themeBar');
+      themeBar.innerHTML = '';
+      themes.forEach((t) => {
+        const btn = document.createElement('button');
+        const isLocked = t.vip && !window.isUserVip;
+        btn.className = 'theme-btn' + (t.id === currentThemeId ? ' active' : '') + (isLocked ? ' locked' : '');
+        btn.id = 'btn-' + t.id;
+        btn.innerText = isLocked ? `🔒 ${t.name}` : t.name;
+        btn.onclick = () => {
+          if (isLocked) {
+            openVipModal();
+          } else {
+            applyTheme(t);
+          }
+        };
+        themeBar.appendChild(btn);
+      });
+    };
 
-    function applyTheme(t) {
+    window.applyTheme = function(t) {
       currentThemeId = t.id;
       document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('btn-' + t.id).classList.add('active');
+      const activeBtn = document.getElementById('btn-' + t.id);
+      if (activeBtn) activeBtn.classList.add('active');
       document.documentElement.style.setProperty('--bg-card', t.bg);
       document.documentElement.style.setProperty('--border-color', t.border);
       document.documentElement.style.setProperty('--accent-color', t.accent);
@@ -368,9 +454,135 @@
       document.getElementById('themeBadge').innerText = t.badge;
       currentIcon = t.icon;
       syncBalls();
+    };
+
+    // ระบบล็อกอินด้วย Google
+    window.loginWithGoogle = async function() {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (error) {
+        alert('ไม่สามารถเข้าสู่ระบบได้: ' + error.message);
+      }
+    };
+
+    window.logoutUser = async function() {
+      await signOut(auth);
+    };
+
+    // ตรวจจับสถานะล็อกอิน & ซิงก์ข้อมูล VIP แบบ Real-time
+    onAuthStateChanged(auth, async (user) => {
+      window.currentUser = user;
+      if (user) {
+        document.getElementById('loginBtn').style.display = 'none';
+        document.getElementById('userChip').style.display = 'flex';
+        document.getElementById('userAvatar').src = user.photoURL || '';
+        document.getElementById('userName').innerText = user.displayName.split(' ')[0];
+        document.getElementById('syncStatus').innerText = '☁️ ซิงก์ข้อมูลบนคลาวด์แล้ว (' + user.email + ')';
+
+        // ฟังการเปลี่ยนแปลงสถานะ VIP และชุดรายการจาก Firestore แบบ Real-time
+        const userRef = doc(db, 'users', user.uid);
+        onSnapshot(userRef, async (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            window.isUserVip = data.isVip === true;
+            window.cloudPresets = data.presets || {};
+          } else {
+            // สร้างเอกสารผู้ใช้ใหม่ครั้งแรก
+            await setDoc(userRef, { email: user.email, isVip: false, presets: {} });
+            window.isUserVip = false;
+            window.cloudPresets = {};
+          }
+          updateVipUI();
+          refreshPresetDropdown();
+        });
+      } else {
+        document.getElementById('loginBtn').style.display = 'inline-flex';
+        document.getElementById('userChip').style.display = 'none';
+        document.getElementById('syncStatus').innerText = '☁️ โหมดผู้เยี่ยมชม (บันทึกในเครื่องนี้)';
+        window.isUserVip = false;
+        updateVipUI();
+        refreshPresetDropdown();
+      }
+    });
+
+    function updateVipUI() {
+      const vipBtn = document.getElementById('vipBtn');
+      if (window.isUserVip) {
+        vipBtn.innerText = '👑 สมาชิก VIP';
+        vipBtn.classList.add('vip-active');
+      } else {
+        vipBtn.innerText = '👑 อัปเกรด VIP';
+        vipBtn.classList.remove('vip-active');
+      }
+      renderThemeButtons();
     }
 
-    function syncBalls() {
+    // ระบบบันทึกชุดรายการ (รองรับทั้ง Cloud เมื่อล็อกอิน และ LocalStorage เมื่อไม่ล็อกอิน)
+    window.refreshPresetDropdown = function() {
+      const presets = window.currentUser
+        ? window.cloudPresets
+        : JSON.parse(localStorage.getItem('munmun_presets') || '{}');
+      const select = document.getElementById('presetSelect');
+      select.innerHTML = '<option value="default">-- เลือกชุดรายการที่บันทึก --</option>';
+      Object.keys(presets).forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.innerText = name;
+        select.appendChild(opt);
+      });
+    };
+
+    window.saveNewPreset = async function() {
+      const name = prompt('ตั้งชื่อชุดรายการนี้ (เช่น โค้ดเควสต์ 5Es ป.4):');
+      if (!name || !name.trim()) return;
+      const newEntry = { theme: currentThemeId, text: document.getElementById('itemInput').value };
+
+      if (window.currentUser) {
+        window.cloudPresets[name.trim()] = newEntry;
+        await setDoc(doc(db, 'users', window.currentUser.uid), { presets: window.cloudPresets }, { merge: true });
+      } else {
+        const presets = JSON.parse(localStorage.getItem('munmun_presets') || '{}');
+        presets[name.trim()] = newEntry;
+        localStorage.setItem('munmun_presets', JSON.stringify(presets));
+      }
+      refreshPresetDropdown();
+      document.getElementById('presetSelect').value = name.trim();
+      alert('บันทึกชุดรายการ "' + name.trim() + '" เรียบร้อยแล้ว!');
+    };
+
+    window.loadPreset = function() {
+      const name = document.getElementById('presetSelect').value;
+      if (name === 'default') return;
+      const presets = window.currentUser
+        ? window.cloudPresets
+        : JSON.parse(localStorage.getItem('munmun_presets') || '{}');
+      if (presets[name]) {
+        document.getElementById('itemInput').value = presets[name].text;
+        backupItems = presets[name].text;
+        const foundTheme = themes.find(t => t.id === presets[name].theme);
+        if (foundTheme && (!foundTheme.vip || window.isUserVip)) applyTheme(foundTheme);
+        syncBalls();
+      }
+    };
+
+    window.deletePreset = async function() {
+      const name = document.getElementById('presetSelect').value;
+      if (name === 'default') return;
+      if (!confirm('ต้องการลบชุดรายการ "' + name + '" ใช่ไหมครับ?')) return;
+
+      if (window.currentUser) {
+        delete window.cloudPresets[name];
+        await setDoc(doc(db, 'users', window.currentUser.uid), { presets: window.cloudPresets }, { merge: true });
+      } else {
+        const presets = JSON.parse(localStorage.getItem('munmun_presets') || '{}');
+        delete presets[name];
+        localStorage.setItem('munmun_presets', JSON.stringify(presets));
+      }
+      refreshPresetDropdown();
+    };
+
+    // ฟังก์ชันตู้กาชาปองและเสียง
+    window.syncBalls = function() {
       const items = getItems();
       const globe = document.getElementById('glassGlobe');
       globe.innerHTML = '';
@@ -384,7 +596,7 @@
         globe.appendChild(ball);
       }
       document.getElementById('ballCountText').innerText = `ลูกบอลในตู้: ${items.length} ลูก`;
-    }
+    };
 
     function getItems() {
       return document.getElementById('itemInput').value.split('\n').map(s => s.trim()).filter(s => s !== '');
@@ -415,7 +627,7 @@
       }
     }
 
-    function spinGacha() {
+    window.spinGacha = function() {
       const items = getItems();
       if (items.length === 0) {
         alert('ลูกบอลหมดตู้แล้ว! กดปุ่ม "รีเซ็ตตู้" หรือพิมพ์รายการเพิ่มได้เลยครับ');
@@ -449,110 +661,62 @@
         document.getElementById('modalResultText').innerText = chosen;
         document.getElementById('resultModal').style.display = 'flex';
       }, 1200);
-    }
+    };
 
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    window.closeModal = function(id) { document.getElementById(id).style.display = 'none'; };
+    window.openVipModal = function() { document.getElementById('vipModal').style.display = 'flex'; };
 
-    function resetMachine() {
+    window.handlePaymentClick = function() {
+      if (!window.currentUser) {
+        alert('กรุณากดปุ่ม "เข้าสู่ระบบ Google" มุมขวาบนก่อนชำระเงิน เพื่อให้ระบบผูกสิทธิ์ VIP เข้ากับบัญชีของคุณอัตโนมัติครับ');
+        closeModal('vipModal');
+        loginWithGoogle();
+        return;
+      }
+      alert('พร้อมเชื่อมต่อลิงก์ชำระเงิน PromptPay แล้ว! (เราจะสร้างลิงก์รับเงินอัตโนมัติในขั้นตอนถัดไปครับ)');
+    };
+
+    window.resetMachine = function() {
       if (backupItems) {
         document.getElementById('itemInput').value = backupItems;
         backupItems = '';
         syncBalls();
       }
-    }
+    };
 
-    // --- ระบบบันทึกชุดรายการลงเครื่อง (LocalStorage) ---
-    function refreshPresetDropdown() {
-      const presets = JSON.parse(localStorage.getItem('munmun_presets') || '{}');
-      const select = document.getElementById('presetSelect');
-      select.innerHTML = '<option value="default">-- เลือกชุดรายการที่บันทึก --</option>';
-      Object.keys(presets).forEach(name => {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.innerText = name;
-        select.appendChild(opt);
-      });
-    }
-
-    function saveNewPreset() {
-      const name = prompt('ตั้งชื่อชุดรายการนี้ (เช่น โค้ดเควสต์ 5Es ป.4):');
-      if (!name || !name.trim()) return;
-      const presets = JSON.parse(localStorage.getItem('munmun_presets') || '{}');
-      presets[name.trim()] = {
-        theme: currentThemeId,
-        text: document.getElementById('itemInput').value
-      };
-      localStorage.setItem('munmun_presets', JSON.stringify(presets));
-      refreshPresetDropdown();
-      document.getElementById('presetSelect').value = name.trim();
-      alert('บันทึกชุดรายการ "' + name.trim() + '" เรียบร้อยแล้ว!');
-    }
-
-    function loadPreset() {
-      const name = document.getElementById('presetSelect').value;
-      if (name === 'default') return;
-      const presets = JSON.parse(localStorage.getItem('munmun_presets') || '{}');
-      if (presets[name]) {
-        document.getElementById('itemInput').value = presets[name].text;
-        backupItems = presets[name].text;
-        const foundTheme = themes.find(t => t.id === presets[name].theme);
-        if (foundTheme) applyTheme(foundTheme);
-        syncBalls();
-      }
-    }
-
-    function deletePreset() {
-      const name = document.getElementById('presetSelect').value;
-      if (name === 'default') return;
-      if (confirm('ต้องการลบชุดรายการ "' + name + '" ใช่ไหมครับ?')) {
-        const presets = JSON.parse(localStorage.getItem('munmun_presets') || '{}');
-        delete presets[name];
-        localStorage.setItem('munmun_presets', JSON.stringify(presets));
-        refreshPresetDropdown();
-      }
-    }
-
-    // --- ระบบแชร์ลิงก์และ QR Code ---
-    function openShareModal() {
-      const data = encodeURIComponent(JSON.stringify({
-        t: currentThemeId,
-        i: document.getElementById('itemInput').value
-      }));
+    window.openShareModal = function() {
+      const data = encodeURIComponent(JSON.stringify({ t: currentThemeId, i: document.getElementById('itemInput').value }));
       const baseUrl = window.location.href.split('?')[0];
       const shareUrl = `${baseUrl}?box=${data}`;
       document.getElementById('shareUrlInput').value = shareUrl;
       document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(shareUrl)}`;
       document.getElementById('shareModal').style.display = 'flex';
-    }
+    };
 
-    function copyShareLink() {
+    window.copyShareLink = function() {
       const input = document.getElementById('shareUrlInput');
       input.select();
       navigator.clipboard.writeText(input.value);
-      alert('คัดลอกลิงก์ตู้กาชาเรียบร้อยแล้ว! ส่งให้เพื่อนครูหรือนักเรียนได้เลย');
-    }
-
-    // โหลดข้อมูลจากลิงก์แชร์อัตโนมัติ (ถ้าเปิดผ่านลิงก์แชร์)
-    window.onload = () => {
-      refreshPresetDropdown();
-      const params = new URLSearchParams(window.location.search);
-      const boxData = params.get('box');
-      if (boxData) {
-        try {
-          const parsed = JSON.parse(decodeURIComponent(boxData));
-          if (parsed.i) document.getElementById('itemInput').value = parsed.i;
-          const foundTheme = themes.find(t => t.id === parsed.t);
-          if (foundTheme) applyTheme(foundTheme);
-        } catch (e) {}
-      }
-      syncBalls();
+      alert('คัดลอกลิงก์ตู้กาชาเรียบร้อยแล้ว!');
     };
 
-// ลงทะเบียน Service Worker (วางนอก window.onload จะทำงานชัวร์ที่สุดครับ)
+    // เริ่มต้นทำงาน
+    renderThemeButtons();
+    refreshPresetDropdown();
+    const params = new URLSearchParams(window.location.search);
+    const boxData = params.get('box');
+    if (boxData) {
+      try {
+        const parsed = JSON.parse(decodeURIComponent(boxData));
+        if (parsed.i) document.getElementById('itemInput').value = parsed.i;
+        const foundTheme = themes.find(t => t.id === parsed.t);
+        if (foundTheme) applyTheme(foundTheme);
+      } catch (e) {}
+    }
+    syncBalls();
+
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => console.log('MunMun Gacha App Ready!'))
-        .catch((err) => console.log('SW Error:', err));
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   </script>
 </body>
