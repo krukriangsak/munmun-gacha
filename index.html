@@ -673,7 +673,9 @@
         loginWithGoogle();
         return;
       }
-      alert('พร้อมเชื่อมต่อลิงก์ชำระเงิน PromptPay แล้ว! (เราจะสร้างลิงก์รับเงินอัตโนมัติในขั้นตอนถัดไปครับ)');
+      // แนบรหัส UID ของผู้ใช้ไปกับลิงก์ Stripe เพื่อให้ระบบรู้ว่าใครเป็นคนจ่าย
+      const stripeUrl = `https://buy.stripe.com/test_dRmeV62x48e8eTS4681sQ00?client_reference_id=${window.currentUser.uid}&prefilled_email=${encodeURIComponent(window.currentUser.email)}`;
+      window.location.href = stripeUrl;
     };
 
     window.resetMachine = function() {
@@ -714,6 +716,11 @@
       } catch (e) {}
     }
     syncBalls();
+
+    if (params.get('payment') === 'success') {
+      alert('🎉 ขอบคุณที่สนับสนุน MunMun Gacha! ระบบกำลังปลดล็อก VIP ให้อัตโนมัติครับ');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
