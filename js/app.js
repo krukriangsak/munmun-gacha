@@ -284,7 +284,6 @@ window.spinGacha = function() {
     window.spinHistory.unshift(displayText);
     renderSpinHistory();
 
-    // ลบรายการออกหากเปิด "สุ่มได้แล้วนำออก"
     if (document.getElementById('removeAfterSpin').checked) {
       const lines = document.getElementById('itemInput').value.split('\n').map(s => s.trim()).filter(s => s !== '');
       const updatedLines = lines.filter(l => {
@@ -295,7 +294,6 @@ window.spinGacha = function() {
       window.syncBalls();
     }
 
-    // เช็กสถานะโหมด Battle Royale หรือเรทโอกาสออก
     const brBadge = document.getElementById('brStatusBadge');
     const chosenWeight = chosenObj1.weight || 1;
     const totalBallsCount = weightedEntries.length;
@@ -568,7 +566,7 @@ window.openVipModal = function() {
 window.checkoutVIP = function() {
   if (!window.currentUser) {
     alert('กรุณากด "เข้าสู่ระบบ Google" ด้านบนก่อนอัปเกรด VIP นะครับ เพื่อให้ระบบผูกสิทธิ์ VIP กับบัญชีของคุณตลอดชีพ');
-    if (typeof window.loginWithGoogle === 'function') window.loginWithGoogle();
+    window.handleLoginClick();
     return;
   }
   const emailParam = encodeURIComponent(window.currentUser.email || '');
@@ -576,44 +574,44 @@ window.checkoutVIP = function() {
   window.location.href = `${STRIPE_PAYMENT_LINK}?prefilled_email=${emailParam}&client_reference_id=${uidParam}`;
 };
 
-// ================= ระบบจัดการหลังบ้าน (Admin Panel) =================
+// ================= ระบบจัดการหลังบ้าน (Admin Panel - ใช้ admin / munmun2026) =================
 window.openAdminModal = function() {
   const modal = document.getElementById('adminModal');
   if (!modal) return;
   modal.style.display = 'flex';
 
-  // หากล็อกอินด้วยบัญชีแอดมินอยู่แล้ว หรือเคยปลดล็อกในรอบนี้ ให้เข้าหน้าจัดการทันที
-  const isOwnerEmail = window.currentUser && (
-    window.currentUser.email === 'krukriangsak@gmail.com' ||
-    (window.currentUser.email && window.currentUser.email.includes('kriangsak'))
-  );
-
-  if (isOwnerEmail || sessionStorage.getItem('munmun_admin_unlocked') === 'true') {
-    sessionStorage.setItem('munmun_admin_unlocked', 'true');
+  if (sessionStorage.getItem('munmun_admin_unlocked') === 'true') {
     document.getElementById('adminLoginBox').style.display = 'none';
     document.getElementById('adminDashboardContent').style.display = 'block';
     if (typeof window.loadAdminData === 'function') window.loadAdminData();
   } else {
     document.getElementById('adminLoginBox').style.display = 'block';
     document.getElementById('adminDashboardContent').style.display = 'none';
+    const userInp = document.getElementById('adminUserInput');
+    const passInp = document.getElementById('adminPassInput');
+    if (userInp) userInp.value = '';
+    if (passInp) passInp.value = '';
   }
   if (window.lucide) window.lucide.createIcons();
 };
 
 window.verifyAdminLogin = function() {
-  const passInput = document.getElementById('adminPassInput');
-  if (!passInput) return;
-  const val = passInput.value.trim();
+  const userInp = document.getElementById('adminUserInput');
+  const passInp = document.getElementById('adminPassInput');
+  if (!userInp || !passInp) return;
 
-  // รองรับรหัสผ่านแอดมิน
-  if (val === 'admin1234' || val === 'krukriangsak' || val === '123456') {
+  const username = userInp.value.trim();
+  const password = passInp.value.trim();
+
+  if (username === 'admin' && password === 'munmun2026') {
     sessionStorage.setItem('munmun_admin_unlocked', 'true');
     document.getElementById('adminLoginBox').style.display = 'none';
     document.getElementById('adminDashboardContent').style.display = 'block';
-    passInput.value = '';
+    userInp.value = '';
+    passInp.value = '';
     if (typeof window.loadAdminData === 'function') window.loadAdminData();
   } else {
-    alert('รหัสผ่านผู้ดูแลระบบไม่ถูกต้องครับ (ลองใช้: krukriangsak หรือ admin1234)');
+    alert('ชื่อผู้ใช้หรือรหัสผ่านผู้ดูแลระบบไม่ถูกต้องครับ');
   }
 };
 
@@ -636,15 +634,55 @@ window.switchAdminTab = function(tabName) {
   }
 };
 
-// ================= บังคับแสดงปุ่ม เข้าสู่ระบบ / ออกจากระบบ ไม่ให้หาย =================
-function enforceAuthButtonsVisibility() {
+// ================= ระบบปุ่มเข้าสู่ระบบ / โปรไฟล์ Google / ออกจากระบบ =================
+window.handleLoginClick = function() {
+  if (typeof window.loginWithGoogle === 'function') {
+    window.loginWithGoogle();
+  } else {
+    alert('กำลังเชื่อมต่อระบบเข้าสู่ระบบ Google กรุณารอสักครู่แล้วลองใหม่อีกครั้งครับ');
+  }
+};
+
+window.handleLogoutClick = async function() {
+  try {
+    if (typeof window.logoutGoogle === 'function') {
+      await window.logoutGoogle();
+    }
+  } catch (e) {
+    console.error(e);
+  }
+  window.currentUser = null;
+  window.isVIP = false;
+  syncAuthProfileUI();
+  window.updateVipUI();
+};
+
+function syncAuthProfileUI() {
   const loginBtn = document.getElementById('loginBtn');
   const userProfile = document.getElementById('userProfile');
+  const userAvatar = document.getElementById('userAvatar');
+  const userName = document.getElementById('userName');
   if (!loginBtn || !userProfile) return;
 
   if (window.currentUser) {
     loginBtn.style.setProperty('display', 'none', 'important');
     userProfile.style.setProperty('display', 'inline-flex', 'important');
+
+    const displayName = window.currentUser.displayName || (window.currentUser.email ? window.currentUser.email.split('@')[0] : 'ผู้ใช้งาน');
+    if (userName) userName.innerText = displayName;
+
+    if (userAvatar) {
+      if (window.currentUser.photoURL) {
+        userAvatar.src = window.currentUser.photoURL;
+      } else {
+        const initial = encodeURIComponent(displayName.charAt(0).toUpperCase());
+        userAvatar.src = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23ff7eb3'/><text x='16' y='21' font-size='16' font-family='sans-serif' fill='white' text-anchor='middle'>${initial}</text></svg>`;
+      }
+      userAvatar.onerror = function() {
+        this.onerror = null;
+        this.src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23ff7eb3'/><text x='16' y='21' font-size='15' fill='white' text-anchor='middle'>U</text></svg>";
+      };
+    }
   } else {
     loginBtn.style.setProperty('display', 'inline-flex', 'important');
     userProfile.style.setProperty('display', 'none', 'important');
@@ -664,8 +702,8 @@ document.addEventListener('keydown', (e) => {
 window.renderThemeButtons();
 window.applyTheme(window.themes[0]);
 window.updateVipUI();
-enforceAuthButtonsVisibility();
-setInterval(enforceAuthButtonsVisibility, 1000);
+syncAuthProfileUI();
+setInterval(syncAuthProfileUI, 800);
 if (window.lucide) window.lucide.createIcons();
 
 const params = new URLSearchParams(window.location.search);

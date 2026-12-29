@@ -19,7 +19,7 @@
   <!-- แถบเมนูด้านบน -->
   <nav class="top-nav">
     <div class="brand" onclick="location.reload()">
-      <svg class="mascot-logo" width="38" height="38" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg class="mascot-logo" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="18" cy="18" r="16" fill="var(--accent-color)" stroke="var(--border-color)" stroke-width="2.5"/>
         <path d="M 3 18 A 15 15 0 0 1 33 18 Z" fill="#ffffff"/>
         <rect x="2.5" y="16.8" width="31" height="2.4" fill="var(--border-color)"/>
@@ -36,12 +36,12 @@
     </div>
 
     <div class="nav-actions">
-      <button class="pill-btn" id="bgmBtn" onclick="toggleBGM()" title="เปิด/ปิดเพลงประกอบน่ารักๆ">
+      <button class="pill-btn" id="bgmBtn" onclick="toggleBGM()" title="เปิด/ปิดเพลงประกอบ">
         <i data-lucide="music" class="icon-xs"></i> เพลง: ปิด
       </button>
 
-      <button class="pill-btn" id="presentBtn" onclick="togglePresentMode()">
-        <i data-lucide="presentation" class="icon-xs"></i> โหมดหน้าจอใหญ่ <span class="vip-tag">VIP</span>
+      <button class="pill-btn" id="presentBtn" onclick="togglePresentMode()" title="โหมดหน้าจอใหญ่ (VIP)">
+        <i data-lucide="presentation" class="icon-xs"></i> จอใหญ่ <span class="vip-tag">VIP</span>
       </button>
 
       <button class="pill-btn" onclick="openModal('guideModal')">
@@ -49,22 +49,22 @@
       </button>
 
       <button class="pill-btn" onclick="openShareModal()">
-        <i data-lucide="qr-code" class="icon-xs"></i> แชร์ตู้ / QR
+        <i data-lucide="qr-code" class="icon-xs"></i> แชร์ / QR
       </button>
 
       <button class="pill-btn vip-badge" id="vipStatusBtn" onclick="openVipModal()">
         <i data-lucide="crown" class="icon-xs"></i> อัปเกรด VIP
       </button>
 
-      <button class="pill-btn" id="loginBtn" onclick="loginWithGoogle()">
+      <button class="pill-btn" id="loginBtn" onclick="handleLoginClick()">
         <i data-lucide="log-in" class="icon-xs"></i> เข้าสู่ระบบ Google
       </button>
 
       <div class="user-chip" id="userProfile">
-        <img id="userAvatar" src="" alt="avatar">
-        <span id="userName">ครูผู้สอน</span>
-        <button class="logout-icon-btn" onclick="logoutGoogle()" title="ออกจากระบบ">
-          <i data-lucide="log-out" class="icon-xs"></i>
+        <img id="userAvatar" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7eb3'><circle cx='12' cy='12' r='12'/></svg>" alt="avatar">
+        <span id="userName">ผู้ใช้งาน</span>
+        <button type="button" class="logout-pill-btn" onclick="handleLogoutClick()" title="ออกจากระบบ">
+          <i data-lucide="log-out" class="icon-xs"></i> ออก
         </button>
       </div>
     </div>
@@ -173,7 +173,7 @@
         <button class="weight-insert-btn" onclick="insertWeightTag()">+ ใส่เรท [x2]</button>
       </div>
 
-      <!-- แถบเครื่องมือ VIP Showtime & Customization (เฟส 1 + เฟส 2) -->
+      <!-- แถบเครื่องมือ VIP Showtime & Customization -->
       <div class="vip-showtime-bar">
         <span style="font-size:12px; font-weight:bold; color:#a21caf; display:inline-flex; align-items:center; gap:4px;">
           <i data-lucide="sparkles" class="icon-xs"></i> VIP Showtime:
@@ -247,7 +247,7 @@
     </div>
   </div>
 
-  <!-- วิดเจ็ตกระดานนับคะแนนในตัว (VIP Scoreboard - เฟส 2) -->
+  <!-- วิดเจ็ตกระดานนับคะแนนในตัว (VIP Scoreboard) -->
   <div class="vip-scoreboard-widget" id="vipScoreboardWidget">
     <div class="sb-header">
       <span style="display:inline-flex; align-items:center; gap:5px;">
@@ -439,11 +439,14 @@
         <button class="small-btn" onclick="closeModal('adminModal')">ปิดหน้าต่าง</button>
       </div>
 
-      <div id="adminLoginBox" style="padding:16px; background:#f8fafc; border-radius:16px; border:1px solid #e2e8f0; text-align:center;">
-        <p style="font-size:13px; color:#475569; margin:0 0 10px;">กรุณากรอกรหัสผ่านผู้ดูแลระบบเพื่อเข้าจัดการผู้ใช้งานและสิทธิ์ VIP</p>
-        <div style="display:flex; justify-content:center; gap:8px; max-width:340px; margin:0 auto;">
-          <input type="password" id="adminPassInput" placeholder="รหัสผ่านแอดมิน" style="flex:1;" onkeydown="if(event.key==='Enter') verifyAdminLogin()">
-          <button class="pill-btn active-mode" style="background:#2563eb; border-color:#2563eb;" onclick="verifyAdminLogin()">เข้าสู่ระบบ</button>
+      <div id="adminLoginBox" style="padding:18px; background:#f8fafc; border-radius:16px; border:1px solid #e2e8f0; text-align:center;">
+        <p style="font-size:13px; color:#475569; margin:0 0 12px;">กรุณากรอกชื่อผู้ใช้และรหัสผ่านผู้ดูแลระบบ</p>
+        <div style="display:flex; flex-direction:column; gap:8px; max-width:300px; margin:0 auto;">
+          <input type="text" id="adminUserInput" placeholder="ชื่อผู้ใช้ (Username)" autocomplete="off">
+          <input type="password" id="adminPassInput" placeholder="รหัสผ่าน (Password)" onkeydown="if(event.key==='Enter') verifyAdminLogin()">
+          <button class="pill-btn active-mode" style="background:#2563eb; border-color:#2563eb; justify-content:center; margin-top:4px;" onclick="verifyAdminLogin()">
+            <i data-lucide="lock-open" class="icon-xs"></i> เข้าสู่ระบบหลังบ้าน
+          </button>
         </div>
       </div>
 
@@ -500,7 +503,7 @@
     </div>
   </div>
 
-  <!-- Modal 9: ตกแต่งป้ายชื่อตู้ & สติกเกอร์ (VIP - เฟส 2) -->
+  <!-- Modal 9: ตกแต่งป้ายชื่อตู้ & สติกเกอร์ (VIP) -->
   <div class="modal-overlay" id="customBrandModal">
     <div class="modal-card">
       <h2 class="modal-title"><i data-lucide="pen-tool" class="icon-md"></i> ตกแต่งป้ายชื่อตู้ & สติกเกอร์</h2>
