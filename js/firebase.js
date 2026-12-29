@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, addDoc, arrayUnion, arrayRemove, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, addDoc, arrayUnion, arrayRemove, increment, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyANpNgIYSxAAvMbwrqBOjrkws_ZcOkYZjs",
@@ -21,6 +21,7 @@ provider.setCustomParameters({ prompt: 'select_account' });
 window.currentUser = null;
 window.vipExpiresAt = null;
 window.hasUsedTrial = false;
+let unsubscribeUserSnap = null;
 
 // 1. เข้าสู่ระบบ Google
 window.loginWithGoogle = async function() {
@@ -35,6 +36,10 @@ window.loginWithGoogle = async function() {
 // 2. ออกจากระบบจริง
 window.logoutGoogle = async function() {
   try {
+    if (unsubscribeUserSnap) {
+      unsubscribeUserSnap();
+      unsubscribeUserSnap = null;
+    }
     if (window.currentUser) {
       await updateDoc(doc(db, "users", window.currentUser.uid), { isOnline: false }).catch(() => {});
     }
@@ -52,10 +57,15 @@ window.logoutGoogle = async function() {
   }
 };
 
-// 3. ตรวจสอบสถานะการล็อกอินและสิทธิ์ VIP จาก Firestore
+// 3. ตรวจสอบสถานะการล็อกอินและดักฟังสิทธิ์ VIP แบบ Real-time จาก Firestore
 onAuthStateChanged(auth, async (user) => {
   window.currentUser = user;
   const syncStatus = document.getElementById('syncStatus');
+
+  if (unsubscribeUserSnap) {
+    unsubscribeUserSnap();
+    unsubscribeUserSnap = null;
+  }
 
   if (user) {
     if (syncStatus) {
@@ -64,17 +74,8 @@ onAuthStateChanged(auth, async (user) => {
     try {
       const userRef = doc(db, "users", user.uid);
       const snap = await getDoc(userRef);
+
       if (snap.exists()) {
-        const data = snap.data();
-        window.isVIP = data.isVIP === true;
-        window.vipExpiresAt = data.vipExpiresAt || null;
-        window.hasUsedTrial = data.hasUsedTrial === true;
-
-        if (!window.isVIP && window.vipExpiresAt && Date.now() >= window.vipExpiresAt) {
-          window.vipExpiresAt = null;
-          await updateDoc(userRef, { vipExpiresAt: null, vipType: 'free' });
-        }
-
         await updateDoc(userRef, {
           email: user.email,
           displayName: user.displayName || user.email.split('@')[0],
@@ -83,9 +84,6 @@ onAuthStateChanged(auth, async (user) => {
           isOnline: true
         });
       } else {
-        window.isVIP = false;
-        window.vipExpiresAt = null;
-        window.hasUsedTrial = false;
         await setDoc(userRef, {
           uid: user.uid,
           email: user.email,
@@ -100,6 +98,34 @@ onAuthStateChanged(auth, async (user) => {
           isOnline: true
         });
       }
+
+      // ดักฟังการเปลี่ยนแปลงสิทธิ์ VIP แบบ Real-time (รองรับ Stripe Webhook ทันที)
+      let isInitialLoad = true;
+      unsubscribeUserSnap = onSnapshot(userRef, async (docSnap) => {
+        if (!docSnap.exists()) return;
+        const data = docSnap.data();
+        const prevVip = window.isVIP;
+
+        window.isVIP = data.isVIP === true;
+        window.vipExpiresAt = data.vipExpiresAt || null;
+        window.hasUsedTrial = data.hasUsedTrial === true;
+
+        if (!window.isVIP && window.vipExpiresAt && Date.now() >= window.vipExpiresAt) {
+          window.vipExpiresAt = null;
+          await updateDoc(userRef, { vipExpiresAt: null, vipType: 'free' }).catch(() => {});
+        }
+
+        if (typeof window.updateVipUI === 'function') window.updateVipUI();
+
+        // แจ้งเตือนทันทีเมื่อ Stripe Webhook อัปเดต isVIP: true สำเร็จ
+        if (!isInitialLoad && !prevVip && window.isVIP) {
+          if (typeof window.closeModal === 'function') window.closeModal('vipModal');
+          if (typeof confetti === 'function') confetti({ particleCount: 140, spread: 85 });
+          alert('🎉 ระบบได้รับยอดชำระเงินเรียบร้อย! ปลดล็อกสิทธิ์ VIP ถาวรให้บัญชีของคุณแล้วครับ');
+        }
+        isInitialLoad = false;
+      });
+
       await window.loadCloudPresets();
     } catch (e) {
       console.error("Firestore User Error:", e);
@@ -301,7 +327,6 @@ window.toggleLikeCommunityPost = async function(postId) {
   const likedBy = Array.isArray(post.likedBy) ? [...post.likedBy] : [];
   const alreadyLiked = likedBy.includes(uid);
 
-  // อัปเดต UI ทันทีเพื่อความลื่นไหล
   if (alreadyLiked) {
     post.likedBy = likedBy.filter(id => id !== uid);
     post.likesCount = Math.max(0, (post.likesCount || 1) - 1);
