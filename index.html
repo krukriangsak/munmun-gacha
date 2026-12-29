@@ -7,24 +7,29 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#ff7eb3">
   <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- โหลด Matter.js (ระบบฟิสิกส์) และ Canvas Confetti (พลุฉลอง) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   <style>
     :root {
       --bg-card: #fff5f8;
       --border-color: #ffb3d1;
       --accent-color: #ff7eb3;
-      --shadow-color: #e05a92;
-      --text-title: #ff65a3;
+      --shadow-color: #d94e86;
+      --text-title: #ff5299;
+      --body-grad-1: #fff9fb;
+      --body-grad-2: #f4f7ff;
     }
 
     * { box-sizing: border-box; }
     body {
       font-family: 'Mali', cursive;
-      background-color: #ffffff;
+      background: linear-gradient(135deg, var(--body-grad-1) 0%, var(--body-grad-2) 100%);
       color: #4a4a4a;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 15px;
+      padding: 16px;
       margin: 0;
       min-height: 100vh;
     }
@@ -32,35 +37,42 @@
     /* แถบด้านบน */
     .top-nav {
       width: 100%;
-      max-width: 880px;
+      max-width: 940px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
       gap: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 10px 18px;
+      border-radius: 24px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+      border: 2px solid rgba(255, 255, 255, 0.9);
     }
     .brand { display: flex; align-items: center; gap: 8px; }
-    .brand h1 { color: var(--text-title); margin: 0; font-size: 26px; }
+    .brand h1 { color: var(--text-title); margin: 0; font-size: 24px; text-shadow: 0 2px 0 rgba(0,0,0,0.05); }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
       font-family: 'Mali', cursive;
       font-size: 13px;
-      padding: 6px 14px;
+      padding: 7px 14px;
       border-radius: 20px;
       border: 2px solid var(--border-color);
       background: white;
       color: var(--text-title);
       font-weight: bold;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
     }
-    .pill-btn:hover { background: var(--bg-card); }
-    .vip-badge { background: linear-gradient(45deg, #ffd700, #ffa500); color: white; border: none; }
-    .vip-active { background: linear-gradient(45deg, #00c853, #64dd17); color: white; border: none; }
+    .pill-btn:hover { transform: translateY(-1px); background: var(--bg-card); }
+    .vip-badge { background: linear-gradient(135deg, #ffd700, #ff9800); color: white; border: none; box-shadow: 0 3px 8px rgba(255, 152, 0, 0.3); }
+    .vip-active { background: linear-gradient(135deg, #00c853, #64dd17); color: white; border: none; box-shadow: 0 3px 8px rgba(0, 200, 83, 0.3); }
     .user-chip {
       display: none;
       align-items: center;
@@ -79,195 +91,386 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 6px;
-      max-width: 780px;
-      margin: 10px 0;
+      max-width: 860px;
+      margin: 8px 0 14px;
     }
     .theme-btn {
       font-family: 'Mali', cursive;
       font-size: 13px;
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 20px;
-      border: 2px solid #eee;
-      background: #fafafa;
+      border: 2px solid #fff;
+      background: rgba(255, 255, 255, 0.8);
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
     .theme-btn:hover, .theme-btn.active {
       border-color: var(--accent-color);
       background: var(--bg-card);
       color: var(--text-title);
       font-weight: bold;
+      transform: translateY(-1px);
     }
-    .theme-btn.locked { opacity: 0.75; }
+    .theme-btn.locked { opacity: 0.72; }
 
     /* โครงสร้างหลัก */
     .main-container {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 25px;
+      align-items: flex-start;
+      gap: 28px;
       width: 100%;
-      max-width: 880px;
-      margin-top: 10px;
+      max-width: 940px;
     }
 
-    /* ตัวตู้กาชาปอง */
-    .gacha-machine {
-      width: 340px;
-      background: var(--bg-card);
-      border: 5px solid var(--border-color);
-      border-radius: 40px 40px 25px 25px;
-      padding: 20px;
-      text-align: center;
-      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
-      transition: all 0.3s ease;
+    /* ================= ตู้กาชาปอง 3D สมจริง ================= */
+    .gacha-machine-3d {
+      width: 370px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
     }
+
+    /* ฝาครอบด้านบนตู้ */
+    .machine-cap {
+      width: 240px;
+      height: 28px;
+      background: linear-gradient(180deg, var(--accent-color) 0%, var(--shadow-color) 100%);
+      border-radius: 30px 30px 6px 6px;
+      box-shadow: inset 0 4px 6px rgba(255,255,255,0.5), 0 4px 8px rgba(0,0,0,0.1);
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .machine-cap::after {
+      content: '';
+      width: 60px;
+      height: 6px;
+      background: rgba(255,255,255,0.45);
+      border-radius: 10px;
+    }
+
+    /* โหลแก้วทรงกลม 3 มิติ */
+    .globe-wrapper {
+      width: 330px;
+      height: 330px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #ffffff 0%, #f4f7fa 65%, #e2e8f0 100%);
+      border: 8px solid var(--border-color);
+      box-shadow:
+        inset 0 15px 30px rgba(255, 255, 255, 0.95),
+        inset 0 -18px 30px rgba(0, 0, 0, 0.12),
+        0 14px 28px rgba(0, 0, 0, 0.12);
+      position: relative;
+      overflow: hidden;
+      margin-top: -10px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* แสงสะท้อนกระจกโค้ง 3 มิติ (Glass Glare) */
+    .globe-glare-top {
+      position: absolute;
+      top: 18px;
+      left: 36px;
+      width: 95px;
+      height: 48px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.05) 100%);
+      border-radius: 50%;
+      transform: rotate(-28deg);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .globe-glare-bottom {
+      position: absolute;
+      bottom: 16px;
+      right: 42px;
+      width: 60px;
+      height: 22px;
+      background: rgba(255,255,255,0.45);
+      border-radius: 50%;
+      transform: rotate(-25deg);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #physicsCanvas {
+      width: 314px;
+      height: 314px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* ตัวฐานตู้กาชาปอง */
+    .machine-base {
+      width: 340px;
+      background: linear-gradient(180deg, var(--bg-card) 0%, #ffffff 100%);
+      border: 6px solid var(--border-color);
+      border-radius: 26px 26px 38px 38px;
+      padding: 18px 20px 22px;
+      margin-top: -28px;
+      padding-top: 34px;
+      box-shadow:
+        inset 0 6px 12px rgba(255,255,255,0.8),
+        0 14px 0 var(--border-color),
+        0 20px 30px rgba(0, 0, 0, 0.12);
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
     .machine-badge {
       display: inline-block;
       background: var(--accent-color);
       color: white;
       padding: 4px 14px;
       border-radius: 20px;
-      font-size: 13px;
-      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      margin-bottom: 14px;
     }
-    .glass-globe {
-      height: 210px;
-      background: linear-gradient(180deg, #ffffff 60%, #f9f9f9 100%);
-      border: 4px solid var(--border-color);
-      border-radius: 50% 50% 30px 30px;
-      position: relative;
-      overflow: hidden;
+
+    /* แผงหน้าปัดคันโยกหมุน + ช่องรับลูกบอล */
+    .front-deck {
       display: flex;
-      flex-wrap: wrap;
-      align-content: flex-end;
-      justify-content: center;
-      padding: 15px;
-      gap: 6px;
-      margin-bottom: 15px;
+      align-items: center;
+      justify-content: space-around;
+      background: rgba(255, 255, 255, 0.75);
+      border: 3px solid var(--border-color);
+      border-radius: 22px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.05);
     }
-    .ball {
-      width: 34px;
-      height: 34px;
+
+    /* คันโยกหมุน 3D */
+    .knob-plate {
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
-      border: 2px solid rgba(0,0,0,0.1);
-      box-shadow: inset -4px -4px 8px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.1);
+      background: radial-gradient(circle, #ffffff 40%, #e9ecef 100%);
+      border: 4px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      cursor: pointer;
+      position: relative;
     }
-    .spinning .ball { animation: bounceBall 0.25s infinite alternate; }
-    @keyframes bounceBall {
-      0% { transform: translateY(0) rotate(0deg); }
-      100% { transform: translateY(-45px) rotate(180deg); }
+    .knob-handle {
+      width: 68px;
+      height: 22px;
+      background: linear-gradient(180deg, var(--accent-color) 0%, var(--shadow-color) 100%);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.25), inset 0 2px 3px rgba(255,255,255,0.6);
+      transition: transform 1.1s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+    .knob-handle::after {
+      content: '';
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: inset 0 2px 3px rgba(0,0,0,0.2);
+    }
+    .knob-plate:hover .knob-handle { filter: brightness(1.06); }
+
+    /* ช่องรับลูกบอลด้านล่าง */
+    .chute-pocket {
+      width: 115px;
+      height: 82px;
+      background: linear-gradient(180deg, #2d3436 0%, #485460 100%);
+      border: 4px solid var(--border-color);
+      border-radius: 18px 18px 26px 26px;
+      box-shadow: inset 0 10px 18px rgba(0,0,0,0.65);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chute-flap {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 26px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0.08));
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+      pointer-events: none;
+    }
+    .dropped-capsule {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.8);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset -4px -4px 8px rgba(0,0,0,0.25);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      animation: dropBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    @keyframes dropBounce {
+      0% { transform: translateY(-60px) scale(0.6); opacity: 0; }
+      70% { transform: translateY(4px) scale(1.05); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
     .spin-btn {
       font-family: 'Mali', cursive;
-      background: var(--accent-color);
+      background: linear-gradient(180deg, var(--accent-color) 0%, var(--shadow-color) 100%);
       color: white;
       border: none;
       width: 100%;
-      padding: 14px;
-      font-size: 22px;
+      padding: 13px;
+      font-size: 20px;
       font-weight: bold;
       border-radius: 50px;
       cursor: pointer;
-      box-shadow: 0 5px 0 var(--shadow-color);
+      box-shadow: 0 5px 0 var(--shadow-color), 0 8px 15px rgba(0,0,0,0.15);
+      transition: all 0.15s;
     }
-    .spin-btn:active { transform: translateY(5px); box-shadow: none; }
-    .count-text { font-size: 13px; color: #777; margin-top: 10px; }
+    .spin-btn:hover:not(:disabled) { filter: brightness(1.05); }
+    .spin-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--shadow-color); }
+    .spin-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .count-text { font-size: 13px; color: #666; margin-top: 10px; font-weight: 600; }
 
     /* แผงควบคุมด้านขวา */
     .control-panel {
       flex: 1;
-      min-width: 300px;
-      max-width: 460px;
-      background: #ffffff;
-      border: 3px solid #f0f0f0;
-      border-radius: 25px;
-      padding: 20px;
+      min-width: 310px;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 3px solid #ffffff;
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
     }
-    .preset-box { display: flex; gap: 6px; margin-bottom: 12px; }
+    .preset-box { display: flex; gap: 6px; margin-bottom: 14px; }
     select, input[type="text"] {
       font-family: 'Mali', cursive;
-      padding: 8px 12px;
-      border: 2px solid #eee;
-      border-radius: 12px;
+      padding: 9px 12px;
+      border: 2px solid #eceff1;
+      border-radius: 14px;
       font-size: 14px;
       outline: none;
+      background: #fafafa;
     }
+    select:focus, textarea:focus { border-color: var(--accent-color); background: #fff; }
     select { flex: 1; }
     textarea {
       font-family: 'Mali', cursive;
       width: 100%;
-      height: 150px;
+      height: 185px;
       border: 2px solid var(--border-color);
-      border-radius: 15px;
-      padding: 12px;
+      border-radius: 18px;
+      padding: 14px;
       font-size: 15px;
+      line-height: 1.6;
       resize: vertical;
       outline: none;
+      background: #fff;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.03);
     }
     .options-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 10px 0;
+      margin: 12px 0;
       font-size: 14px;
     }
     .small-btn {
       font-family: 'Mali', cursive;
       background: #f1f3f5;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 12px;
+      border: 1px solid #e9ecef;
+      padding: 7px 13px;
+      border-radius: 14px;
       cursor: pointer;
       color: #444;
       font-size: 13px;
+      font-weight: 600;
+      transition: 0.2s;
     }
     .small-btn:hover { background: #e2e6ea; }
-    .sync-status { font-size: 12px; color: #888; margin-bottom: 8px; }
+    .sync-status {
+      font-size: 12px;
+      color: #666;
+      background: #f8f9fa;
+      padding: 6px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
 
     /* ป๊อปอัป (Modal) */
     .modal-overlay {
       display: none;
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.45);
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
       align-items: center;
       justify-content: center;
       z-index: 999;
     }
     .modal-card {
       background: white;
-      border: 5px solid var(--accent-color);
-      border-radius: 30px;
-      padding: 25px;
+      border: 6px solid var(--accent-color);
+      border-radius: 32px;
+      padding: 28px;
       max-width: 92%;
-      width: 420px;
+      width: 430px;
       text-align: center;
-      animation: popIn 0.3s ease;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes popIn {
-      0% { transform: scale(0.7); opacity: 0; }
+      0% { transform: scale(0.65); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
+    .capsule-reveal {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.9) 48%, var(--accent-color) 52%);
+      border: 4px solid var(--border-color);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+    }
     .result-text {
-      font-size: 25px;
+      font-size: 26px;
       font-weight: bold;
       color: var(--text-title);
-      margin: 18px 0;
+      margin: 16px 0 20px;
       word-break: break-word;
+      background: var(--bg-card);
+      padding: 14px;
+      border-radius: 18px;
+      border: 2px dashed var(--border-color);
     }
     .vip-perks {
       text-align: left;
       background: #fff9e6;
       padding: 15px;
-      border-radius: 15px;
+      border-radius: 16px;
       font-size: 14px;
       margin: 15px 0;
-      line-height: 1.7;
+      line-height: 1.75;
     }
   </style>
 </head>
@@ -294,12 +497,33 @@
   <div class="theme-bar" id="themeBar"></div>
 
   <div class="main-container">
-    <!-- ตู้กาชาปอง -->
-    <div class="gacha-machine">
-      <div class="machine-badge" id="themeBadge">🌸 โหมดทั่วไป: พาสเทลคลาสสิก</div>
-      <div class="glass-globe" id="glassGlobe"></div>
-      <button class="spin-btn" id="spinBtn" onclick="spinGacha()">หมุนกาชา! 🎲</button>
-      <div class="count-text" id="ballCountText">ลูกบอลในตู้: 0 ลูก</div>
+    <!-- ตู้กาชาปอง 3D สมจริง -->
+    <div class="gacha-machine-3d">
+      <div class="machine-cap"></div>
+      <div class="globe-wrapper">
+        <div class="globe-glare-top"></div>
+        <div class="globe-glare-bottom"></div>
+        <canvas id="physicsCanvas" width="314" height="314"></canvas>
+      </div>
+
+      <div class="machine-base">
+        <div class="machine-badge" id="themeBadge">🌸 โหมดทั่วไป: พาสเทลคลาสสิก</div>
+
+        <div class="front-deck">
+          <!-- คันโยกหมุนตู้ -->
+          <div class="knob-plate" onclick="spinGacha()" title="คลิกเพื่อหมุนคันโยก!">
+            <div class="knob-handle" id="knobHandle"></div>
+          </div>
+          <!-- ช่องรับลูกบอล -->
+          <div class="chute-pocket">
+            <div class="chute-flap"></div>
+            <div class="dropped-capsule" id="droppedCapsule" onclick="reopenLastResult()" title="คลิกเพื่อเปิดดูรางวัลอีกครั้ง">🔮</div>
+          </div>
+        </div>
+
+        <button class="spin-btn" id="spinBtn" onclick="spinGacha()">หมุนกาชา! 🎲</button>
+        <div class="count-text" id="ballCountText">ลูกบอลในตู้: 0 ลูก</div>
+      </div>
     </div>
 
     <!-- แผงจัดการชุดรายการ -->
@@ -314,7 +538,7 @@
         <button class="small-btn" onclick="deletePreset()" title="ลบชุดนี้">🗑️</button>
       </div>
 
-      <div style="font-weight: bold; margin-bottom: 6px; font-size: 14px;">📝 รายการในตู้ (บรรทัดละ 1 ลูกบอล):</div>
+      <div style="font-weight: bold; margin-bottom: 6px; font-size: 14px;">📝 รายการในลูกบอล (บรรทัดละ 1 ลูกบอล):</div>
       <textarea id="itemInput" oninput="syncBalls()">ภารกิจที่ 1: สแกนไวรัสคอมพิวเตอร์
 ภารกิจที่ 2: ตั้งรหัสผ่านสุดแกร่ง
 ภารกิจที่ 3: จับผิดลิงก์ปลอม (Phishing)
@@ -337,10 +561,10 @@
   <!-- หน้าต่างแสดงผลรางวัล -->
   <div class="modal-overlay" id="resultModal" onclick="closeModal('resultModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <div id="modalIcon" style="font-size: 50px;">🎉</div>
-      <div style="color: #888; font-size: 14px;">ผลการสุ่มจากตู้กาชาปอง</div>
+      <div class="capsule-reveal" id="modalIcon">🎉</div>
+      <div style="color: #888; font-size: 14px; font-weight: bold;">✨ เปิดแคปซูลกาชาปองได้ผลลัพธ์คือ ✨</div>
       <div class="result-text" id="modalResultText">...</div>
-      <button class="spin-btn" style="padding: 10px 25px; font-size: 18px;" onclick="closeModal('resultModal')">ตกลง / ไปต่อ ✨</button>
+      <button class="spin-btn" style="padding: 11px 25px; font-size: 18px;" onclick="closeModal('resultModal')">ตกลง / ไปต่อ 🚀</button>
     </div>
   </div>
 
@@ -366,7 +590,6 @@
         ✅ บันทึกชุดรายการบน Cloud ซิงก์ข้ามอุปกรณ์ไม่จำกัด<br>
         ✅ สนับสนุนการพัฒนาสื่อการเรียนรู้ฟรีสำหรับครูไทย
       </div>
-      <!-- ปุ่มลิงก์ชำระเงิน Stripe Payment Link (นำลิงก์มาใส่ในบทถัดไป) -->
       <button class="spin-btn" style="background: linear-gradient(45deg, #ffd700, #ffa500); box-shadow: 0 4px 0 #cc8400; font-size: 17px; padding: 12px;" onclick="handlePaymentClick()">
         💳 สนับสนุน & ปลดล็อก VIP (99 บาท / ตลอดชีพ)
       </button>
@@ -376,11 +599,11 @@
     </div>
   </div>
 
-  <!-- เชื่อมต่อ Firebase SDK -->
+  <!-- เชื่อมต่อ Firebase SDK & ระบบฟิสิกส์ตู้กาชา -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyANpNgIYSxAAvMbwrqBOjrkws_ZcOkYZjs",
@@ -397,14 +620,12 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    // ตัวแปรสถานะผู้ใช้ปัจจุบัน
     window.currentUser = null;
     window.isUserVip = false;
     window.cloudPresets = {};
 
-    // 4 ธีมแรกเปิดให้ใช้ฟรี อีก 5 ธีมเป็น VIP
     const themes = [
-      { id: 'general', vip: false, name: '🌸 ทั่วไป', badge: '🌸 โหมดทั่วไป: พาสเทลคลาสสิก', icon: '🔮', bg: '#fff5f8', border: '#ffb3d1', accent: '#ff7eb3', shadow: '#e05a92', text: '#ff65a3' },
+      { id: 'general', vip: false, name: '🌸 ทั่วไป', badge: '🌸 โหมดทั่วไป: พาสเทลคลาสสิก', icon: '🔮', bg: '#fff5f8', border: '#ffb3d1', accent: '#ff7eb3', shadow: '#d94e86', text: '#ff5299' },
       { id: 'thai', vip: false, name: '🇹🇭 ภาษาไทย', badge: '📜 กลุ่มสาระฯ ภาษาไทย', icon: '🪶', bg: '#fff9eb', border: '#f5d076', accent: '#e6a82e', shadow: '#b88014', text: '#c98a12' },
       { id: 'math', vip: false, name: '📐 คณิตศาสตร์', badge: '🔢 กลุ่มสาระฯ คณิตศาสตร์', icon: '🧊', bg: '#eef7ff', border: '#90caf9', accent: '#42a5f5', shadow: '#1e88e5', text: '#1976d2' },
       { id: 'sci', vip: false, name: '💻 วิทย์และเทคโนโลยี', badge: '🚀 กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี', icon: '🧬', bg: '#f3efff', border: '#b39ddb', accent: '#7e57c2', shadow: '#5e35b1', text: '#673ab7' },
@@ -415,12 +636,149 @@
       { id: 'lang', vip: true, name: '✈️ ภาษาต่างประเทศ', badge: '🌍 กลุ่มสาระฯ ภาษาต่างประเทศ', icon: '📮', bg: '#e8f8f5', border: '#80cbc4', accent: '#26a69a', shadow: '#00897b', text: '#00796b' }
     ];
 
-    const ballColors = ['#ffadad', '#ffd6a5', '#fdffb6', '#caffbf', '#9bf6ff', '#a0c4ff', '#bdb2ff', '#ffc6ff'];
+    const ballColors = ['#ff8fa3', '#ffb347', '#ffd166', '#6ede8a', '#4cc9f0', '#72efdd', '#b5179e', '#9d4edd'];
     let currentIcon = '🔮';
     let currentThemeId = 'general';
     let backupItems = '';
+    let knobRotation = 0;
+    let lastChosenResult = '';
 
-    // สร้างปุ่มธีมพร้อมเช็กแม่กุญแจ VIP
+    // ================= ระบบฟิสิกส์ตู้กาชาปอง (Matter.js) =================
+    const { Engine, World, Bodies, Body } = Matter;
+    const engine = Engine.create();
+    const world = engine.world;
+    const canvas = document.getElementById('physicsCanvas');
+    const ctx = canvas.getContext('2d');
+    const center = 157;
+    const globeRadius = 152;
+    let capsuleBodies = [];
+
+    // สร้างกำแพงวงกลมล่องหนรอบโหลแก้ว
+    const wallSegments = 36;
+    for (let i = 0; i < wallSegments; i++) {
+      const angle = (i / wallSegments) * Math.PI * 2;
+      const wx = center + Math.cos(angle) * (globeRadius + 14);
+      const wy = center + Math.sin(angle) * (globeRadius + 14);
+      const wall = Bodies.rectangle(wx, wy, 36, 30, {
+        isStatic: true,
+        angle: angle + Math.PI / 2,
+        restitution: 0.85,
+        friction: 0.05
+      });
+      World.add(world, wall);
+    }
+
+    // วนลูปวาดลูกบอลแคปซูล 2 ฝาพร้อมข้อความจริงข้างใน
+    function renderPhysicsLoop() {
+      Engine.update(engine, 1000 / 60);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      capsuleBodies.forEach((ball) => {
+        const { x, y } = ball.position;
+        const r = ball.circleRadius;
+        const angle = ball.angle;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        // เงาตกกระทบใต้ลูกบอล
+        ctx.beginPath();
+        ctx.arc(2, 4, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        ctx.fill();
+
+        // ครึ่งล่างของแคปซูล (ฝาสีพาสเทลทึบ)
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI, false);
+        ctx.fillStyle = ball.customColor;
+        ctx.fill();
+
+        // ครึ่งบนของแคปซูล (ฝาพลาสติกใส)
+        ctx.beginPath();
+        ctx.arc(0, 0, r, Math.PI, Math.PI * 2, false);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.fill();
+
+        // ขอบเส้นแบ่งครึ่งแคปซูลตรงกลาง
+        ctx.beginPath();
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(r, 0);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.15)';
+        ctx.stroke();
+
+        // เส้นขอบรอบลูกบอล
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.stroke();
+
+        // พิมพ์ข้อความจริงที่อยู่ในลูกบอล (ย่อให้พอดีทรงกลม)
+        ctx.fillStyle = '#333333';
+        ctx.font = `bold ${r > 24 ? 11 : 9}px Mali, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const shortLabel = ball.labelText.length > 9 ? ball.labelText.substring(0, 8) + '..' : ball.labelText;
+        ctx.fillText(shortLabel, 0, -r * 0.34);
+
+        // ไอคอนประจำกลุ่มสาระฯ ด้านล่าง
+        ctx.font = `${r > 24 ? 13 : 10}px sans-serif`;
+        ctx.fillText(currentIcon, 0, r * 0.44);
+
+        // แสงสะท้อนมันวาวบนผิวพลาสติก
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.35, -r * 0.45, r * 0.25, r * 0.12, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.fill();
+
+        ctx.restore();
+      });
+
+      requestAnimationFrame(renderPhysicsLoop);
+    }
+    renderPhysicsLoop();
+
+    // อัปเดตจำนวนลูกบอลและข้อความข้างในเมื่อพิมพ์แก้ไข
+    window.syncBalls = function() {
+      const items = getItems();
+      document.getElementById('ballCountText').innerText = `ลูกบอลในตู้: ${items.length} ลูก`;
+
+      // ลบลูกบอลเก่าออกจากโลกฟิสิกส์
+      capsuleBodies.forEach(b => World.remove(world, b));
+      capsuleBodies = [];
+
+      const maxDisplay = Math.min(items.length, 24);
+      // ปรับขนาดลูกบอลอัตโนมัติตามจำนวน (ถ้าน้อยลูกจะใหญ่เห็นข้อความชัดมาก)
+      const ballRadius = maxDisplay <= 6 ? 32 : maxDisplay <= 12 ? 26 : 21;
+
+      for (let i = 0; i < maxDisplay; i++) {
+        const spawnX = center + (Math.random() - 0.5) * 110;
+        const spawnY = center - 40 + (Math.random() - 0.5) * 80;
+        const ball = Bodies.circle(spawnX, spawnY, ballRadius, {
+          restitution: 0.75,
+          friction: 0.04,
+          density: 0.002
+        });
+        ball.customColor = ballColors[i % ballColors.length];
+        ball.labelText = items[i];
+        capsuleBodies.push(ball);
+        World.add(world, ball);
+      }
+    };
+
+    // ฟังก์ชันเขย่าลูกบอลด้วยแรงลมฟิสิกส์
+    function shakeBallsPhysics() {
+      capsuleBodies.forEach((ball) => {
+        const forceX = (Math.random() - 0.5) * 0.09;
+        const forceY = -0.06 - Math.random() * 0.08;
+        Body.applyForce(ball, ball.position, { x: forceX, y: forceY });
+        Body.setAngularVelocity(ball, (Math.random() - 0.5) * 0.4);
+      });
+    }
+
+    // ================= UI ธีม, ล็อกอิน และระบบบันทึก =================
     window.renderThemeButtons = function() {
       const themeBar = document.getElementById('themeBar');
       themeBar.innerHTML = '';
@@ -430,13 +788,7 @@
         btn.className = 'theme-btn' + (t.id === currentThemeId ? ' active' : '') + (isLocked ? ' locked' : '');
         btn.id = 'btn-' + t.id;
         btn.innerText = isLocked ? `🔒 ${t.name}` : t.name;
-        btn.onclick = () => {
-          if (isLocked) {
-            openVipModal();
-          } else {
-            applyTheme(t);
-          }
-        };
+        btn.onclick = () => isLocked ? openVipModal() : applyTheme(t);
         themeBar.appendChild(btn);
       });
     };
@@ -456,20 +808,13 @@
       syncBalls();
     };
 
-    // ระบบล็อกอินด้วย Google
     window.loginWithGoogle = async function() {
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (error) {
-        alert('ไม่สามารถเข้าสู่ระบบได้: ' + error.message);
-      }
+      try { await signInWithPopup(auth, provider); }
+      catch (error) { alert('ไม่สามารถเข้าสู่ระบบได้: ' + error.message); }
     };
 
-    window.logoutUser = async function() {
-      await signOut(auth);
-    };
+    window.logoutUser = async function() { await signOut(auth); };
 
-    // ตรวจจับสถานะล็อกอิน & ซิงก์ข้อมูล VIP แบบ Real-time
     onAuthStateChanged(auth, async (user) => {
       window.currentUser = user;
       if (user) {
@@ -479,7 +824,6 @@
         document.getElementById('userName').innerText = user.displayName.split(' ')[0];
         document.getElementById('syncStatus').innerText = '☁️ ซิงก์ข้อมูลบนคลาวด์แล้ว (' + user.email + ')';
 
-        // ฟังการเปลี่ยนแปลงสถานะ VIP และชุดรายการจาก Firestore แบบ Real-time
         const userRef = doc(db, 'users', user.uid);
         onSnapshot(userRef, async (docSnap) => {
           if (docSnap.exists()) {
@@ -487,7 +831,6 @@
             window.isUserVip = data.isVip === true;
             window.cloudPresets = data.presets || {};
           } else {
-            // สร้างเอกสารผู้ใช้ใหม่ครั้งแรก
             await setDoc(userRef, { email: user.email, isVip: false, presets: {} });
             window.isUserVip = false;
             window.cloudPresets = {};
@@ -517,11 +860,8 @@
       renderThemeButtons();
     }
 
-    // ระบบบันทึกชุดรายการ (รองรับทั้ง Cloud เมื่อล็อกอิน และ LocalStorage เมื่อไม่ล็อกอิน)
     window.refreshPresetDropdown = function() {
-      const presets = window.currentUser
-        ? window.cloudPresets
-        : JSON.parse(localStorage.getItem('munmun_presets') || '{}');
+      const presets = window.currentUser ? window.cloudPresets : JSON.parse(localStorage.getItem('munmun_presets') || '{}');
       const select = document.getElementById('presetSelect');
       select.innerHTML = '<option value="default">-- เลือกชุดรายการที่บันทึก --</option>';
       Object.keys(presets).forEach(name => {
@@ -553,9 +893,7 @@
     window.loadPreset = function() {
       const name = document.getElementById('presetSelect').value;
       if (name === 'default') return;
-      const presets = window.currentUser
-        ? window.cloudPresets
-        : JSON.parse(localStorage.getItem('munmun_presets') || '{}');
+      const presets = window.currentUser ? window.cloudPresets : JSON.parse(localStorage.getItem('munmun_presets') || '{}');
       if (presets[name]) {
         document.getElementById('itemInput').value = presets[name].text;
         backupItems = presets[name].text;
@@ -581,52 +919,43 @@
       refreshPresetDropdown();
     };
 
-    // ฟังก์ชันตู้กาชาปองและเสียง
-    window.syncBalls = function() {
-      const items = getItems();
-      const globe = document.getElementById('glassGlobe');
-      globe.innerHTML = '';
-      const displayCount = Math.min(items.length, 28);
-      for (let i = 0; i < displayCount; i++) {
-        const ball = document.createElement('div');
-        ball.className = 'ball';
-        ball.style.background = ballColors[i % ballColors.length];
-        ball.style.animationDelay = (i * 0.03) + 's';
-        ball.innerText = currentIcon;
-        globe.appendChild(ball);
-      }
-      document.getElementById('ballCountText').innerText = `ลูกบอลในตู้: ${items.length} ลูก`;
-    };
-
     function getItems() {
       return document.getElementById('itemInput').value.split('\n').map(s => s.trim()).filter(s => s !== '');
     }
 
     function playSound(type) {
       if (!document.getElementById('soundToggle').checked) return;
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
       osc.connect(gain);
-      gain.connect(ctx.destination);
-      if (type === 'tick') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(300 + Math.random() * 200, ctx.currentTime);
-        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.connect(audioCtx.destination);
+      if (type === 'crank') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(160 + Math.random() * 80, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
         osc.start();
-        osc.stop(ctx.currentTime + 0.06);
+        osc.stop(audioCtx.currentTime + 0.05);
+      } else if (type === 'drop') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(420, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.16);
       } else if (type === 'win') {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
-        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
-        osc.frequency.setValueAtTime(1046.50, ctx.currentTime + 0.3);
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+        osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
         osc.start();
-        osc.stop(ctx.currentTime + 0.5);
+        osc.stop(audioCtx.currentTime + 0.55);
       }
     }
 
+    // หมุนตู้กาชาปองพร้อมฟิสิกส์จริง + คันโยกหมุน + ลูกบอลหล่น
     window.spinGacha = function() {
       const items = getItems();
       if (items.length === 0) {
@@ -634,33 +963,63 @@
         return;
       }
       if (!backupItems) backupItems = document.getElementById('itemInput').value;
-      const globe = document.getElementById('glassGlobe');
+
       const spinBtn = document.getElementById('spinBtn');
+      const droppedCap = document.getElementById('droppedCapsule');
       spinBtn.disabled = true;
-      globe.classList.add('spinning');
+      droppedCap.style.display = 'none';
 
-      let tickCount = 0;
-      const tickInterval = setInterval(() => {
-        playSound('tick');
-        if (++tickCount > 10) clearInterval(tickInterval);
-      }, 100);
+      // หมุนคันโยก 360 องศา
+      knobRotation += 360;
+      document.getElementById('knobHandle').style.transform = `rotate(${knobRotation}deg)`;
 
+      // เขย่าลูกบอลด้วยแรงฟิสิกส์เป็นจังหวะ
+      shakeBallsPhysics();
+      let shakeCount = 0;
+      const shakeInterval = setInterval(() => {
+        playSound('crank');
+        if (shakeCount % 2 === 0) shakeBallsPhysics();
+        if (++shakeCount > 11) clearInterval(shakeInterval);
+      }, 110);
+
+      // จังหวะลูกบอลหล่นลงช่องรับ
       setTimeout(() => {
-        globe.classList.remove('spinning');
-        spinBtn.disabled = false;
         const randomIndex = Math.floor(Math.random() * items.length);
         const chosen = items[randomIndex];
+        lastChosenResult = chosen;
+        const winColor = ballColors[randomIndex % ballColors.length];
 
         if (document.getElementById('removeAfterSpin').checked) {
           items.splice(randomIndex, 1);
           document.getElementById('itemInput').value = items.join('\n');
           syncBalls();
         }
+
+        // แสดงลูกบอลหล่นลงช่องรับด้านล่าง
+        playSound('drop');
+        droppedCap.style.background = `linear-gradient(180deg, #ffffff 48%, ${winColor} 52%)`;
+        droppedCap.innerText = currentIcon;
+        droppedCap.style.display = 'flex';
+      }, 1350);
+
+      // เปิดฝาเฉลยรางวัลพร้อมพลุ Confetti
+      setTimeout(() => {
+        spinBtn.disabled = false;
         playSound('win');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+        }
         document.getElementById('modalIcon').innerText = currentIcon;
-        document.getElementById('modalResultText').innerText = chosen;
+        document.getElementById('modalResultText').innerText = lastChosenResult;
         document.getElementById('resultModal').style.display = 'flex';
-      }, 1200);
+      }, 1850);
+    };
+
+    window.reopenLastResult = function() {
+      if (!lastChosenResult) return;
+      document.getElementById('modalIcon').innerText = currentIcon;
+      document.getElementById('modalResultText').innerText = lastChosenResult;
+      document.getElementById('resultModal').style.display = 'flex';
     };
 
     window.closeModal = function(id) { document.getElementById(id).style.display = 'none'; };
@@ -673,7 +1032,6 @@
         loginWithGoogle();
         return;
       }
-      // แนบรหัส UID ของผู้ใช้ไปกับลิงก์ Stripe เพื่อให้ระบบรู้ว่าใครเป็นคนจ่าย
       const stripeUrl = `https://buy.stripe.com/28E7sE1m14469A6apdfMA00?client_reference_id=${window.currentUser.uid}&prefilled_email=${encodeURIComponent(window.currentUser.email)}`;
       window.location.href = stripeUrl;
     };
@@ -682,6 +1040,7 @@
       if (backupItems) {
         document.getElementById('itemInput').value = backupItems;
         backupItems = '';
+        document.getElementById('droppedCapsule').style.display = 'none';
         syncBalls();
       }
     };
