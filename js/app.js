@@ -1,6 +1,7 @@
 window.isVIP = false;
 window.isTrialVIP = false;
 window.vipExpiresAt = null;
+window.hasUsedTrial = false;
 window.isPairMode = false;
 window.isPresentMode = false;
 window.spinHistory = [];
@@ -11,6 +12,10 @@ let audioCtx = null;
 let bgmInterval = null;
 let isBgmPlaying = false;
 let countdownInterval = null;
+
+// ล้างค่าทดลองใช้เก่าที่เคยค้างใน localStorage ของเครื่องออก
+localStorage.removeItem('munmun_vip_trial_start');
+localStorage.removeItem('munmun_vip_trial_used');
 
 // ลิงก์ชำระเงิน Stripe จริง (Live Payment Link)
 const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/28E7sE1m14469A6apdfMA00";
@@ -91,21 +96,18 @@ function speakResult(text) {
   }
 }
 
-// หาเวลาหมดอายุของสิทธิ์ชั่วคราว (รวมทั้งจาก Cloud และจากปุ่มทดลองใช้ในเครื่อง)
+// ตรวจสอบเวลาหมดอายุของสิทธิ์ชั่วคราว (ผูกกับบัญชี Google ที่ล็อกอินเท่านั้น)
 window.getActiveTempExpiry = function() {
+  if (!window.currentUser) return null;
   if (window.vipExpiresAt && window.vipExpiresAt > Date.now()) {
     return window.vipExpiresAt;
-  }
-  const trialStart = localStorage.getItem('munmun_vip_trial_start');
-  if (trialStart) {
-    const exp = parseInt(trialStart, 10) + (3 * 24 * 60 * 60 * 1000);
-    if (exp > Date.now()) return exp;
   }
   return null;
 };
 
-// ตรวจสอบสิทธิ์ VIP (รวมทั้งแบบถาวรและชั่วคราว/ทดลองใช้)
+// ตรวจสอบสิทธิ์ VIP (ต้องล็อกอินบัญชีที่มีสิทธิ์เท่านั้น)
 window.isVipActive = function() {
+  if (!window.currentUser) return false;
   if (window.isVIP) return true;
   const exp = window.getActiveTempExpiry();
   if (exp && exp > Date.now()) {
@@ -118,27 +120,30 @@ window.isVipActive = function() {
 
 window.checkVipAccess = function(featureName) {
   if (window.isVipActive()) return true;
-  alert(`ฟีเจอร์ "${featureName}" สำหรับสมาชิก VIP เท่านั้น (สามารถกดทดลองใช้ฟรี 3 วันได้ครับ)`);
+  alert(`ฟีเจอร์ "${featureName}" สำหรับสมาชิก VIP เท่านั้น (เข้าสู่ระบบ Google เพื่อทดลองใช้ฟรี 3 วันได้ครับ)`);
   openVipModal();
   return false;
 };
 
 window.activateFreeTrial = async function() {
-  if (localStorage.getItem('munmun_vip_trial_used')) {
-    alert('บัญชีหรืออุปกรณ์นี้ได้ใช้สิทธิ์ทดลองใช้ฟรี 3 วันไปแล้วครับ');
+  if (!window.currentUser) {
+    alert('กรุณากด "เข้าสู่ระบบ Google" ด้านบนก่อนรับสิทธิ์ทดลองใช้ฟรี 3 วันนะครับ');
+    window.handleLoginClick();
     return;
   }
-  const now = Date.now();
-  const expiresAtMs = now + (3 * 24 * 60 * 60 * 1000);
-  localStorage.setItem('munmun_vip_trial_start', now.toString());
-  localStorage.setItem('munmun_vip_trial_used', 'true');
+  if (window.hasUsedTrial) {
+    alert('บัญชี Google นี้ได้ใช้สิทธิ์ทดลองใช้ฟรี 3 วันไปแล้วครับ');
+    return;
+  }
+  const expiresAtMs = Date.now() + (3 * 24 * 60 * 60 * 1000);
   if (typeof window.syncTrialToCloud === 'function') {
-    await window.syncTrialToCloud(expiresAtMs);
+    const ok = await window.syncTrialToCloud(expiresAtMs);
+    if (!ok) return alert('ไม่สามารถเปิดสิทธิ์ทดลองได้ กรุณาลองใหม่อีกครั้งครับ');
   }
   window.updateVipUI();
   closeModal('vipModal');
   if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 60 });
-  alert('ยินดีด้วย! คุณได้รับสิทธิ์ทดลองใช้ VIP ฟรี 3 วันเรียบร้อยแล้วครับ');
+  alert('ยินดีด้วย! บัญชีของคุณได้รับสิทธิ์ทดลองใช้ VIP ฟรี 3 วันเรียบร้อยแล้วครับ');
 };
 
 function formatCountdownShort(ms) {
@@ -160,7 +165,7 @@ window.updateVipUI = function() {
   const countdownText = document.getElementById('vipModalCountdownText');
   if (!vipBtn) return;
 
-  if (window.isVIP) {
+  if (window.currentUser && window.isVIP) {
     vipBtn.innerHTML = `<i data-lucide="crown" class="icon-xs"></i> สมาชิก VIP ถาวร`;
     vipBtn.className = 'pill-btn vip-active';
     if (trialBanner) trialBanner.style.display = 'none';
@@ -186,16 +191,16 @@ window.updateVipUI = function() {
       vipBtn.className = 'pill-btn vip-badge';
       if (countdownBox) countdownBox.style.display = 'none';
       if (trialBanner) {
-        trialBanner.style.display = localStorage.getItem('munmun_vip_trial_used') ? 'none' : 'block';
+        trialBanner.style.display = (window.currentUser && window.hasUsedTrial) ? 'none' : 'block';
       }
     }
   }
   if (window.lucide) window.lucide.createIcons();
 };
 
-// อัปเดตตัวนับถอยหลังทุก 1 วินาที
+// อัปเดตตัวนับถอยหลังทุก 1 วินาที (เฉพาะเมื่อล็อกอินและมีสิทธิ์ชั่วคราว)
 setInterval(() => {
-  if (!window.isVIP && window.getActiveTempExpiry()) {
+  if (window.currentUser && !window.isVIP && window.getActiveTempExpiry()) {
     window.updateVipUI();
   }
 }, 1000);

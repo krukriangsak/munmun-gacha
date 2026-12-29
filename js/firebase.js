@@ -19,7 +19,8 @@ const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: 'select_account' });
 
 window.currentUser = null;
-window.vipExpiresAt = null; // เก็บ Timestamp (ms) ของสิทธิ์ชั่วคราว/ทดลองใช้
+window.vipExpiresAt = null;
+window.hasUsedTrial = false;
 
 // 1. เข้าสู่ระบบ Google
 window.loginWithGoogle = async function() {
@@ -31,7 +32,7 @@ window.loginWithGoogle = async function() {
   }
 };
 
-// 2. ออกจากระบบจริง
+// 2. ออกจากระบบจริง (ล้างสิทธิ์ทุกอย่างออกจากหน้าจอทันที)
 window.logoutGoogle = async function() {
   try {
     if (window.currentUser) {
@@ -42,6 +43,7 @@ window.logoutGoogle = async function() {
     window.isVIP = false;
     window.isTrialVIP = false;
     window.vipExpiresAt = null;
+    window.hasUsedTrial = false;
     if (typeof window.syncAuthProfileUI === 'function') window.syncAuthProfileUI();
     if (typeof window.updateVipUI === 'function') window.updateVipUI();
     window.loadLocalPresets();
@@ -66,8 +68,9 @@ onAuthStateChanged(auth, async (user) => {
         const data = snap.data();
         window.isVIP = data.isVIP === true;
         window.vipExpiresAt = data.vipExpiresAt || null;
+        window.hasUsedTrial = data.hasUsedTrial === true;
 
-        // ตรวจสอบว่าสิทธิ์ชั่วคราวหมดอายุหรือยัง
+        // ตรวจสอบว่าสิทธิ์ชั่วคราว/ทดลองหมดอายุหรือยัง
         if (!window.isVIP && window.vipExpiresAt && Date.now() >= window.vipExpiresAt) {
           window.vipExpiresAt = null;
           await updateDoc(userRef, { vipExpiresAt: null, vipType: 'free' });
@@ -83,6 +86,7 @@ onAuthStateChanged(auth, async (user) => {
       } else {
         window.isVIP = false;
         window.vipExpiresAt = null;
+        window.hasUsedTrial = false;
         await setDoc(userRef, {
           uid: user.uid,
           email: user.email,
@@ -91,6 +95,7 @@ onAuthStateChanged(auth, async (user) => {
           isVIP: false,
           vipType: 'free',
           vipExpiresAt: null,
+          hasUsedTrial: false,
           createdAt: serverTimestamp(),
           lastActive: serverTimestamp(),
           isOnline: true
@@ -103,6 +108,7 @@ onAuthStateChanged(auth, async (user) => {
   } else {
     window.isVIP = false;
     window.vipExpiresAt = null;
+    window.hasUsedTrial = false;
     if (syncStatus) {
       syncStatus.innerHTML = `<i data-lucide="lock" class="icon-xs"></i> โหมดผู้เยี่ยมชม (บันทึกในเครื่องนี้)`;
     }
@@ -114,16 +120,21 @@ onAuthStateChanged(auth, async (user) => {
   if (window.lucide) window.lucide.createIcons();
 });
 
-// บันทึกสิทธิ์ทดลองใช้ฟรี 3 วันลงคลาวด์ด้วย (หากล็อกอินอยู่)
+// บันทึกสิทธิ์ทดลองใช้ฟรี 3 วันลงบัญชี Google ใน Firestore
 window.syncTrialToCloud = async function(expiresAtMs) {
+  if (!window.currentUser) return false;
   window.vipExpiresAt = expiresAtMs;
-  if (window.currentUser) {
-    try {
-      await updateDoc(doc(db, "users", window.currentUser.uid), {
-        vipType: 'trial',
-        vipExpiresAt: expiresAtMs
-      });
-    } catch (e) {}
+  window.hasUsedTrial = true;
+  try {
+    await updateDoc(doc(db, "users", window.currentUser.uid), {
+      vipType: 'trial',
+      vipExpiresAt: expiresAtMs,
+      hasUsedTrial: true
+    });
+    return true;
+  } catch (e) {
+    console.error(e);
+    return false;
   }
 };
 
@@ -232,7 +243,7 @@ window.deletePreset = async function() {
   }
 };
 
-// 5. ระบบกรอกโค้ด VIP (รองรับทั้งแบบถาวร, แบบจำกัดวัน, จำกัดจำนวนคน, และวันหมดอายุของโค้ด)
+// 5. ระบบกรอกโค้ด VIP
 window.redeemVipCode = async function() {
   const input = document.getElementById('vipCodeInput');
   if (!input) return;
@@ -254,17 +265,15 @@ window.redeemVipCode = async function() {
 
     const cData = codeSnap.data();
 
-    // เช็กวันหมดอายุของตัวโค้ด
     if (cData.codeExpiresAt && Date.now() > cData.codeExpiresAt) {
       return alert('โค้ดนี้หมดเขตการใช้งานแล้วครับ');
     }
 
-    // เช็กจำนวนสิทธิ์การใช้โค้ด
     if ((cData.usedCount || 0) >= (cData.maxUses || 1)) {
       return alert('โค้ดนี้ถูกใช้งานครบตามจำนวนสิทธิ์ที่กำหนดแล้วครับ');
     }
 
-    const grantType = cData.grantType || 'lifetime'; // 'lifetime' หรือ 'days'
+    const grantType = cData.grantType || 'lifetime';
     const grantDays = parseInt(cData.grantDays, 10) || 3;
 
     await updateDoc(codeRef, {
@@ -306,7 +315,6 @@ window.redeemVipCode = async function() {
   }
 };
 
-// ฟังก์ชันช่วยแปลงเวลาที่เหลือเป็นข้อความนับถอยหลัง
 window.formatRemainingTime = function(targetMs) {
   if (!targetMs) return '';
   const diff = targetMs - Date.now();
@@ -319,7 +327,7 @@ window.formatRemainingTime = function(targetMs) {
   return `${mins} นาที`;
 };
 
-// 6. ระบบจัดการหลังบ้าน (Admin Panel: แก้ไขสิทธิ์, ลบผู้ใช้, สร้างโค้ดแบบเลือกประเภท/วัน/จำนวน/หมดอายุ)
+// 6. ระบบจัดการหลังบ้าน (Admin Panel)
 window.loadAdminData = async function() {
   const usersBody = document.getElementById('adminUsersTableBody');
   const presetsBody = document.getElementById('adminPresetsTableBody');
@@ -349,7 +357,8 @@ window.loadAdminData = async function() {
       } else if (hasTempVip) {
         const expDateStr = new Date(u.vipExpiresAt).toLocaleDateString('th-TH');
         const leftStr = window.formatRemainingTime(u.vipExpiresAt);
-        roleBadge = `<span style="color:#2563eb; font-weight:bold;">⏳ VIP ชั่วคราว</span><br><span style="font-size:11px; color:#3b82f6;">เหลือ ${leftStr} (หมด ${expDateStr})</span>`;
+        const labelType = u.vipType === 'trial' ? 'VIP ทดลอง' : 'VIP ชั่วคราว';
+        roleBadge = `<span style="color:#2563eb; font-weight:bold;">⏳ ${labelType}</span><br><span style="font-size:11px; color:#3b82f6;">เหลือ ${leftStr} (หมด ${expDateStr})</span>`;
       }
 
       const safeName = (u.displayName || u.email || uid).replace(/'/g, "\\'");
@@ -373,7 +382,6 @@ window.loadAdminData = async function() {
         </tr>
       `;
 
-      // โหลดชุดรายการย่อยของผู้ใช้แต่ละคน
       const pSnap = await getDocs(collection(db, "users", uid, "presets"));
       pSnap.forEach(pDoc => {
         totalPresets++;
@@ -396,7 +404,6 @@ window.loadAdminData = async function() {
     if (presetsBody) presetsBody.innerHTML = presetRows || `<tr><td colspan="4" style="text-align:center;">ยังไม่มีชุดรายการในระบบ</td></tr>`;
     document.getElementById('totalPresetsCount').innerText = totalPresets;
 
-    // โหลดโค้ด VIP ทั้งหมด
     const codesSnap = await getDocs(collection(db, "promo_codes"));
     const totalCodesEl = document.getElementById('totalCodesCount');
     if (totalCodesEl) totalCodesEl.innerText = codesSnap.size;
@@ -436,7 +443,6 @@ window.loadAdminData = async function() {
   }
 };
 
-// เปิดหน้าต่างแก้ไขสิทธิ์ผู้ใช้งานรายบุคคล
 window.openEditUserVipModal = function(uid, displayName, isVipPermanent) {
   document.getElementById('editTargetUid').value = uid;
   document.getElementById('editTargetUserName').innerText = displayName;
@@ -469,7 +475,6 @@ window.saveUserVipEdit = async function() {
 
     await updateDoc(doc(db, "users", uid), updateData);
 
-    // ถ้าแก้ไขบัญชีตัวเองที่กำลังล็อกอินอยู่ ให้อัปเดตหน้าจอทันที
     if (window.currentUser && window.currentUser.uid === uid) {
       window.isVIP = updateData.isVIP;
       window.vipExpiresAt = updateData.vipExpiresAt;
@@ -484,7 +489,6 @@ window.saveUserVipEdit = async function() {
   }
 };
 
-// ลบผู้ใช้งานและชุดรายการของผู้ใช้คนนั้นออกจากระบบ
 window.deleteUserAdmin = async function(uid, displayName) {
   if (!confirm(`⚠️ ยืนยันการลบผู้ใช้งาน "${displayName}" ออกจากระบบใช่หรือไม่?\n(ข้อมูลบัญชีและชุดรายการที่บันทึกไว้จะถูกลบทั้งหมด)`)) return;
   try {
@@ -510,7 +514,6 @@ window.deletePresetAdmin = async function(uid, presetId) {
   }
 };
 
-// สร้างโค้ด VIP แบบกำหนดประเภท (ถาวร / กี่วัน), จำกัดกี่คน, วันหมดอายุของโค้ด
 window.createPromoCodeAdmin = async function() {
   const codeInp = document.getElementById('newPromoCodeInput');
   const typeInp = document.getElementById('newPromoTypeSelect');
@@ -523,7 +526,7 @@ window.createPromoCodeAdmin = async function() {
     code = 'MUNMUN-' + Math.random().toString(36).substring(2, 7).toUpperCase();
   }
 
-  const grantType = typeInp.value; // 'lifetime' หรือ 'days'
+  const grantType = typeInp.value;
   const grantDays = parseInt(daysInp.value, 10) || 3;
   const maxUses = parseInt(maxInp.value, 10) || 1;
   const codeExpiresAt = expInp.value ? new Date(expInp.value).getTime() : null;
