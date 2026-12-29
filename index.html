@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MunMun Gacha - ตู้กาชาปองอัจฉริยะ 8 กลุ่มสาระฯ</title>
+  <!-- เชื่อมไฟล์ตั้งค่าแอป (PWA Manifest) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ff7eb3">
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-card: #fff5f8;
+      --border-color: #ffb3d1;
+      --accent-color: #ff7eb3;
+      --shadow-color: #e05a92;
+      --text-title: #ff65a3;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Mali', cursive;
+      background-color: #ffffff;
+      color: #4a4a4a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 15px;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* แถบด้านบน */
+    .top-nav {
+      width: 100%;
+      max-width: 850px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand h1 { color: var(--text-title); margin: 0; font-size: 26px; }
+    .nav-actions { display: flex; gap: 8px; }
+    .pill-btn {
+      font-family: 'Mali', cursive;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--border-color);
+      background: white;
+      color: var(--text-title);
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .pill-btn:hover { background: var(--bg-card); }
+    .vip-badge { background: linear-gradient(45deg, #ffd700, #ffa500); color: white; border: none; }
+
+    /* ตัวเลือกธีม 8 กลุ่มสาระฯ */
+    .theme-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: 750px;
+      margin: 10px 0;
+    }
+    .theme-btn {
+      font-family: 'Mali', cursive;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 2px solid #eee;
+      background: #fafafa;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .theme-btn:hover, .theme-btn.active {
+      border-color: var(--accent-color);
+      background: var(--bg-card);
+      color: var(--text-title);
+      font-weight: bold;
+    }
+
+    /* โครงสร้างหลัก */
+    .main-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      width: 100%;
+      max-width: 850px;
+      margin-top: 10px;
+    }
+
+    /* ตัวตู้กาชาปอง */
+    .gacha-machine {
+      width: 340px;
+      background: var(--bg-card);
+      border: 5px solid var(--border-color);
+      border-radius: 40px 40px 25px 25px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+    .machine-badge {
+      display: inline-block;
+      background: var(--accent-color);
+      color: white;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .glass-globe {
+      height: 210px;
+      background: linear-gradient(180deg, #ffffff 60%, #f9f9f9 100%);
+      border: 4px solid var(--border-color);
+      border-radius: 50% 50% 30px 30px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-end;
+      justify-content: center;
+      padding: 15px;
+      gap: 6px;
+      margin-bottom: 15px;
+    }
+    .ball {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.1);
+      box-shadow: inset -4px -4px 8px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .spinning .ball { animation: bounceBall 0.25s infinite alternate; }
+    @keyframes bounceBall {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(-45px) rotate(180deg); }
+    }
+    .spin-btn {
+      font-family: 'Mali', cursive;
+      background: var(--accent-color);
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 14px;
+      font-size: 22px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--shadow-color);
+    }
+    .spin-btn:active { transform: translateY(5px); box-shadow: none; }
+    .count-text { font-size: 13px; color: #777; margin-top: 10px; }
+
+    /* แผงควบคุมด้านขวา */
+    .control-panel {
+      flex: 1;
+      min-width: 300px;
+      max-width: 440px;
+      background: #ffffff;
+      border: 3px solid #f0f0f0;
+      border-radius: 25px;
+      padding: 20px;
+    }
+    .preset-box {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    select, input[type="text"] {
+      font-family: 'Mali', cursive;
+      padding: 8px 12px;
+      border: 2px solid #eee;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    select { flex: 1; }
+    textarea {
+      font-family: 'Mali', cursive;
+      width: 100%;
+      height: 145px;
+      border: 2px solid var(--border-color);
+      border-radius: 15px;
+      padding: 12px;
+      font-size: 15px;
+      resize: vertical;
+      outline: none;
+    }
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0;
+      font-size: 14px;
+    }
+    .small-btn {
+      font-family: 'Mali', cursive;
+      background: #f1f3f5;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      color: #444;
+      font-size: 13px;
+    }
+    .small-btn:hover { background: #e2e6ea; }
+
+    /* ป๊อปอัป (Modal) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.45);
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .modal-card {
+      background: white;
+      border: 5px solid var(--accent-color);
+      border-radius: 30px;
+      padding: 25px;
+      max-width: 90%;
+      width: 400px;
+      text-align: center;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .result-text {
+      font-size: 25px;
+      font-weight: bold;
+      color: var(--text-title);
+      margin: 18px 0;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- แถบเมนูด้านบน -->
+  <div class="top-nav">
+    <div class="brand">
+      <h1>🔮 MunMun Gacha</h1>
+    </div>
+    <div class="nav-actions">
+      <button class="pill-btn" onclick="openShareModal()">📤 แชร์ตู้ / QR</button>
+      <button class="pill-btn vip-badge" onclick="alert('เร็วๆ นี้ในบทที่ 5: ระบบปลดล็อก VIP อัตโนมัติด้วย PromptPay!')">👑 ปลดล็อก VIP</button>
+    </div>
+  </div>
+
+  <!-- ปุ่มเลือกธีม 8 กลุ่มสาระฯ -->
+  <div class="theme-bar" id="themeBar"></div>
+
+  <div class="main-container">
+    <!-- ตู้กาชาปอง -->
+    <div class="gacha-machine">
+      <div class="machine-badge" id="themeBadge">🌸 โหมดทั่วไป: พาสเทลคลาสสิก</div>
+      <div class="glass-globe" id="glassGlobe"></div>
+      <button class="spin-btn" id="spinBtn" onclick="spinGacha()">หมุนกาชา! 🎲</button>
+      <div class="count-text" id="ballCountText">ลูกบอลในตู้: 0 ลูก</div>
+    </div>
+
+    <!-- แผงจัดการชุดรายการ -->
+    <div class="control-panel">
+      <div style="font-weight: bold; margin-bottom: 6px; font-size: 14px;">📂 ชุดรายการที่บันทึกไว้:</div>
+      <div class="preset-box">
+        <select id="presetSelect" onchange="loadPreset()">
+          <option value="default">-- เลือกชุดรายการที่บันทึก --</option>
+        </select>
+        <button class="small-btn" onclick="saveNewPreset()">💾 บันทึกชุดใหม่</button>
+        <button class="small-btn" onclick="deletePreset()" title="ลบชุดนี้">🗑️</button>
+      </div>
+
+      <div style="font-weight: bold; margin-bottom: 6px; font-size: 14px;">📝 รายการในตู้ (บรรทัดละ 1 ลูกบอล):</div>
+      <textarea id="itemInput" oninput="syncBalls()">ภารกิจที่ 1: สแกนไวรัสคอมพิวเตอร์
+ภารกิจที่ 2: ตั้งรหัสผ่านสุดแกร่ง
+ภารกิจที่ 3: จับผิดลิงก์ปลอม (Phishing)
+รางวัลพิเศษ: บวก 5 คะแนน!</textarea>
+
+      <div class="options-row">
+        <label style="cursor: pointer;">
+          <input type="checkbox" id="removeAfterSpin" checked> สุ่มได้แล้วนำออก (ไม่ซ้ำ)
+        </label>
+        <button class="small-btn" onclick="resetMachine()">🔄 รีเซ็ตตู้</button>
+      </div>
+      <div class="options-row" style="margin-top: 0;">
+        <label style="cursor: pointer;">
+          <input type="checkbox" id="soundToggle" checked> เปิดเสียงเอฟเฟกต์ 🔊
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างแสดงผลรางวัล -->
+  <div class="modal-overlay" id="resultModal" onclick="closeModal('resultModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div id="modalIcon" style="font-size: 50px;">🎉</div>
+      <div style="color: #888; font-size: 14px;">ผลการสุ่มจากตู้กาชาปอง</div>
+      <div class="result-text" id="modalResultText">...</div>
+      <button class="spin-btn" style="padding: 10px 25px; font-size: 18px;" onclick="closeModal('resultModal')">ตกลง / ไปต่อ ✨</button>
+    </div>
+  </div>
+
+  <!-- หน้าต่างแชร์ลิงก์และ QR Code -->
+  <div class="modal-overlay" id="shareModal" onclick="closeModal('shareModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 style="margin-top: 0; color: var(--text-title);">📤 แชร์ตู้กาชาชุดนี้</h3>
+      <p style="font-size: 13px; color: #666;">ให้นักเรียนหรือเพื่อนครูสแกน QR Code เพื่อเปิดรายการสุ่มชุดนี้ทันที</p>
+      <img id="qrImage" src="" alt="QR Code" style="width: 180px; height: 180px; border: 3px solid #eee; border-radius: 15px; margin: 10px 0;">
+      <input type="text" id="shareUrlInput" readonly style="width: 100%; margin-bottom: 10px; font-size: 12px; background: #f9f9f9;">
+      <button class="spin-btn" style="padding: 10px; font-size: 16px;" onclick="copyShareLink()">📋 คัดลอกลิงก์แชร์</button>
+    </div>
+  </div>
+
+  <script>
+    const themes = [
+      { id: 'general', name: '🌸 ทั่วไป', badge: '🌸 โหมดทั่วไป: พาสเทลคลาสสิก', icon: '🔮', bg: '#fff5f8', border: '#ffb3d1', accent: '#ff7eb3', shadow: '#e05a92', text: '#ff65a3' },
+      { id: 'thai', name: '🇹🇭 ภาษาไทย', badge: '📜 กลุ่มสาระฯ ภาษาไทย', icon: '🪶', bg: '#fff9eb', border: '#f5d076', accent: '#e6a82e', shadow: '#b88014', text: '#c98a12' },
+      { id: 'math', name: '📐 คณิตศาสตร์', badge: '🔢 กลุ่มสาระฯ คณิตศาสตร์', icon: '🧊', bg: '#eef7ff', border: '#90caf9', accent: '#42a5f5', shadow: '#1e88e5', text: '#1976d2' },
+      { id: 'sci', name: '💻 วิทย์และเทคโนโลยี', badge: '🚀 กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี', icon: '🧬', bg: '#f3efff', border: '#b39ddb', accent: '#7e57c2', shadow: '#5e35b1', text: '#673ab7' },
+      { id: 'social', name: '🌏 สังคมศึกษาฯ', badge: '🏛️ กลุ่มสาระฯ สังคมศึกษาฯ', icon: '🧭', bg: '#fff3e6', border: '#ffcc80', accent: '#ffa726', shadow: '#fb8c00', text: '#ef6c00' },
+      { id: 'pe', name: '⚽ สุขศึกษาและพลศึกษา', badge: '🏅 กลุ่มสาระฯ สุขศึกษาและพลศึกษา', icon: '⚡', bg: '#edfaf1', border: '#a5d6a7', accent: '#66bb6a', shadow: '#43a047', text: '#2e7d32' },
+      { id: 'art', name: '🎨 ศิลปะ', badge: '🖌️ กลุ่มสาระฯ ศิลปะ', icon: '🎵', bg: '#fff0f3', border: '#f48fb1', accent: '#ec407a', shadow: '#d81b60', text: '#c2185b' },
+      { id: 'career', name: '🍳 การงานอาชีพ', badge: '🌱 กลุ่มสาระฯ การงานอาชีพ', icon: '🧰', bg: '#f5f2eb', border: '#bcaaa4', accent: '#8d6e63', shadow: '#6d4c41', text: '#5d4037' },
+      { id: 'lang', name: '✈️ ภาษาต่างประเทศ', badge: '🌍 กลุ่มสาระฯ ภาษาต่างประเทศ', icon: '📮', bg: '#e8f8f5', border: '#80cbc4', accent: '#26a69a', shadow: '#00897b', text: '#00796b' }
+    ];
+
+    const ballColors = ['#ffadad', '#ffd6a5', '#fdffb6', '#caffbf', '#9bf6ff', '#a0c4ff', '#bdb2ff', '#ffc6ff'];
+    let currentIcon = '🔮';
+    let currentThemeId = 'general';
+    let backupItems = '';
+
+    // สร้างปุ่มธีม
+    const themeBar = document.getElementById('themeBar');
+    themes.forEach((t, index) => {
+      const btn = document.createElement('button');
+      btn.className = 'theme-btn' + (index === 0 ? ' active' : '');
+      btn.id = 'btn-' + t.id;
+      btn.innerText = t.name;
+      btn.onclick = () => applyTheme(t);
+      themeBar.appendChild(btn);
+    });
+
+    function applyTheme(t) {
+      currentThemeId = t.id;
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('btn-' + t.id).classList.add('active');
+      document.documentElement.style.setProperty('--bg-card', t.bg);
+      document.documentElement.style.setProperty('--border-color', t.border);
+      document.documentElement.style.setProperty('--accent-color', t.accent);
+      document.documentElement.style.setProperty('--shadow-color', t.shadow);
+      document.documentElement.style.setProperty('--text-title', t.text);
+      document.getElementById('themeBadge').innerText = t.badge;
+      currentIcon = t.icon;
+      syncBalls();
+    }
+
+    function syncBalls() {
+      const items = getItems();
+      const globe = document.getElementById('glassGlobe');
+      globe.innerHTML = '';
+      const displayCount = Math.min(items.length, 28);
+      for (let i = 0; i < displayCount; i++) {
+        const ball = document.createElement('div');
+        ball.className = 'ball';
+        ball.style.background = ballColors[i % ballColors.length];
+        ball.style.animationDelay = (i * 0.03) + 's';
+        ball.innerText = currentIcon;
+        globe.appendChild(ball);
+      }
+      document.getElementById('ballCountText').innerText = `ลูกบอลในตู้: ${items.length} ลูก`;
+    }
+
+    function getItems() {
+      return document.getElementById('itemInput').value.split('\n').map(s => s.trim()).filter(s => s !== '');
+    }
+
+    function playSound(type) {
+      if (!document.getElementById('soundToggle').checked) return;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      if (type === 'tick') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300 + Math.random() * 200, ctx.currentTime);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.06);
+      } else if (type === 'win') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+        osc.frequency.setValueAtTime(1046.50, ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      }
+    }
+
+    function spinGacha() {
+      const items = getItems();
+      if (items.length === 0) {
+        alert('ลูกบอลหมดตู้แล้ว! กดปุ่ม "รีเซ็ตตู้" หรือพิมพ์รายการเพิ่มได้เลยครับ');
+        return;
+      }
+      if (!backupItems) backupItems = document.getElementById('itemInput').value;
+      const globe = document.getElementById('glassGlobe');
+      const spinBtn = document.getElementById('spinBtn');
+      spinBtn.disabled = true;
+      globe.classList.add('spinning');
+
+      let tickCount = 0;
+      const tickInterval = setInterval(() => {
+        playSound('tick');
+        if (++tickCount > 10) clearInterval(tickInterval);
+      }, 100);
+
+      setTimeout(() => {
+        globe.classList.remove('spinning');
+        spinBtn.disabled = false;
+        const randomIndex = Math.floor(Math.random() * items.length);
+        const chosen = items[randomIndex];
+
+        if (document.getElementById('removeAfterSpin').checked) {
+          items.splice(randomIndex, 1);
+          document.getElementById('itemInput').value = items.join('\n');
+          syncBalls();
+        }
+        playSound('win');
+        document.getElementById('modalIcon').innerText = currentIcon;
+        document.getElementById('modalResultText').innerText = chosen;
+        document.getElementById('resultModal').style.display = 'flex';
+      }, 1200);
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function resetMachine() {
+      if (backupItems) {
+        document.getElementById('itemInput').value = backupItems;
+        backupItems = '';
+        syncBalls();
+      }
+    }
+
+    // --- ระบบบันทึกชุดรายการลงเครื่อง (LocalStorage) ---
+    function refreshPresetDropdown() {
+      const presets = JSON.parse(localStorage.getItem('munmun_presets') || '{}');
+      const select = document.getElementById('presetSelect');
+      select.innerHTML = '<option value="default">-- เลือกชุดรายการที่บันทึก --</option>';
+      Object.keys(presets).forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.innerText = name;
+        select.appendChild(opt);
+      });
+    }
+
+    function saveNewPreset() {
+      const name = prompt('ตั้งชื่อชุดรายการนี้ (เช่น โค้ดเควสต์ 5Es ป.4):');
+      if (!name || !name.trim()) return;
+      const presets = JSON.parse(localStorage.getItem('munmun_presets') || '{}');
+      presets[name.trim()] = {
+        theme: currentThemeId,
+        text: document.getElementById('itemInput').value
+      };
+      localStorage.setItem('munmun_presets', JSON.stringify(presets));
+      refreshPresetDropdown();
+      document.getElementById('presetSelect').value = name.trim();
+      alert('บันทึกชุดรายการ "' + name.trim() + '" เรียบร้อยแล้ว!');
+    }
+
+    function loadPreset() {
+      const name = document.getElementById('presetSelect').value;
+      if (name === 'default') return;
+      const presets = JSON.parse(localStorage.getItem('munmun_presets') || '{}');
+      if (presets[name]) {
+        document.getElementById('itemInput').value = presets[name].text;
+        backupItems = presets[name].text;
+        const foundTheme = themes.find(t => t.id === presets[name].theme);
+        if (foundTheme) applyTheme(foundTheme);
+        syncBalls();
+      }
+    }
+
+    function deletePreset() {
+      const name = document.getElementById('presetSelect').value;
+      if (name === 'default') return;
+      if (confirm('ต้องการลบชุดรายการ "' + name + '" ใช่ไหมครับ?')) {
+        const presets = JSON.parse(localStorage.getItem('munmun_presets') || '{}');
+        delete presets[name];
+        localStorage.setItem('munmun_presets', JSON.stringify(presets));
+        refreshPresetDropdown();
+      }
+    }
+
+    // --- ระบบแชร์ลิงก์และ QR Code ---
+    function openShareModal() {
+      const data = encodeURIComponent(JSON.stringify({
+        t: currentThemeId,
+        i: document.getElementById('itemInput').value
+      }));
+      const baseUrl = window.location.href.split('?')[0];
+      const shareUrl = `${baseUrl}?box=${data}`;
+      document.getElementById('shareUrlInput').value = shareUrl;
+      document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(shareUrl)}`;
+      document.getElementById('shareModal').style.display = 'flex';
+    }
+
+    function copyShareLink() {
+      const input = document.getElementById('shareUrlInput');
+      input.select();
+      navigator.clipboard.writeText(input.value);
+      alert('คัดลอกลิงก์ตู้กาชาเรียบร้อยแล้ว! ส่งให้เพื่อนครูหรือนักเรียนได้เลย');
+    }
+
+    // โหลดข้อมูลจากลิงก์แชร์อัตโนมัติ (ถ้าเปิดผ่านลิงก์แชร์)
+    window.onload = () => {
+      refreshPresetDropdown();
+      const params = new URLSearchParams(window.location.search);
+      const boxData = params.get('box');
+      if (boxData) {
+        try {
+          const parsed = JSON.parse(decodeURIComponent(boxData));
+          if (parsed.i) document.getElementById('itemInput').value = parsed.i;
+          const foundTheme = themes.find(t => t.id === parsed.t);
+          if (foundTheme) applyTheme(foundTheme);
+        } catch (e) {}
+      }
+      syncBalls();
+    };
+
+// ลงทะเบียน Service Worker (วางนอก window.onload จะทำงานชัวร์ที่สุดครับ)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('MunMun Gacha App Ready!'))
+        .catch((err) => console.log('SW Error:', err));
+    }
+  </script>
+</body>
+</html>
