@@ -422,7 +422,7 @@
     .history-panel {
       display: none;
       flex-direction: column;
-      max-width: 400px;
+      max-width: 420px;
       min-height: 460px;
     }
     .history-list {
@@ -439,11 +439,12 @@
       border: 2px solid var(--border-color);
       border-radius: 14px;
       padding: 10px 14px;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: bold;
       color: var(--text-title);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
 
@@ -499,7 +500,7 @@
       font-family: 'Mali', cursive;
       font-size: 12px;
       font-weight: bold;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 12px;
       border: 1px solid #f59e0b;
       background: white;
@@ -517,7 +518,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 10px 0;
+      margin: 8px 0;
       font-size: 13px;
       flex-wrap: wrap;
       gap: 8px;
@@ -532,7 +533,7 @@
       font-family: 'Mali', cursive;
       background: #f1f3f5;
       border: 1px solid #e9ecef;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 14px;
       cursor: pointer;
       color: #444;
@@ -586,6 +587,34 @@
       margin: 8px auto;
       display: none;
       object-fit: contain;
+    }
+
+    /* การ์ดจัดกลุ่มอัตโนมัติ */
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+      text-align: left;
+    }
+    .group-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+    .group-card h4 {
+      margin: 0 0 6px;
+      color: var(--text-title);
+      font-size: 14px;
+      border-bottom: 1px dashed var(--border-color);
+      padding-bottom: 4px;
+    }
+    .group-card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.5;
     }
 
     /* ตัวจับเวลาในหน้าต่างแสดงผล */
@@ -663,7 +692,7 @@
       border-radius: 32px;
       padding: 26px;
       max-width: 100%;
-      width: 450px;
+      width: 460px;
       text-align: center;
       box-shadow: 0 20px 40px rgba(0,0,0,0.2);
       animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -701,6 +730,12 @@
       justify-content: center;
       color: #2d3436;
     }
+    .capsule-reveal.jackpot-glow {
+      background: linear-gradient(180deg, #fffbeb 45%, #f59e0b 55%);
+      border-color: #fbbf24;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.7);
+      color: #b45309;
+    }
     .result-image {
       max-width: 100%;
       max-height: 185px;
@@ -720,6 +755,11 @@
       padding: 15px;
       border-radius: 18px;
       border: 2px dashed var(--border-color);
+    }
+    .result-text.jackpot-box {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border-color: #f59e0b;
+      color: #b45309;
     }
     .vip-perks {
       text-align: left;
@@ -883,8 +923,13 @@
     <!-- แผงประวัติการสุ่ม (แสดงเมื่อเปิดโหมดโปรเจกเตอร์หน้าชั้นเรียน) -->
     <div class="history-panel" id="historyPanel">
       <div class="section-label">
-        <span class="label-left"><i data-lucide="history" class="icon-sm"></i> ประวัติผลลัพธ์ที่สุ่มได้แล้ว</span>
-        <button class="small-btn" onclick="clearHistory()">ล้างประวัติ</button>
+        <span class="label-left"><i data-lucide="history" class="icon-sm"></i> ประวัติผลลัพธ์ที่สุ่มได้</span>
+        <div style="display:flex; gap:5px;">
+          <button class="small-btn" onclick="exportHistoryCsv()" title="ดาวน์โหลดไฟล์ตาราง Excel / CSV">
+            <i data-lucide="download" class="icon-xs"></i> โหลด CSV
+          </button>
+          <button class="small-btn" onclick="clearHistory()">ล้าง</button>
+        </div>
       </div>
       <div class="history-list" id="historyList">
         <div style="color:#999; font-size:13px; text-align:center; margin-top:40px;">ยังไม่มีรายการที่สุ่มได้ กดหมุนตู้เพื่อเริ่มกิจกรรม</div>
@@ -914,13 +959,13 @@
 
       <div class="section-label">
         <span class="label-left"><i data-lucide="list-plus" class="icon-sm"></i> รายการในลูกบอล (บรรทัดละ 1 ลูก):</span>
-        <span style="font-size:11px; color:#888; font-weight:normal;">รองรับข้อความและรูปภาพ</span>
+        <span style="font-size:11px; color:#d97706; font-weight:bold;">ใส่ * นำหน้า = ลูกบอลทองคำ</span>
       </div>
-      <textarea id="itemInput" oninput="syncBalls()">ตัวแทนกลุ่มที่ 1
-ตัวแทนกลุ่มที่ 2
-ตัวแทนกลุ่มที่ 3
-ตัวแทนกลุ่มที่ 4
-รางวัลพิเศษ: สิทธิ์เลือกคำถาม</textarea>
+      <textarea id="itemInput" oninput="syncBalls()">ตัวแทนคู่ที่ 1
+ตัวแทนคู่ที่ 2
+ตัวแทนคู่ที่ 3
+ตัวแทนคู่ที่ 4
+*รางวัลแจ็กพอต: บวกเพิ่ม 2 คะแนน</textarea>
 
       <!-- แถบเครื่องมือเสริมระดับโปร (VIP) -->
       <div class="vip-tools-bar">
@@ -929,6 +974,9 @@
         </span>
         <button class="vip-tool-btn" id="pairModeBtn" onclick="togglePairMode()">
           <i data-lucide="users" class="icon-xs"></i> สุ่มจับคู่ (2 ลูก)
+        </button>
+        <button class="vip-tool-btn" onclick="openGroupModal()">
+          <i data-lucide="layout-grid" class="icon-xs"></i> สุ่มแบ่งกลุ่ม
         </button>
         <button class="vip-tool-btn" onclick="openImageModal()">
           <i data-lucide="image-plus" class="icon-xs"></i> เพิ่มลูกบอลรูปภาพ
@@ -950,7 +998,11 @@
       <div class="options-row" style="margin-top: 0;">
         <label class="check-label">
           <input type="checkbox" id="soundToggle" checked>
-          <i data-lucide="volume-2" class="icon-sm"></i> เสียงเอฟเฟกต์หมุนตู้
+          <i data-lucide="volume-2" class="icon-sm"></i> เสียงหมุนตู้
+        </label>
+        <label class="check-label">
+          <input type="checkbox" id="ttsToggle">
+          <i data-lucide="mic" class="icon-sm"></i> เสียงพากย์อ่านผลลัพธ์
         </label>
       </div>
     </div>
@@ -987,6 +1039,24 @@
       <button class="spin-btn" style="padding: 11px 25px; font-size: 18px;" onclick="closeModal('resultModal')">
         <i data-lucide="check-circle-2" class="icon-md"></i> ตกลง / ไปต่อ
       </button>
+    </div>
+  </div>
+
+  <!-- หน้าต่างสุ่มแบ่งกลุ่มอัตโนมัติ (Group Generator Modal) -->
+  <div class="modal-overlay" id="groupModal" onclick="closeModal('groupModal')">
+    <div class="modal-card" style="width: 580px;" onclick="event.stopPropagation()">
+      <h3 class="modal-title"><i data-lucide="layout-grid" class="icon-md"></i> สุ่มแบ่งกลุ่มอัตโนมัติ</h3>
+      <p style="font-size: 13px; color: #666; margin: 4px 0 12px;">จัดกลุ่มรายชื่อทั้งหมดในตู้กาชาปองแบบสุ่มอย่างยุติธรรม</p>
+      <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:10px;">
+        <span style="font-size:13px; font-weight:bold;">ต้องการแบ่งออกเป็น:</span>
+        <input type="number" id="groupCountInput" value="4" min="2" max="20" style="width:80px; text-align:center; font-weight:bold;">
+        <span style="font-size:13px; font-weight:bold;">กลุ่ม</span>
+        <button class="spin-btn" style="width:auto; padding:8px 18px; font-size:14px;" onclick="generateRandomGroups()">
+          <i data-lucide="shuffle" class="icon-sm"></i> สุ่มจัดกลุ่มเลย
+        </button>
+      </div>
+      <div id="groupResultContainer" class="group-grid"></div>
+      <button class="small-btn" style="margin-top:8px;" onclick="closeModal('groupModal')">ปิดหน้าต่าง</button>
     </div>
   </div>
 
@@ -1029,7 +1099,6 @@
 
       <input type="text" id="imgBallTitle" placeholder="ชื่อรายการ (เช่น การ์ดโจทย์ข้อที่ 1)" style="width: 100%; margin: 10px 0 8px;">
 
-      <!-- ปุ่มอัปโหลดรูปภาพจากเครื่อง -->
       <div class="upload-dropzone" onclick="document.getElementById('localImageInput').click()">
         <i data-lucide="upload-cloud" class="icon-md"></i>
         <span id="uploadLabelText">คลิกเพื่อเลือกรูปภาพจากเครื่อง (JPG, PNG, WEBP)</span>
@@ -1070,15 +1139,15 @@
       <div class="vip-perks">
         <div class="perk-item">
           <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
-          <span><b>โหมดฉายโปรเจกเตอร์หน้าชั้นเรียน:</b> ซ่อนรายการที่เหลือในตู้ กดหมุนด้วย Spacebar พร้อมตารางประวัติ</span>
+          <span><b>โหมดฉายโปรเจกเตอร์หน้าชั้นเรียน:</b> ซ่อนรายการที่เหลือในตู้ กดหมุนด้วย Spacebar พร้อมส่งออกประวัติ CSV</span>
         </div>
         <div class="perk-item">
           <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
-          <span><b>สุ่มจับคู่ 1–2 คน & ลูกบอลรูปภาพ:</b> ออกลูกบอลทีละ 2 ใบพร้อมกัน และอัปโหลดรูปภาพจากเครื่องใส่แคปซูล</span>
+          <span><b>สุ่มจับคู่ 1–2 คน & แบ่งกลุ่มอัตโนมัติ:</b> จัดกลุ่มนักเรียนทั้งห้องในคลิกเดียว พร้อมลูกบอลรูปภาพจากเครื่อง</span>
         </div>
         <div class="perk-item">
           <i data-lucide="check-circle-2" class="icon-sm" style="color: #16a34a; margin-top:2px;"></i>
-          <span><b>นำเข้าไฟล์รายชื่อ Excel / CSV:</b> โยนรายชื่อนักเรียนทั้งห้องเข้าตู้ได้ในคลิกเดียว พร้อมซิงก์คลาวด์ไม่จำกัด</span>
+          <span><b>นำเข้าไฟล์รายชื่อ Excel / CSV:</b> โยนรายชื่อนักเรียนทั้งห้องเข้าตู้ได้ทันที พร้อมซิงก์คลาวด์ไม่จำกัด</span>
         </div>
       </div>
 
@@ -1226,7 +1295,7 @@
     window.hasClaimedFreeTrial = false;
     window.isUserVip = false;
     window.cloudPresets = {};
-    window.localImageStore = {}; // เก็บรูปภาพที่อัปโหลดจากเครื่องคู่กับรหัส [IMG:x]
+    window.localImageStore = {};
     window.imageCounter = 1;
     let pendingCompressedBase64 = '';
 
@@ -1276,6 +1345,59 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
+    // ================= เสียงพากย์อ่านผลลัพธ์ภาษาไทย (Text-to-Speech) =================
+    function speakThaiResult(text) {
+      if (!document.getElementById('ttsToggle').checked) return;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'th-TH';
+      utterance.rate = 1.02;
+      utterance.pitch = 1.1;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // ================= ระบบสุ่มแบ่งกลุ่มอัตโนมัติ (Group Generator) =================
+    window.openGroupModal = function() {
+      if (!window.isUserVip) { openVipModal(); return; }
+      document.getElementById('groupResultContainer').innerHTML = '';
+      document.getElementById('groupModal').style.display = 'flex';
+      generateRandomGroups();
+    };
+
+    window.generateRandomGroups = function() {
+      const items = getItems().map(i => i.text);
+      const groupCount = Math.max(2, Math.min(20, Number(document.getElementById('groupCountInput').value || 4)));
+      const container = document.getElementById('groupResultContainer');
+
+      if (items.length < groupCount) {
+        container.innerHTML = `<div style="grid-column:1/-1; color:#ef4444; font-size:13px;">จำนวนรายการในตู้ (${items.length} รายการ) น้อยกว่าจำนวนกลุ่มที่ต้องการครับ</div>`;
+        return;
+      }
+
+      // สับเปลี่ยนรายชื่อแบบ Fisher-Yates Shuffle
+      const shuffled = [...items];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      const groups = Array.from({ length: groupCount }, () => []);
+      shuffled.forEach((member, idx) => {
+        groups[idx % groupCount].push(member);
+      });
+
+      container.innerHTML = '';
+      groups.forEach((members, gIdx) => {
+        const card = document.createElement('div');
+        card.className = 'group-card';
+        const listHtml = members.map(m => `<li>${m}</li>`).join('');
+        card.innerHTML = `<h4>กลุ่มที่ ${gIdx + 1} (${members.length} คน)</h4><ul>${listHtml}</ul>`;
+        container.appendChild(card);
+      });
+      playSound('win');
+    };
+
     // ================= ระบบอัปโหลดและบีบอัดรูปภาพจากเครื่อง =================
     window.handleLocalImageSelect = function(event) {
       const file = event.target.files[0];
@@ -1285,7 +1407,6 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          // ย่อขนาดภาพให้กว้างไม่เกิน 480px เพื่อประหยัดพื้นที่และบันทึกขึ้น Cloud ได้ไว
           const maxW = 480;
           let w = img.width;
           let h = img.height;
@@ -1330,10 +1451,7 @@
       const title = document.getElementById('imgBallTitle').value.trim();
       const url = document.getElementById('imgBallUrl').value.trim();
 
-      if (!title) {
-        alert('กรุณากรอกชื่อรายการก่อนครับ');
-        return;
-      }
+      if (!title) { alert('กรุณากรอกชื่อรายการก่อนครับ'); return; }
       if (!pendingCompressedBase64 && !url) {
         alert('กรุณาเลือกรูปภาพจากเครื่อง หรือวางลิงก์รูปภาพอย่างใดอย่างหนึ่งครับ');
         return;
@@ -1393,7 +1511,7 @@
       refreshIcons();
     };
 
-    // ================= ระบบฟิสิกส์ตู้กาชาปอง + ลายน้ำพื้นหลังประจำวิชา =================
+    // ================= ระบบฟิสิกส์ตู้กาชาปอง + ลูกบอลทองคำแจ็กพอต =================
     const { Engine, World, Bodies, Body } = Matter;
     const engine = Engine.create();
     const world = engine.world;
@@ -1489,17 +1607,17 @@
 
         ctx.beginPath();
         ctx.arc(2, 4, r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        ctx.fillStyle = ball.isJackpot ? 'rgba(245, 158, 11, 0.35)' : 'rgba(0, 0, 0, 0.1)';
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI, false);
-        ctx.fillStyle = ball.hasImage ? '#f59e0b' : ball.customColor;
+        ctx.fillStyle = ball.isJackpot ? '#f59e0b' : (ball.hasImage ? '#ec4899' : ball.customColor);
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(0, 0, r, Math.PI, Math.PI * 2, false);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillStyle = ball.isJackpot ? '#fef3c7' : 'rgba(255, 255, 255, 0.92)';
         ctx.fill();
 
         ctx.beginPath();
@@ -1508,8 +1626,8 @@
 
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.lineWidth = ball.hasImage ? 2.5 : 1.8;
-        ctx.strokeStyle = ball.hasImage ? '#fbbf24' : 'rgba(255, 255, 255, 0.95)';
+        ctx.lineWidth = ball.isJackpot ? 3 : 1.8;
+        ctx.strokeStyle = ball.isJackpot ? '#fbbf24' : 'rgba(255, 255, 255, 0.95)';
         ctx.stroke();
 
         const tagW = r * 1.48;
@@ -1523,10 +1641,10 @@
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.lineWidth = 1.2;
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+        ctx.strokeStyle = ball.isJackpot ? '#f59e0b' : 'rgba(0, 0, 0, 0.12)';
         ctx.stroke();
 
-        ctx.fillStyle = '#2d3436';
+        ctx.fillStyle = ball.isJackpot ? '#b45309' : '#2d3436';
         ctx.font = `bold ${r > 24 ? 10 : 8.5}px Mali, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1536,7 +1654,8 @@
         ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
         ctx.font = `bold ${r > 24 ? 9.5 : 8}px sans-serif`;
         const ballNum = String(ball.ballIndex + 1).padStart(2, '0');
-        ctx.fillText(ball.hasImage ? `IMG #${ballNum}` : `#${ballNum}`, 0, r * 0.48);
+        const tagBottom = ball.isJackpot ? `★GOLD` : (ball.hasImage ? `IMG #${ballNum}` : `#${ballNum}`);
+        ctx.fillText(tagBottom, 0, r * 0.48);
 
         ctx.beginPath();
         ctx.ellipse(-r * 0.35, -r * 0.48, r * 0.25, r * 0.11, -0.5, 0, Math.PI * 2);
@@ -1551,23 +1670,28 @@
     renderPhysicsLoop();
 
     function parseLineItem(rawLine) {
-      // ตรวจสอบรูปแบบอัปโหลดจากเครื่อง: ชื่อรายการ [IMG1]
-      const localMatch = rawLine.match(/^(.*?)\s*\[(IMG\d+)\]$/);
+      let working = rawLine.trim();
+      let isJackpot = false;
+      if (working.startsWith('*')) {
+        isJackpot = true;
+        working = working.substring(1).trim();
+      }
+
+      const localMatch = working.match(/^(.*?)\s*\[(IMG\d+)\]$/);
       if (localMatch) {
-        const cleanTitle = localMatch[1].trim();
-        const imgKey = localMatch[2];
         return {
           raw: rawLine,
-          text: cleanTitle,
-          imageUrl: window.localImageStore[imgKey] || ''
+          text: localMatch[1].trim(),
+          imageUrl: window.localImageStore[localMatch[2]] || '',
+          isJackpot
         };
       }
-      // ตรวจสอบรูปแบบลิงก์ URL: ชื่อรายการ | https://...
-      const parts = rawLine.split('|');
+      const parts = working.split('|');
       return {
         raw: rawLine,
         text: parts[0].trim(),
-        imageUrl: parts[1] ? parts[1].trim() : ''
+        imageUrl: parts[1] ? parts[1].trim() : '',
+        isJackpot
       };
     }
 
@@ -1600,6 +1724,7 @@
         ball.customColor = ballColors[i % ballColors.length];
         ball.labelText = items[i].text;
         ball.hasImage = Boolean(items[i].imageUrl);
+        ball.isJackpot = items[i].isJackpot;
         ball.ballIndex = i;
         capsuleBodies.push(ball);
         World.add(world, ball);
@@ -1748,27 +1873,15 @@
         return;
       }
       const codeStr = document.getElementById('redeemCodeInput').value.trim().toUpperCase();
-      if (!codeStr) {
-        alert('กรุณากรอกรหัสโค้ดครับ');
-        return;
-      }
+      if (!codeStr) { alert('กรุณากรอกรหัสโค้ดครับ'); return; }
       try {
         const codeRef = doc(db, 'promo_codes', codeStr);
         const codeSnap = await getDoc(codeRef);
-        if (!codeSnap.exists()) {
-          alert('ไม่พบโค้ดนี้ในระบบ หรือโค้ดหมดอายุแล้วครับ');
-          return;
-        }
+        if (!codeSnap.exists()) { alert('ไม่พบโค้ดนี้ในระบบ หรือโค้ดหมดอายุแล้วครับ'); return; }
         const cData = codeSnap.data();
         const usedBy = cData.usedBy || [];
-        if (usedBy.includes(window.currentUser.uid)) {
-          alert('บัญชีของคุณเคยใช้โค้ดนี้ไปแล้วครับ');
-          return;
-        }
-        if ((cData.usedCount || 0) >= (cData.maxUses || 1)) {
-          alert('โค้ดนี้ถูกใช้งานครบตามจำนวนสิทธิ์ที่กำหนดแล้วครับ');
-          return;
-        }
+        if (usedBy.includes(window.currentUser.uid)) { alert('บัญชีของคุณเคยใช้โค้ดนี้ไปแล้วครับ'); return; }
+        if ((cData.usedCount || 0) >= (cData.maxUses || 1)) { alert('โค้ดนี้ถูกใช้งานครบตามจำนวนสิทธิ์ที่กำหนดแล้วครับ'); return; }
 
         const userRef = doc(db, 'users', window.currentUser.uid);
         if (cData.type === 'permanent') {
@@ -2059,24 +2172,51 @@
       closeModal('adminModal');
     };
 
-    // ================= ระบบบัญชี Google และบันทึกชุดรายการ (รองรับรูปภาพจากเครื่อง) =================
+    // ================= ประวัติการสุ่ม + ส่งออก CSV =================
     function addToHistory(text) {
-      spinHistory.unshift(text);
+      const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      spinHistory.unshift({ text, time: timeStr });
       const list = document.getElementById('historyList');
       list.innerHTML = '';
       spinHistory.forEach((item, idx) => {
         const div = document.createElement('div');
         div.className = 'history-item';
-        div.innerHTML = `<span style="background:var(--accent-color); color:white; padding:2px 8px; border-radius:10px; font-size:12px;">#${spinHistory.length - idx}</span> <span>${item}</span>`;
+        div.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="background:var(--accent-color); color:white; padding:2px 8px; border-radius:10px; font-size:12px;">#${spinHistory.length - idx}</span>
+            <span>${item.text}</span>
+          </div>
+          <span style="font-size:11px; color:#888; font-weight:normal;">${item.time}</span>
+        `;
         list.appendChild(div);
       });
     }
+
+    window.exportHistoryCsv = function() {
+      if (spinHistory.length === 0) {
+        alert('ยังไม่มีประวัติการสุ่มให้ส่งออกครับ');
+        return;
+      }
+      let csvContent = '\uFEFFลำดับ,ผลลัพธ์ที่สุ่มได้,เวลาที่สุ่ม\n';
+      [...spinHistory].reverse().forEach((row, index) => {
+        csvContent += `${index + 1},"${row.text.replace(/"/g, '""')}",${row.time}\n`;
+      });
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `MunMunGacha_History_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
 
     window.clearHistory = function() {
       spinHistory = [];
       document.getElementById('historyList').innerHTML = '<div style="color:#999; font-size:13px; text-align:center; margin-top:40px;">ล้างประวัติเรียบร้อยแล้ว</div>';
     };
 
+    // ================= ระบบบัญชี Google และบันทึกชุดรายการ =================
     window.loginWithGoogle = async function() {
       try { await signInWithPopup(auth, provider); }
       catch (error) { alert('ไม่สามารถเข้าสู่ระบบได้: ' + error.message); }
@@ -2252,15 +2392,21 @@
       const imgEl = document.getElementById('modalResultImage');
       const subTitle = document.getElementById('modalSubTitle');
       const textEl = document.getElementById('modalResultText');
-      document.getElementById('modalIcon').innerHTML = `<i data-lucide="${currentIcon}" class="icon-lg"></i>`;
+      const iconBox = document.getElementById('modalIcon');
+      const isAnyJackpot = chosenList.some(it => it.isJackpot);
+
+      iconBox.classList.toggle('jackpot-glow', isAnyJackpot);
+      textEl.classList.toggle('jackpot-box', isAnyJackpot);
+      iconBox.innerHTML = `<i data-lucide="${isAnyJackpot ? 'trophy' : currentIcon}" class="icon-lg"></i>`;
 
       if (chosenList.length === 2) {
-        subTitle.innerText = 'เปิดแคปซูลจับคู่สำเร็จ (คู่ที่สุ่มได้)';
+        subTitle.innerText = isAnyJackpot ? 'ยินดีด้วย! เปิดได้แคปซูลทองคำจับคู่' : 'เปิดแคปซูลจับคู่สำเร็จ (คู่ที่สุ่มได้)';
         imgEl.style.display = 'none';
         textEl.innerHTML = `${chosenList[0].text}<br><span style="font-size:15px; color:#888;">จับคู่กับ</span><br>${chosenList[1].text}`;
+        speakThaiResult(`จับคู่สำเร็จ ${chosenList[0].text} คู่กับ ${chosenList[1].text}`);
       } else {
         const single = chosenList[0];
-        subTitle.innerText = 'เปิดแคปซูลกาชาปองได้ผลลัพธ์คือ';
+        subTitle.innerText = single.isJackpot ? 'ยินดีด้วย! เปิดได้แคปซูลทองคำพิเศษ' : 'เปิดแคปซูลกาชาปองได้ผลลัพธ์คือ';
         if (single.imageUrl) {
           imgEl.src = single.imageUrl;
           imgEl.style.display = 'block';
@@ -2268,6 +2414,7 @@
           imgEl.style.display = 'none';
         }
         textEl.innerText = single.text;
+        speakThaiResult(single.text);
       }
       document.getElementById('resultModal').style.display = 'flex';
       refreshIcons();
@@ -2309,8 +2456,9 @@
         for (let k = 0; k < drawCount; k++) {
           if (items.length === 0) break;
           const idx = Math.floor(Math.random() * items.length);
-          picked.push(items[idx]);
-          pickedColors.push(ballColors[(idx + k) % ballColors.length]);
+          const chosen = items[idx];
+          picked.push(chosen);
+          pickedColors.push(chosen.isJackpot ? '#f59e0b' : ballColors[(idx + k) % ballColors.length]);
           if (removeAfter) {
             items.splice(idx, 1);
           }
@@ -2329,12 +2477,12 @@
 
         playSound('drop');
         cap1.style.background = `linear-gradient(180deg, #ffffff 48%, ${pickedColors[0]} 52%)`;
-        cap1.innerHTML = `<i data-lucide="${currentIcon}" class="icon-md"></i>`;
+        cap1.innerHTML = `<i data-lucide="${picked[0].isJackpot ? 'trophy' : currentIcon}" class="icon-md"></i>`;
         cap1.style.display = 'flex';
 
         if (picked.length === 2) {
           cap2.style.background = `linear-gradient(180deg, #ffffff 48%, ${pickedColors[1]} 52%)`;
-          cap2.innerHTML = `<i data-lucide="${currentIcon}" class="icon-md"></i>`;
+          cap2.innerHTML = `<i data-lucide="${picked[1].isJackpot ? 'trophy' : currentIcon}" class="icon-md"></i>`;
           cap2.style.display = 'flex';
         }
         refreshIcons();
@@ -2343,8 +2491,13 @@
       setTimeout(() => {
         spinBtn.disabled = false;
         playSound('win');
+        const isJackpotHit = lastChosenItems.some(it => it.isJackpot);
         if (typeof confetti === 'function') {
-          confetti({ particleCount: 75, spread: 70, origin: { y: 0.6 } });
+          confetti({
+            particleCount: isJackpotHit ? 160 : 75,
+            spread: isJackpotHit ? 110 : 70,
+            origin: { y: 0.6 }
+          });
         }
         showResultPopup(lastChosenItems);
       }, 1850);
