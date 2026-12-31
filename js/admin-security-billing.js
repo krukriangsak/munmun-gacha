@@ -5,11 +5,30 @@ const app = getApp();
 const db = getFirestore(app);
 
 // ==========================================
-// 1. ระบบคูลดาวน์ป้องกันใส่รหัสแอดมินผิดซ้ำๆ
+// 1. ระบบสถานะล็อกอินแอดมิน & คูลดาวน์ป้องกันเดารหัส
 // ==========================================
 const ATTEMPT_KEY = 'mun_admin_fail_count';
 const LOCK_UNTIL_KEY = 'mun_admin_lock_until';
 let lockCountdownTimer = null;
+let adminSessionLocked = true; // บังคับให้เริ่มจากสถานะล็อกเสมอ
+
+function forceShowAdminLoginScreen() {
+  const loginBox = document.getElementById('adminLoginBox');
+  const dashboard = document.getElementById('adminDashboardContent');
+  const passInput = document.getElementById('adminPassInput');
+
+  if (passInput) passInput.value = '';
+  if (dashboard) dashboard.style.setProperty('display', 'none', 'important');
+  if (loginBox) loginBox.style.setProperty('display', 'block', 'important');
+}
+
+function showAdminDashboardScreen() {
+  const loginBox = document.getElementById('adminLoginBox');
+  const dashboard = document.getElementById('adminDashboardContent');
+
+  if (loginBox) loginBox.style.setProperty('display', 'none', 'important');
+  if (dashboard) dashboard.style.setProperty('display', 'block', 'important');
+}
 
 function setupAdminSecurity() {
   const loginBox = document.getElementById('adminLoginBox');
@@ -22,7 +41,6 @@ function setupAdminSecurity() {
   );
   if (!submitBtn) return;
 
-  // สร้างป้ายแจ้งเตือนคูลดาวน์
   const warnBanner = document.createElement('div');
   warnBanner.id = 'munAdminCooldownBanner';
   warnBanner.style.cssText = `
@@ -77,28 +95,46 @@ function setupAdminSecurity() {
     }
   }
 
-  // ครอบฟังก์ชัน verifyAdminPassword เดิม
+  // ครอบฟังก์ชันเปิดหน้าต่าง Admin Modal: ถ้ากดออกจากระบบไปแล้ว ให้บังคับโชว์ช่องกรอกรหัสผ่านเสมอ
+  const origOpenAdminModal = window.openAdminModal;
+  window.openAdminModal = function () {
+    if (typeof origOpenAdminModal === 'function') {
+      origOpenAdminModal();
+    }
+    if (adminSessionLocked) {
+      forceShowAdminLoginScreen();
+      startCooldownWatcher();
+    }
+  };
+
+  // ครอบฟังก์ชันตรวจสอบรหัสผ่านแอดมิน
   const origVerify = window.verifyAdminPassword;
   window.verifyAdminPassword = function () {
     if (updateCooldownUI()) return;
 
     const dashboard = document.getElementById('adminDashboardContent');
+    // ล้างค่า inline display เดิมก่อนให้ฟังก์ชันหลักทำงาน
+    if (dashboard) dashboard.style.display = 'none';
+
     if (typeof origVerify === 'function') {
       origVerify();
     }
 
-    // เช็กว่าล็อกอินสำเร็จหรือไม่ (ดูจาก dashboard แสดงผล)
+    // เช็กว่าฟังก์ชันหลักสั่งเปิด dashboard หรือไม่
     const isUnlocked = dashboard && dashboard.style.display !== 'none';
     if (isUnlocked) {
+      adminSessionLocked = false;
+      showAdminDashboardScreen();
       localStorage.removeItem(ATTEMPT_KEY);
       localStorage.removeItem(LOCK_UNTIL_KEY);
       warnBanner.style.display = 'none';
     } else {
+      adminSessionLocked = true;
+      forceShowAdminLoginScreen();
       const fails = parseInt(localStorage.getItem(ATTEMPT_KEY) || '0', 10) + 1;
       localStorage.setItem(ATTEMPT_KEY, String(fails));
 
       if (fails >= 3) {
-        // ล็อค 30 วิ สำหรับรอบแรก, 60 วิ รอบสอง, 180 วิ รอบถัดไป
         const multiplier = Math.min(6, Math.pow(2, fails - 3));
         const lockSec = 30 * multiplier;
         localStorage.setItem(LOCK_UNTIL_KEY, String(Date.now() + lockSec * 1000));
@@ -114,7 +150,7 @@ function setupAdminSecurity() {
 }
 
 // ==========================================
-// 2. ปุ่มออกจากระบบแอดมิน (Admin Logout)
+// 2. ปุ่มออกจากระบบแอดมิน (ล็อกสถานะทันที 100%)
 // ==========================================
 function injectAdminLogoutButton() {
   const adminModal = document.getElementById('adminModal');
@@ -143,17 +179,16 @@ function injectAdminLogoutButton() {
   `;
 
   logoutBtn.onclick = () => {
+    // ตั้งค่าสถานะล็อกเป็น true และล้าง Storage ทั้งหมด
+    adminSessionLocked = true;
     window.isAdminAuthenticated = false;
-    sessionStorage.removeItem('mun_admin_auth');
+    window.isAdminLoggedIn = false;
+    sessionStorage.clear();
     localStorage.removeItem('mun_admin_auth');
+    localStorage.removeItem('isAdmin');
 
-    const loginBox = document.getElementById('adminLoginBox');
-    const dashboard = document.getElementById('adminDashboardContent');
-    const passInput = document.getElementById('adminPassInput');
-
-    if (passInput) passInput.value = '';
-    if (dashboard) dashboard.style.display = 'none';
-    if (loginBox) loginBox.style.display = 'block';
+    // บังคับสลับหน้าจอกลับไปเป็นช่องกรอกรหัสผ่านทันที
+    forceShowAdminLoginScreen();
 
     if (typeof window.closeModal === 'function') {
       window.closeModal('adminModal');
@@ -235,7 +270,6 @@ function injectAdminPaymentAuditTab() {
     renderAdminPaymentTable(e.target.value.trim().toLowerCase());
   });
 
-  // ครอบ switchAdminTab
   const origSwitch = window.switchAdminTab;
   window.switchAdminTab = function (tabName) {
     if (typeof origSwitch === 'function') origSwitch(tabName);
