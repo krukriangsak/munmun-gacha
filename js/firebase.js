@@ -494,6 +494,7 @@ window.redeemVipCode = async function() {
 
     const grantType = cData.grantType || 'lifetime';
     const grantDays = parseInt(cData.grantDays, 10) || 3;
+    const userRef = doc(db, "users", window.currentUser.uid);
 
     await updateDoc(codeRef, {
       usedCount: (cData.usedCount || 0) + 1,
@@ -502,26 +503,59 @@ window.redeemVipCode = async function() {
     });
 
     if (grantType === 'lifetime') {
-      await updateDoc(doc(db, "users", window.currentUser.uid), {
+      await setDoc(userRef, {
+        uid: window.currentUser.uid,
+        email: window.currentUser.email,
         isVIP: true,
         vipType: 'lifetime',
         vipExpiresAt: null,
         vipActivatedByCode: code
-      });
+      }, { merge: true });
+
       window.isVIP = true;
       window.vipExpiresAt = null;
+
+      await addDoc(collection(db, "payment_history"), {
+        uid: window.currentUser.uid,
+        email: window.currentUser.email || '',
+        method: `โค้ดโปรโมชัน (${code})`,
+        amountTHB: 0,
+        planLabel: 'VIP ถาวร (ตลอดชีพ)',
+        referenceId: `CODE-${code}-${Date.now().toString().slice(-5)}`,
+        status: 'paid',
+        createdAtMs: Date.now(),
+        createdAtIso: new Date().toISOString()
+      });
+
       alert(`ยินดีด้วย! เปิดใช้งานสิทธิ์ VIP ถาวร (ตลอดชีพ) ด้วยโค้ด "${code}" สำเร็จแล้วครับ`);
     } else {
       const baseTime = (window.vipExpiresAt && window.vipExpiresAt > Date.now()) ? window.vipExpiresAt : Date.now();
       const newExpiresAt = baseTime + (grantDays * 24 * 60 * 60 * 1000);
-      await updateDoc(doc(db, "users", window.currentUser.uid), {
+
+      await setDoc(userRef, {
+        uid: window.currentUser.uid,
+        email: window.currentUser.email,
         isVIP: false,
         vipType: 'temp',
         vipExpiresAt: newExpiresAt,
         vipActivatedByCode: code
-      });
+      }, { merge: true });
+
       window.isVIP = false;
       window.vipExpiresAt = newExpiresAt;
+
+      await addDoc(collection(db, "payment_history"), {
+        uid: window.currentUser.uid,
+        email: window.currentUser.email || '',
+        method: `โค้ดโปรโมชัน (${code})`,
+        amountTHB: 0,
+        planLabel: `VIP ชั่วคราว (${grantDays} วัน)`,
+        referenceId: `CODE-${code}-${Date.now().toString().slice(-5)}`,
+        status: 'paid',
+        createdAtMs: Date.now(),
+        createdAtIso: new Date().toISOString()
+      });
+
       alert(`ยินดีด้วย! เปิดใช้งานสิทธิ์ VIP ชั่วคราว (${grantDays} วัน) ด้วยโค้ด "${code}" สำเร็จแล้วครับ`);
     }
 
@@ -530,6 +564,7 @@ window.redeemVipCode = async function() {
     window.closeModal('vipModal');
     if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80 });
   } catch (e) {
+    console.error("Redeem Code Error:", e);
     alert('ไม่สามารถตรวจสอบโค้ดได้: ' + e.message);
   }
 };
@@ -727,7 +762,7 @@ window.saveUserVipEdit = async function() {
       updateData = { isVIP: false, vipType: 'free', vipExpiresAt: null };
     }
 
-    await updateDoc(doc(db, "users", uid), updateData);
+    await setDoc(doc(db, "users", uid), updateData, { merge: true });
 
     if (window.currentUser && window.currentUser.uid === uid) {
       window.isVIP = updateData.isVIP;

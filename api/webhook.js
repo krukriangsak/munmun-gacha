@@ -55,14 +55,33 @@ export default async function handler(req, res) {
 
     if (session.payment_status === 'paid') {
       const uid = session.client_reference_id || session.metadata?.uid;
+      const paidAmount = session.amount_total ? session.amount_total / 100 : null;
+      const nowIso = new Date().toISOString();
+
       if (uid) {
         await db.collection('users').doc(uid).set(
           {
             isVIP: true,
             vipType: 'lifetime',
-            vipPurchasedAt: new Date().toISOString(),
+            vipPurchasedAt: nowIso,
             stripeSessionId: session.id,
-            paidAmountTHB: session.amount_total ? session.amount_total / 100 : null,
+            paidAmountTHB: paidAmount,
+          },
+          { merge: true }
+        );
+
+        // บันทึกประวัติการชำระเงิน (ใช้ session.id เป็น Document ID เพื่อไม่ให้ซ้ำ)
+        await db.collection('payment_history').doc(session.id).set(
+          {
+            uid,
+            email: session.customer_details?.email || session.customer_email || '',
+            method: 'Stripe (PromptPay / Card)',
+            amountTHB: paidAmount,
+            planLabel: 'VIP ถาวร (ตลอดชีพ)',
+            referenceId: session.id,
+            status: 'paid',
+            createdAtMs: Date.now(),
+            createdAtIso: nowIso,
           },
           { merge: true }
         );

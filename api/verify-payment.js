@@ -31,13 +31,32 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'No UID found in session' });
       }
 
+      const paidAmount = session.amount_total ? session.amount_total / 100 : null;
+      const nowIso = new Date().toISOString();
+
       await db.collection('users').doc(uid).set(
         {
           isVIP: true,
           vipType: 'lifetime',
-          vipPurchasedAt: new Date().toISOString(),
+          vipPurchasedAt: nowIso,
           stripeSessionId: session.id,
-          paidAmountTHB: session.amount_total ? session.amount_total / 100 : null,
+          paidAmountTHB: paidAmount,
+        },
+        { merge: true }
+      );
+
+      // บันทึกประวัติการชำระเงินลง Firestore
+      await db.collection('payment_history').doc(session.id).set(
+        {
+          uid,
+          email: session.customer_details?.email || session.customer_email || '',
+          method: 'Stripe (PromptPay / Card)',
+          amountTHB: paidAmount,
+          planLabel: 'VIP ถาวร (ตลอดชีพ)',
+          referenceId: session.id,
+          status: 'paid',
+          createdAtMs: Date.now(),
+          createdAtIso: nowIso,
         },
         { merge: true }
       );
