@@ -310,3 +310,30 @@ if (document.readyState === 'loading') {
 } else {
   init();
 }
+// 5. ตรวจสอบและอัปเกรดสิทธิ์ VIP อัตโนมัติทันทีเมื่อชำระเงินเสร็จและเด้งกลับหน้าเว็บ
+(async function checkStripeReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const paymentStatus = params.get('payment');
+  const sessionId = params.get('session_id');
+
+  if (paymentStatus === 'success' && sessionId) {
+    try {
+      const res = await fetch('/api/verify-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId }),
+      });
+      const data = await res.json();
+
+      // ล้างพารามิเตอร์ออกจาก URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      if (data.verified) {
+        alert('🎉 ชำระเงินสำเร็จ! อัปเกรดบัญชีเป็นสมาชิก VIP ถาวรเรียบร้อยแล้วครับ');
+        setTimeout(() => window.location.reload(), 1200);
+      }
+    } catch (err) {
+      console.error('Auto Verify Error:', err);
+    }
+  }
+})();
