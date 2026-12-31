@@ -1,5 +1,5 @@
-import { getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getFirestore, doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+import { getFirestore, doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
 const app = getApp();
 const db = getFirestore(app);
@@ -22,22 +22,68 @@ onSnapshot(pricingRef, (snap) => {
   }
   applyPricingToUpgradeModal();
   syncAdminPricingForm();
+}, (err) => {
+  console.error('Pricing Snapshot Error:', err);
 });
 
-// 2. อัปเดตป้ายราคาและปุ่มชำระเงินในหน้าต่างอัปเกรด VIP (ฝั่งลูกค้า)
+// 2. เชื่อมต่อปุ่มชำระเงิน VIP ให้ยิงไปสร้าง Checkout Session ตามราคาที่ตั้งไว้
+window.checkoutVIP = async function () {
+  if (!window.currentUser) {
+    alert('กรุณากด "เข้าสู่ระบบ Google" ด้านบนก่อนอัปเกรด VIP นะครับ เพื่อให้ระบบผูกสิทธิ์ VIP กับบัญชีของคุณตลอดชีพ');
+    if (typeof window.handleLoginClick === 'function') window.handleLoginClick();
+    return;
+  }
+
+  const modal = document.getElementById('vipModal');
+  const checkoutBtn = modal
+    ? Array.from(modal.querySelectorAll('button')).find((b) =>
+        (b.getAttribute('onclick') || '').includes('checkoutVIP')
+      )
+    : null;
+
+  const originalHtml = checkoutBtn ? checkoutBtn.innerHTML : '';
+  if (checkoutBtn) {
+    checkoutBtn.disabled = true;
+    checkoutBtn.innerHTML = '⏳ กำลังเปิดหน้าชำระเงิน Stripe...';
+  }
+
+  try {
+    const res = await fetch('/api/create-checkout-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        uid: window.currentUser.uid,
+        email: window.currentUser.email || '',
+        returnUrl: window.location.origin + window.location.pathname,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.url) {
+      throw new Error(data.error || 'ไม่สามารถสร้างลิงก์ชำระเงินได้');
+    }
+    window.location.href = data.url;
+  } catch (err) {
+    console.error('Checkout Error:', err);
+    alert('เปิดหน้าชำระเงินไม่สำเร็จ: ' + err.message);
+    if (checkoutBtn) {
+      checkoutBtn.disabled = false;
+      checkoutBtn.innerHTML = originalHtml;
+    }
+  }
+};
+
+// 3. อัปเดตป้ายราคาและปุ่มชำระเงินในหน้าต่างอัปเกรด VIP (#vipModal)
 function applyPricingToUpgradeModal() {
-  const modal = document.getElementById('vipUpgradeModal') || document.getElementById('upgradeModal');
+  const modal = document.getElementById('vipModal');
   if (!modal) return;
 
-  const checkoutBtn =
-    document.getElementById('stripeCheckoutBtn') ||
-    Array.from(modal.querySelectorAll('button')).find((b) =>
-      /ชำระ|อัปเกรด|99|49|59|บาท|Stripe/i.test(b.textContent)
-    );
-
+  const checkoutBtn = Array.from(modal.querySelectorAll('button')).find((b) =>
+    (b.getAttribute('onclick') || '').includes('checkoutVIP') ||
+    /อัปเกรดถาวร|ชำระเงินอัปเกรด/i.test(b.textContent)
+  );
   if (!checkoutBtn) return;
 
-  // สร้างกล่องป้ายแสดงราคาพรีเมียมเหนือปุ่มชำระเงิน
   let banner = document.getElementById('munDynamicPriceBanner');
   if (!banner) {
     banner = document.createElement('div');
@@ -92,99 +138,95 @@ function applyPricingToUpgradeModal() {
     </div>
   `;
 
-  // อัปเดตตัวเลขบนปุ่มชำระเงินให้ตรงกัน
-  if (checkoutBtn.innerHTML.includes('บาท') || checkoutBtn.innerHTML.includes('฿')) {
-    checkoutBtn.innerHTML = checkoutBtn.innerHTML.replace(/(\d+)\s*บาท/g, `${sale} บาท`).replace(/฿\s*(\d+)/g, `฿${sale}`);
-  } else {
-    checkoutBtn.textContent = `👑 ชำระเงินอัปเกรด VIP (${sale} บาท)`;
-  }
+  checkoutBtn.innerHTML = `<i data-lucide="credit-card" class="icon-sm"></i> อัปเกรดถาวร ${sale} บาท (ตลอดชีพ)`;
+  if (window.lucide) window.lucide.createIcons();
 }
 
-// 3. แทรกแท็บ "🏷️ ตั้งค่าราคา VIP" เข้าไปในหน้า Admin Panel อัตโนมัติ
+// 4. แทรกแท็บ "🏷️ ตั้งค่าราคา VIP" เข้าไปในหน้า Admin Panel (#adminDashboardContent)
 function injectAdminPricingTab() {
-  const adminModal = document.getElementById('adminModal');
-  if (!adminModal || document.getElementById('munAdminPricingTabBtn')) return;
+  const dashboard = document.getElementById('adminDashboardContent');
+  if (!dashboard || document.getElementById('tabPricingBtn')) return;
 
-  // หาแถบแท็บของ Admin (ที่มีปุ่ม ผู้ใช้งาน / ชุดรายการ / โค้ด VIP / คลังสาธารณะ / แชทลูกค้า)
-  const sampleTab = Array.from(adminModal.querySelectorAll('button')).find((b) =>
-    b.textContent.includes('โค้ด VIP') || b.textContent.includes('แชทลูกค้า')
-  );
-  if (!sampleTab || !sampleTab.parentElement) return;
+  const tabBar = dashboard.querySelector('.admin-tabs');
+  if (!tabBar) return;
 
-  const tabBar = sampleTab.parentElement;
-  const cardBody = adminModal.querySelector('.admin-modal-card, .modal-card') || tabBar.parentElement;
-
-  // สร้างปุ่มแท็บใหม่
+  // สร้างปุ่มแท็บใหม่แทรกก่อนปุ่ม "รีเฟรช"
   const pricingTabBtn = document.createElement('button');
   pricingTabBtn.type = 'button';
-  pricingTabBtn.id = 'munAdminPricingTabBtn';
-  pricingTabBtn.className = sampleTab.className.replace('active', '').trim();
+  pricingTabBtn.id = 'tabPricingBtn';
+  pricingTabBtn.className = 'admin-tab-btn';
   pricingTabBtn.textContent = '🏷️ ตั้งค่าราคา VIP';
-  tabBar.appendChild(pricingTabBtn);
 
-  // สร้างหน้าตั้งค่าราคา
-  const pricingPanel = document.createElement('div');
-  pricingPanel.id = 'munAdminPricingPanel';
-  pricingPanel.style.cssText = `
-    display: none;
-    font-family: 'Mali', cursive;
-    background: #f8fafc;
-    border: 2px solid #e2e8f0;
-    border-radius: 20px;
-    padding: 18px;
-    margin-top: 12px;
-    text-align: left;
+  const refreshBtn = tabBar.querySelector('button[onclick*="loadAdminData"]');
+  if (refreshBtn) {
+    tabBar.insertBefore(pricingTabBtn, refreshBtn);
+  } else {
+    tabBar.appendChild(pricingTabBtn);
+  }
+
+  // สร้าง Section เนื้อหาตั้งค่าราคา
+  const pricingSection = document.createElement('div');
+  pricingSection.id = 'adminPricingSection';
+  pricingSection.style.display = 'none';
+  pricingSection.innerHTML = `
+    <div style="
+      font-family: 'Mali', cursive;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+    ">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+        <h4 style="margin: 0; font-size: 15.5px; color: #1e293b;">🏷️ ตั้งค่าราคา & โปรโมชัน VIP (ดึงเข้า Stripe อัตโนมัติ)</h4>
+        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #d97706; cursor: pointer; background: #fef3c7; padding: 5px 12px; border-radius: 999px;">
+          <input type="checkbox" id="adminPricingPromoToggle" checked>
+          เปิดโหมดป้ายลดราคา (ขีดฆ่าราคาเต็ม)
+        </label>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">ราคาเต็มสำหรับขีดฆ่า (บาท)</label>
+          <input type="number" id="adminOrigPriceInput" min="20" max="9999" value="99" style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 2px solid #cbd5e1; font-family: 'Mali', cursive; font-size: 15px; font-weight: 700;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 12px; font-weight: 700; color: #15803d; margin-bottom: 4px;">ราคาขายจริงที่เรียกเก็บ Stripe (บาท) *</label>
+          <input type="number" id="adminSalePriceInput" min="20" max="9999" value="49" style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 2px solid #22c55e; font-family: 'Mali', cursive; font-size: 15px; font-weight: 800; color: #15803d;">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">ข้อความป้ายแบนเนอร์โปรโมชัน</label>
+        <input type="text" id="adminPromoBadgeInput" placeholder="เช่น 🔥 โปรเปิดตัว ลด 50% จ่ายครั้งเดียวใช้ตลอดชีพ!" style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 2px solid #cbd5e1; font-family: 'Mali', cursive; font-size: 13px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px;">
+          <button type="button" class="mun-quick-price" data-orig="99" data-sale="49" data-promo="true" data-badge="🔥 โปรเปิดตัว ลด 50% จ่ายครั้งเดียวใช้ตลอดชีพ!">โปร 49฿ (ลดจาก 99฿)</button>
+          <button type="button" class="mun-quick-price" data-orig="99" data-sale="59" data-promo="true" data-badge="🎉 โปรเปิดเทอม ประหยัด 40% ตลอดชีพ!">โปร 59฿ (ลดจาก 99฿)</button>
+          <button type="button" class="mun-quick-price" data-orig="99" data-sale="99" data-promo="false" data-badge="">ราคาปกติ 99฿</button>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <span style="font-size: 11.5px; color: #64748b;">* ขั้นต่ำ 20 บาทตามข้อกำหนดของ Stripe ประเทศไทย</span>
+        <button type="button" id="adminSavePricingBtn" style="
+          font-family: 'Mali', cursive;
+          background: linear-gradient(135deg, #22c55e, #16a34a);
+          color: #fff;
+          border: none;
+          border-radius: 14px;
+          padding: 9px 18px;
+          font-size: 13.5px;
+          font-weight: 700;
+          cursor: pointer;
+          box-shadow: 0 4px 0 #15803d;
+        ">💾 บันทึกราคาและอัปเดตทันที</button>
+      </div>
+    </div>
   `;
-  pricingPanel.innerHTML = `
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
-      <h4 style="margin: 0; font-size: 16px; color: #1e293b;">🏷️ ตั้งค่าราคา & โปรโมชัน VIP (เชื่อมต่อ Stripe อัตโนมัติ)</h4>
-      <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #d97706; cursor: pointer; background: #fef3c7; padding: 5px 12px; border-radius: 999px;">
-        <input type="checkbox" id="adminPricingPromoToggle" checked>
-        เปิดโหมดป้ายลดราคา (ขีดฆ่าราคาเต็ม)
-      </label>
-    </div>
+  dashboard.appendChild(pricingSection);
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px;">
-      <div>
-        <label style="display: block; font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 4px;">ราคาเต็มสำหรับขีดฆ่า (บาท)</label>
-        <input type="number" id="adminOrigPriceInput" min="20" max="9999" value="99" style="width: 100%; padding: 9px 12px; border-radius: 12px; border: 2px solid #cbd5e1; font-family: 'Mali', cursive; font-size: 15px; font-weight: 700;">
-      </div>
-      <div>
-        <label style="display: block; font-size: 12.5px; font-weight: 700; color: #15803d; margin-bottom: 4px;">ราคาขายจริงที่เรียกเก็บ Stripe (บาท) *</label>
-        <input type="number" id="adminSalePriceInput" min="20" max="9999" value="49" style="width: 100%; padding: 9px 12px; border-radius: 12px; border: 2px solid #22c55e; font-family: 'Mali', cursive; font-size: 15px; font-weight: 800; color: #15803d;">
-      </div>
-    </div>
-
-    <div style="margin-bottom: 14px;">
-      <label style="display: block; font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 4px;">ข้อความป้ายแบนเนอร์โปรโมชัน</label>
-      <input type="text" id="adminPromoBadgeInput" placeholder="เช่น 🔥 โปรเปิดตัว ลด 50% จ่ายครั้งเดียวใช้ตลอดชีพ!" style="width: 100%; padding: 9px 12px; border-radius: 12px; border: 2px solid #cbd5e1; font-family: 'Mali', cursive; font-size: 13.5px;">
-      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
-        <button type="button" class="mun-quick-price" data-orig="99" data-sale="49" data-promo="true" data-badge="🔥 โปรเปิดตัว ลด 50% จ่ายครั้งเดียวใช้ตลอดชีพ!">โปร 49฿ (ลดจาก 99฿)</button>
-        <button type="button" class="mun-quick-price" data-orig="99" data-sale="59" data-promo="true" data-badge="🎉 โปรเปิดเทอม ประหยัด 40% ตลอดชีพ!">โปร 59฿ (ลดจาก 99฿)</button>
-        <button type="button" class="mun-quick-price" data-orig="99" data-sale="99" data-promo="false" data-badge="">ราคาปกติ 99฿</button>
-      </div>
-    </div>
-
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-      <span style="font-size: 12px; color: #64748b;">* ขั้นต่ำ 20 บาทตามข้อกำหนดของ Stripe ประเทศไทย</span>
-      <button type="button" id="adminSavePricingBtn" style="
-        font-family: 'Mali', cursive;
-        background: linear-gradient(135deg, #22c55e, #16a34a);
-        color: #fff;
-        border: none;
-        border-radius: 14px;
-        padding: 10px 20px;
-        font-size: 14px;
-        font-weight: 700;
-        cursor: pointer;
-        box-shadow: 0 4px 0 #15803d;
-      ">💾 บันทึกราคาและอัปเดตทันที</button>
-    </div>
-  `;
-  cardBody.appendChild(pricingPanel);
-
-  // สไตล์ปุ่มทางลัด
-  pricingPanel.querySelectorAll('.mun-quick-price').forEach((btn) => {
+  // ปุ่มทางลัดตั้งราคา
+  pricingSection.querySelectorAll('.mun-quick-price').forEach((btn) => {
     btn.style.cssText = `
       font-family: 'Mali', cursive; font-size: 11.5px; padding: 4px 10px;
       border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff;
@@ -198,37 +240,27 @@ function injectAdminPricingTab() {
     };
   });
 
-  // กดปุ่มเปิดแท็บตั้งค่าราคา
-  pricingTabBtn.onclick = () => {
-    Array.from(tabBar.children).forEach((t) => t.classList.remove('active'));
-    pricingTabBtn.classList.add('active');
-
-    // ซ่อนเนื้อหาแท็บอื่นๆ ใน Admin ชั่วคราว
-    Array.from(cardBody.children).forEach((child) => {
-      if (
-        child !== tabBar &&
-        child !== pricingPanel &&
-        !child.querySelector('h2, h3') &&
-        child.id !== 'munAdminPricingPanel'
-      ) {
-        child.style.display = 'none';
-      }
-    });
-    pricingPanel.style.display = 'block';
-    syncAdminPricingForm();
+  // ครอบฟังก์ชัน switchAdminTab เดิมให้รองรับแท็บ pricing ด้วย
+  const origSwitchAdminTab = window.switchAdminTab;
+  window.switchAdminTab = function (tabName) {
+    if (typeof origSwitchAdminTab === 'function') {
+      origSwitchAdminTab(tabName);
+    }
+    const pSec = document.getElementById('adminPricingSection');
+    const pBtn = document.getElementById('tabPricingBtn');
+    if (tabName === 'pricing') {
+      if (pSec) pSec.style.display = 'block';
+      if (pBtn) pBtn.classList.add('active');
+      syncAdminPricingForm();
+    } else {
+      if (pSec) pSec.style.display = 'none';
+      if (pBtn) pBtn.classList.remove('active');
+    }
   };
 
-  // ถ้ากดแท็บเดิมของระบบ ให้ซ่อนหน้าตั้งค่าราคา
-  Array.from(tabBar.children).forEach((btn) => {
-    if (btn !== pricingTabBtn) {
-      btn.addEventListener('click', () => {
-        pricingTabBtn.classList.remove('active');
-        pricingPanel.style.display = 'none';
-      });
-    }
-  });
+  pricingTabBtn.onclick = () => window.switchAdminTab('pricing');
 
-  // บันทึกลง Firestore
+  // ปุ่มบันทึกราคาลง Firestore
   document.getElementById('adminSavePricingBtn').onclick = async () => {
     const orig = Math.max(20, parseInt(document.getElementById('adminOrigPriceInput').value, 10) || 99);
     const sale = Math.max(20, parseInt(document.getElementById('adminSalePriceInput').value, 10) || 49);
