@@ -1,0 +1,213 @@
+/* ป้องกันหน้าจอเลื่อนซ้าย-ขวาบนมือถือและแท็บเล็ตทุกรุ่น */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* 1. ปรับโครงสร้างหลักบนแท็บเล็ตและมือถือ (ต่ำกว่า 960px) */
+@media (max-width: 960px) {
+  .main-container {
+    flex-direction: column !important;
+    align-items: center !important;
+    padding: 8px 12px 24px !important;
+    gap: 18px !important;
+  }
+
+  .control-panel,
+  .history-panel {
+    width: 100% !important;
+    max-width: 540px !important;
+  }
+
+  .theme-bar {
+    width: 96% !important;
+    padding: 6px 4px !important;
+    gap: 6px !important;
+  }
+}
+
+/* 2. ปรับแถบเมนูด้านบนให้พอดีบนมือถือและจอเล็ก (ต่ำกว่า 680px) */
+@media (max-width: 680px) {
+  .top-nav {
+    width: 96% !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    border-radius: 22px !important;
+  }
+
+  .brand {
+    gap: 6px !important;
+    min-width: 0;
+  }
+
+  .mascot-logo {
+    width: 30px !important;
+    height: 30px !important;
+    flex-shrink: 0;
+  }
+
+  .brand h1, .sticker-title {
+    font-size: 15px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 115px;
+  }
+
+  .brand-sub {
+    display: none !important;
+  }
+
+  .nav-actions {
+    gap: 5px !important;
+  }
+
+  .nav-actions .pill-btn {
+    padding: 6px 9px !important;
+    font-size: 11.5px !important;
+  }
+
+  /* ซ่อนข้อความปุ่ม Google เหลือแค่ไอคอนบนมือถือจอเล็กมาก เพื่อไม่ให้ล้นบรรทัด */
+  #loginBtn {
+    padding: 6px 10px !important;
+  }
+
+  .user-chip {
+    padding: 3px 6px !important;
+    gap: 4px !important;
+  }
+
+  .user-chip #userName {
+    max-width: 58px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  .logout-pill-btn {
+    padding: 3px 6px !important;
+    font-size: 10.5px !important;
+  }
+
+  .more-dots-btn {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0;
+  }
+}
+
+/* 3. ย่อสัดส่วนตู้กาชาปอง 3D อัตโนมัติบนมือถือจอเล็ก (ต่ำกว่า 430px) โดยไม่เสียสัดส่วนฟิสิกส์ */
+@media (max-width: 430px) {
+  .gacha-machine-3d {
+    transform: scale(0.86);
+    transform-origin: top center;
+    margin-bottom: -55px; /* ชดเชยพื้นที่ว่างด้านล่างจากการย่อ scale */
+  }
+
+  .theme-bar .pill-btn {
+    font-size: 11.5px !important;
+    padding: 5px 9px !important;
+  }
+
+  .vip-showtime-bar,
+  .vip-tools-bar {
+    justify-content: center;
+  }
+
+  .showtime-btn,
+  .vip-tool-btn {
+    font-size: 11.5px !important;
+    padding: 6px 9px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .gacha-machine-3d {
+    transform: scale(0.78);
+    transform-origin: top center;
+    margin-bottom: -85px;
+  }
+
+  .brand h1, .sticker-title {
+    max-width: 90px;
+    font-size: 14px !important;
+  }
+}
+
+/* 4. ปรับทุก Modal, ตาราง Admin และวิดเจ็ตคะแนนให้พอดีจอมือถือ 100% */
+@media (max-width: 640px) {
+  .modal-card,
+  .admin-modal-card,
+  .community-modal-card,
+  .support-chat-card {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    max-height: 88vh !important;
+    overflow-y: auto !important;
+    padding: 18px 14px !important;
+    border-radius: 22px !important;
+  }
+
+  .modal-title {
+    font-size: 17px !important;
+  }
+
+  .result-text {
+    font-size: 20px !important;
+    padding: 12px !important;
+  }
+
+  .group-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .comm-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+
+  .comm-toolbar {
+    flex-direction: column !important;
+  }
+
+  .comm-toolbar select,
+  .comm-search-box {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .admin-table-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    white-space: nowrap;
+    font-size: 12px !important;
+    padding: 7px 8px !important;
+  }
+
+  /* วิดเจ็ตกระดานนับคะแนนบนมือถือ ให้อยู่ด้านล่างแบบพอดีจอ */
+  .vip-scoreboard-widget {
+    width: 92vw !important;
+    right: 4vw !important;
+    bottom: 12px !important;
+  }
+}
+
+/* 5. รองรับจอใหญ่พิเศษ / โปรเจกเตอร์ในห้องเรียน (1440px ขึ้นไป) */
+@media (min-width: 1440px) {
+  .main-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    gap: 36px;
+  }
+}
